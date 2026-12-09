@@ -133,6 +133,10 @@ Checked in this order:
   from all 9.
 - Trait colours are **blue, orange and purple**, not red, green and blue. Green, yellow and red are
   reserved for feedback (match preview, patience bar).
+- The purple is a light purple and the "perfect" preview is teal rather than pure green, so the
+  colours stay apart for colour-blind players. In a protanopia and deuteranopia simulation, a
+  saturated purple next to the blue, and pure green next to yellow, were indistinguishable. Check
+  any new colour the same way (B11 in `PLAN-DEV-B.md`).
 
 ### Starting board
 

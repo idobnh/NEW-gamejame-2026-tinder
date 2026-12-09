@@ -58,9 +58,9 @@ Branch: `b/cards`.
 
   | Field | Default |
   |---|---|
-  | `traitColors[3]` | blue `#3B82F6`, orange `#F59E0B`, purple `#8B5CF6` (check them against the green/yellow/red feedback colours) |
+  | `traitColors[3]` | blue `#3B82F6`, orange `#F59E0B`, light purple `#C4B5FD` (was `#8B5CF6`, which merged with the blue for red-green colour blindness; see B11) |
   | `cardSize` (world units, 3:4) | 1.5 × 2 |
-  | `previewColors` (perfect / partial / bad) | green / yellow / red |
+  | `previewColors` (perfect / partial / bad) | teal `#2DD4BF` / yellow `#FACC15` / red `#EF4444` (pure green and yellow merged for red-green colour blindness) |
   | `patienceYellowBelow` / `patienceRedBelow` | 0.5 / 0.25 |
   | `warningFlashBelow` | 0.2 |
   | `separationPadding` / `separationSpeed` | 0.1 / 6 |
