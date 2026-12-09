@@ -24,6 +24,9 @@ namespace Jam.Core
 
         public float PatienceRemaining { get; internal set; }
 
+        /// <summary>Partial and bad matches this user has been in. Each one can speed up its patience drain.</summary>
+        public int ImperfectMatches { get; internal set; }
+
         public float Patience01 => Math.Clamp(PatienceRemaining / PatienceDuration, 0f, 1f);
 
         internal void AddTrait(Trait trait) => traits.Add(trait);

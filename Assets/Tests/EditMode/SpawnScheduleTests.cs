@@ -36,5 +36,31 @@ namespace Jam.Core.Tests
 
             Assert.That(SpawnSchedule.Interval(config, elapsed), Is.EqualTo(expected).Within(1e-4f));
         }
+
+        [Test]
+        public void BoardSize_DoesNothingWhenAdaptiveSpawnIsOff()
+        {
+            config.adaptiveSpawn = false;
+
+            Assert.That(SpawnSchedule.Interval(config, 0f, boardUsers: 40), Is.EqualTo(config.initialSpawnInterval));
+        }
+
+        // target 10, strength 1, clamped to [0.5, 3]: multiplier = 1 + (users - 10) / 10
+        [TestCase(10, 1f)]
+        [TestCase(15, 1.5f)]
+        [TestCase(7, 0.7f)]
+        [TestCase(0, 0.5f)]
+        [TestCase(100, 3f)]
+        public void BoardSize_StretchesTheGapOnACrowdedBoardAndShrinksItOnASparseOne(int users, float multiplier)
+        {
+            config.adaptiveSpawn = true;
+            config.targetBoardUsers = 10;
+            config.adaptiveSpawnStrength = 1f;
+            config.adaptiveSpawnMinMultiplier = 0.5f;
+            config.adaptiveSpawnMaxMultiplier = 3f;
+
+            Assert.That(SpawnSchedule.Interval(config, 0f, users),
+                Is.EqualTo(config.initialSpawnInterval * multiplier).Within(1e-4f));
+        }
     }
 }

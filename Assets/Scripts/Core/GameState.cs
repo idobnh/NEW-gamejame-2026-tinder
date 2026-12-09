@@ -17,7 +17,9 @@ namespace Jam.Core
         readonly List<User> users = new List<User>();
         readonly List<User> churned = new List<User>();
         readonly HashSet<(int, int)> partialPairs = new HashSet<(int, int)>();
-        float spawnTimer;
+        // 0 → 1 towards the next arrival. Progress (not a countdown) so a gap that changes with
+        // board size takes effect at once, not only after the next arrival.
+        float spawnProgress;
         bool started;
 
         /// <param name="seed">0 picks a new random seed; read it back from <see cref="Seed"/>.</param>
@@ -27,7 +29,6 @@ namespace Jam.Core
             Seed = seed != 0 ? seed : NewSeed();
             random = new Random(Seed);
             Reputation = Math.Min(config.startingReputation, config.maxReputation);
-            spawnTimer = SpawnSchedule.Interval(config, 0f);
         }
 
         /// <summary>The seed this run uses. Passing it to a new GameState with the same config replays the run.</summary>
@@ -42,8 +43,15 @@ namespace Jam.Core
         /// <summary>Seconds of unpaused play.</summary>
         public float Elapsed { get; private set; }
 
-        /// <summary>Seconds between arrivals right now.</summary>
-        public float SpawnInterval => SpawnSchedule.Interval(config, Elapsed);
+        /// <summary>Seconds between arrivals right now: the time ramp, adjusted for board size.</summary>
+        public float SpawnInterval => SpawnSchedule.Interval(config, Elapsed, users.Count);
+
+        /// <summary>Seconds of patience this user loses per second of play.</summary>
+        public float DrainSpeed(User user)
+        {
+            var own = 1f + config.drainIncreasePerImperfectMatch * user.ImperfectMatches;
+            return config.patienceDrainSpeed * Math.Min(own, Math.Max(1f, config.maxCardDrainMultiplier));
+        }
 
         /// <summary>The most traits a user can have.</summary>
         public int MaxTraitsPerUser => config.maxTraitsPerUser;
@@ -89,11 +97,11 @@ namespace Jam.Core
             if (IsOver)
                 return;
 
-            spawnTimer -= deltaTime;
-            while (spawnTimer <= 0f)
+            spawnProgress += deltaTime / SpawnInterval;
+            while (spawnProgress >= 1f)
             {
+                spawnProgress -= 1f;
                 SpawnUser(random.RollTraits(config.startingTraitsPerUser));
-                spawnTimer += SpawnInterval;
             }
         }
 
@@ -145,6 +153,8 @@ namespace Jam.Core
                     GiveTrait(a, addedToA);
                     GiveTrait(b, addedToB);
                     partialPairs.Add(PairKey(a, b));
+                    a.ImperfectMatches++;
+                    b.ImperfectMatches++;
                     Stats.PartialMatches++;
                     break;
 
@@ -152,6 +162,8 @@ namespace Jam.Core
                     // Users this drops to zero churn on the next Tick, so churning has one path.
                     a.PatienceRemaining -= config.badMatchPatiencePenaltySeconds;
                     b.PatienceRemaining -= config.badMatchPatiencePenaltySeconds;
+                    a.ImperfectMatches++;
+                    b.ImperfectMatches++;
                     Stats.BadMatches++;
                     break;
             }
@@ -186,7 +198,7 @@ namespace Jam.Core
             for (var i = users.Count - 1; i >= 0; i--)
             {
                 var user = users[i];
-                user.PatienceRemaining -= deltaTime;
+                user.PatienceRemaining -= deltaTime * DrainSpeed(user);
                 if (user.PatienceRemaining > 0f)
                     continue;
                 users.RemoveAt(i);
