@@ -22,18 +22,20 @@ namespace Jam.View
         [SerializeField] private CardMotion motion;
 
         [Header("Layout")]
-        [Tooltip("The card size the artwork is laid out for. It is stretched to BoardConfig.cardSize.")]
-        [SerializeField] private Vector2 artworkDesignSize = new Vector2(1.5f, 2f);
-        [Tooltip("Distance between trait icon centres.")]
-        [SerializeField] private float traitSpacing = 0.43f;
-        [Tooltip("Icon size with one trait.")]
-        [SerializeField] private float singleTraitSize = 0.40f;
-        [Tooltip("Icon size with two or three traits. Keep BoardConfig.smallestTraitIconSize in step.")]
-        [SerializeField] private float traitSize = 0.35f;
+        [Tooltip("The card size the artwork is laid out for. It is stretched to BoardConfig.cardSize, so keep " +
+                 "the two the same shape.")]
+        [SerializeField] private Vector2 artworkDesignSize = new Vector2(1.4257f, 2f);
+        [Tooltip("Height every trait icon is scaled to, with two or three traits; each keeps its own width. " +
+                 "Keep BoardConfig.smallestTraitIconSize in step.")]
+        [SerializeField, Min(0.01f)] private float traitHeight = 0.309f;
+        [Tooltip("A lone trait icon is this much bigger.")]
+        [SerializeField, Min(0.1f)] private float singleTraitScale = 1.15f;
+        [Tooltip("Space between neighbouring trait icons' edges; the row is centred on the card.")]
+        [SerializeField, Min(0)] private float traitGap = 0.074f;
         [Tooltip("Centre of the portrait window, in artwork space.")]
-        [SerializeField] private Vector2 portraitCentre = new Vector2(0f, 0.31f);
+        [SerializeField] private Vector2 portraitCentre = new Vector2(0f, 0.2884f);
         [Tooltip("Size of the portrait window an artist's portrait is scaled to fill.")]
-        [SerializeField] private Vector2 portraitSize = new Vector2(1.4f, 1.27f);
+        [SerializeField] private Vector2 portraitSize = new Vector2(1.294f, 1.294f);
         [Tooltip("Multiplies every portrait. Darken or grey it if players read faces before traits.")]
         [SerializeField] private Color portraitTint = Color.white;
 
@@ -44,11 +46,11 @@ namespace Jam.View
         [Header("Patience bar")]
         [Tooltip("Bar colour at the High patience level. The colour shows the user's level, not the time left: " +
                  "partial matches move a user down a level, and each level drains at its own speed (GameConfig).")]
-        [SerializeField] private Color patienceHigh = new Color(0.30f, 0.85f, 0.45f);
+        [SerializeField] private Color patienceHigh = new Color32(0x49, 0xC1, 0x7A, 255);
         [Tooltip("Bar colour at the Mid patience level.")]
-        [SerializeField] private Color patienceMid = new Color(1f, 0.55f, 0.15f);
+        [SerializeField] private Color patienceMid = new Color32(0xD1, 0x57, 0x29, 255);
         [Tooltip("Bar colour at the Low patience level.")]
-        [SerializeField] private Color patienceLow = new Color(0.95f, 0.30f, 0.30f);
+        [SerializeField] private Color patienceLow = new Color32(0xCC, 0x39, 0x32, 255);
         [Tooltip("Shows the part of the bar a bad match just took away.")]
         [SerializeField] private SpriteRenderer patienceLoss;
         [Tooltip("Seconds a refill takes to fill the bar.")]
@@ -68,6 +70,8 @@ namespace Jam.View
         private float refillTime = float.PositiveInfinity;
         private float lossFrom;
         private float lossTime = float.PositiveInfinity;
+        // The full bar, for fills drawn in Sliced mode (they change size instead of scale).
+        private Vector2 patienceFullSize;
         internal BoxCollider2D Hitbox { get; private set; }
 
         public void Bind(User user)
@@ -88,6 +92,7 @@ namespace Jam.View
             sorting = GetComponent<SortingGroup>();
             targetOutlineScale = targetOutline.transform.localScale;
             if (patienceLoss != null) patienceLoss.enabled = false;
+            patienceFullSize = patienceFill.drawMode == SpriteDrawMode.Simple ? Vector2.one : patienceFill.size;
         }
 
         private void LateUpdate()
@@ -111,12 +116,13 @@ namespace Jam.View
             if (displayedTraitCount == User.Traits.Count) return;
 
             displayedTraitCount = User.Traits.Count;
-            SetTraitCount(displayedTraitCount);
             for (int i = 0; i < Mathf.Min(displayedTraitCount, traitSlots.Length); i++)
             {
-                var trait = User.Traits[i];
-                SetTrait(i, config.TraitSprite(trait.Shape), (int)trait.Color);
+                var icon = config.TraitIcon(User.Traits[i], out var tint);
+                traitSlots[i].sprite = icon;
+                traitSlots[i].color = tint;
             }
+            SetTraitCount(displayedTraitCount);
         }
 
         /// <summary>
@@ -162,9 +168,7 @@ namespace Jam.View
 
             lossTime += deltaTime;
             float fade = 1f - Mathf.Clamp01(lossTime / lossFlashSeconds);
-            var segment = patienceLoss.transform;
-            segment.localScale = new Vector3(lossFrom - target, 1f, 1f);
-            segment.localPosition = new Vector3((lossFrom + target) * 0.5f - 0.5f, 0f, 0f);
+            PlaceSegment(patienceLoss, target, lossFrom);
             var colour = patienceLoss.color;
             colour.a = fade;
             patienceLoss.color = colour;
@@ -203,34 +207,55 @@ namespace Jam.View
             portrait.transform.localPosition = (Vector3)portraitCentre - sprite.bounds.center * scale;
         }
 
+        /// <summary>
+        /// Shows the first <paramref name="count"/> icons in a row centred on the card, each scaled to
+        /// the trait height (keeping its shape) with an even gap between neighbours' edges.
+        /// </summary>
         public void SetTraitCount(int count)
         {
             count = Mathf.Clamp(count, 0, traitSlots.Length);
-            float size = TraitSize(count);
+            float height = count == 1 ? traitHeight * singleTraitScale : traitHeight;
+            float rowWidth = 0f;
+            for (int i = 0; i < count; i++)
+                rowWidth += IconWidth(traitSlots[i], height) + (i > 0 ? traitGap : 0f);
+
+            float left = -rowWidth * 0.5f;
             for (int i = 0; i < traitSlots.Length; i++)
             {
                 var slot = traitSlots[i];
                 slot.enabled = i < count;
-                float x = (i - (count - 1) * 0.5f) * traitSpacing;
-                slot.transform.localPosition = new Vector3(x, 0, 0);
-                slot.transform.localScale = new Vector3(size, size, 1f);
+                if (i >= count) continue;
+                float width = IconWidth(slot, height);
+                float scale = slot.sprite != null ? height / slot.sprite.bounds.size.y : height;
+                slot.transform.localScale = new Vector3(scale, scale, 1f);
+                var centre = slot.sprite != null ? (Vector2)slot.sprite.bounds.center * scale : Vector2.zero;
+                slot.transform.localPosition = new Vector3(left + width * 0.5f - centre.x, -centre.y, 0f);
+                left += width + traitGap;
             }
         }
 
-        private float TraitSize(int count) => count == 1 ? singleTraitSize : traitSize;
-
-        public void SetTrait(int slot, Sprite shape, int colorIndex)
+        private static float IconWidth(SpriteRenderer slot, float height)
         {
-            traitSlots[slot].sprite = shape;
-            traitSlots[slot].color = config.traitColors[colorIndex];
+            if (slot.sprite == null) return height;
+            var size = slot.sprite.bounds.size;
+            return height * size.x / size.y;
         }
 
-        public void SetPatience(float fraction)
+        public void SetPatience(float fraction) => PlaceSegment(patienceFill, 0f, Mathf.Clamp01(fraction));
+
+        /// <summary>Stretches a bar piece over [from, to] of the bar's length, anchored to the bar's left end.</summary>
+        private void PlaceSegment(SpriteRenderer piece, float from, float to)
         {
-            fraction = Mathf.Clamp01(fraction);
-            var fill = patienceFill.transform;
-            fill.localScale = new Vector3(fraction, 1, 1);
-            fill.localPosition = new Vector3((fraction - 1f) * 0.5f, 0, 0);
+            float length = to - from, middle = (from + to) * 0.5f - 0.5f;
+            if (piece.drawMode == SpriteDrawMode.Simple)
+            {
+                piece.transform.localScale = new Vector3(length, 1f, 1f);
+                piece.transform.localPosition = new Vector3(middle, 0f, 0f);
+                return;
+            }
+
+            piece.size = new Vector2(length * patienceFullSize.x, patienceFullSize.y);
+            piece.transform.localPosition = new Vector3(middle * patienceFullSize.x, 0f, 0f);
         }
 
         /// <summary>Outlines this card as where the held card would land. Its colour is set on the prefab.</summary>

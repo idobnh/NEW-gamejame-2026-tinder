@@ -1,3 +1,4 @@
+using System;
 using Jam.Core;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -7,19 +8,35 @@ namespace Jam.View
     [CreateAssetMenu(menuName = "Jam/Board Config")]
     public sealed class BoardConfig : ScriptableObject
     {
+        /// <summary>The artists' icons for one shape, one per colour.</summary>
+        [Serializable]
+        public sealed class TraitIconRow
+        {
+            [HideInInspector] public string name;
+            [Tooltip("In First, Second, Third colour order.")]
+            public Sprite[] byColor = new Sprite[3];
+        }
+
         [Header("Cards")]
-        public Vector2 cardSize = new Vector2(1.5f, 2f);
-        [Tooltip("Trait colours in First, Second, Third order. Checked with colour-blindness simulation: keep " +
-                 "the three apart in lightness as well as hue, or blue and purple merge for red-green colour blindness.")]
+        [Tooltip("Matches the card frame art (931 x 1306 px). The Card prefab's artwork is laid out for this size.")]
+        public Vector2 cardSize = new Vector2(1.4257f, 2f);
+
+        [Tooltip("The artists' trait icons: a row per shape (Circle = ball, Square = cocktail, Triangle = diamond) " +
+                 "and a sprite per colour (First = blue, Second = green, Third = pink). Drop a new sprite here to " +
+                 "restyle every card. An empty entry falls back to the shape sprite below, tinted with the colour.")]
+        public TraitIconRow[] traitIcons = new TraitIconRow[3];
+
+        [Tooltip("Fallback tints in First, Second, Third order, for trait icons that have no sprite above. " +
+                 "Taken from the artists' icons.")]
         public Color[] traitColors =
         {
-            new Color32(59, 130, 246, 255),
-            new Color32(245, 158, 11, 255),
-            new Color32(196, 181, 253, 255)
+            new Color32(29, 92, 160, 255),
+            new Color32(39, 93, 71, 255),
+            new Color32(232, 101, 167, 255)
         };
 
-        [Tooltip("Trait icon sprites in Circle, Square, Triangle order. Jam > Generate Shape Sprites draws " +
-                 "the defaults into Assets/Art/Generated; replace those PNGs or these sprites to restyle every card.")]
+        [Tooltip("Fallback shape sprites in Circle, Square, Triangle order, tinted with the colours above. " +
+                 "Jam > Generate Shape Sprites draws them into Assets/Art/Generated.")]
         public Sprite[] traitSprites = new Sprite[3];
 
         [Tooltip("Below this share of its patience a card tilts back and forth and the about-to-leave sound plays.")]
@@ -45,31 +62,51 @@ namespace Jam.View
         [Tooltip("How long the table and the camera take to reach a new board size.")]
         [Min(0)] public float cameraEaseSeconds = 1.5f;
         [Min(1)] public int minTraitIconPixels = 28;
-        [Tooltip("World size of the smallest trait icon on a card (the Card prefab's icon size with 2 or 3 " +
+        [Tooltip("World height of the smallest trait icon on a card (the Card prefab's Trait Height, with 2 or 3 " +
                  "traits). Keep it in step with the prefab: the board stops growing before this gets too small.")]
-        [Min(0.01f)] public float smallestTraitIconSize = 0.35f;
+        [Min(0.01f)] public float smallestTraitIconSize = 0.309f;
         [Tooltip("The board's size limit is worked out for this screen, so gameplay doesn't change with the window.")]
         public Vector2 referenceResolution = new Vector2(1920, 1080);
-        [Tooltip("Space the camera shows around the board, in world units.")]
-        [Min(0)] public float cameraMargin = 0.4f;
-        [Tooltip("Share of the screen height kept free at the top for the HUD bar.")]
-        [Range(0, 0.5f)] public float hudTopFraction = 0.1f;
 
-        public Sprite TraitSprite(Shape shape) => traitSprites[(int)shape];
-
-        /// <summary>The orthographic size that fits a board of this size, plus the margin, below the HUD.</summary>
-        public float OrthoSizeToFit(Vector2 boardSize, float aspect)
+        /// <summary>The artists' icon for this trait, or the tinted shape sprite when there is none.</summary>
+        public Sprite TraitIcon(Trait trait, out Color tint)
         {
-            var shown = boardSize + Vector2.one * (2f * cameraMargin);
-            float height = Mathf.Max(shown.y / (1f - hudTopFraction), shown.x / Mathf.Max(aspect, 0.01f));
-            return height * 0.5f;
+            int shape = (int)trait.Shape, color = (int)trait.Color;
+            var row = traitIcons != null && shape < traitIcons.Length ? traitIcons[shape] : null;
+            var icon = row?.byColor != null && color < row.byColor.Length ? row.byColor[color] : null;
+            if (icon != null)
+            {
+                tint = Color.white;
+                return icon;
+            }
+
+            tint = color < traitColors.Length ? traitColors[color] : Color.white;
+            return shape < traitSprites.Length ? traitSprites[shape] : null;
         }
 
-        /// <summary>How tall the smallest trait icon is, in pixels, on the reference screen.</summary>
-        public float TraitIconPixels(Vector2 boardSize)
+        /// <summary>The orthographic size that shows all of an area this size in a window of this shape.</summary>
+        public static float OrthoSizeToFit(Vector2 shownSize, float aspect) =>
+            Mathf.Max(shownSize.y, shownSize.x / Mathf.Max(aspect, 0.01f)) * 0.5f;
+
+        /// <summary>How tall the smallest trait icon is, in pixels, on the reference screen, when the camera shows an area this size.</summary>
+        public float TraitIconPixels(Vector2 shownSize)
         {
-            float ortho = OrthoSizeToFit(boardSize, referenceResolution.x / referenceResolution.y);
+            float ortho = OrthoSizeToFit(shownSize, referenceResolution.x / referenceResolution.y);
             return smallestTraitIconSize * referenceResolution.y / (2f * ortho);
+        }
+
+        private void OnValidate()
+        {
+            var shapes = (Shape[])Enum.GetValues(typeof(Shape));
+            if (traitIcons == null || traitIcons.Length != shapes.Length)
+                Array.Resize(ref traitIcons, shapes.Length);
+            for (int i = 0; i < shapes.Length; i++)
+            {
+                traitIcons[i] ??= new TraitIconRow();
+                traitIcons[i].name = shapes[i].ToString();
+                if (traitIcons[i].byColor == null || traitIcons[i].byColor.Length != 3)
+                    Array.Resize(ref traitIcons[i].byColor, 3);
+            }
         }
     }
 }

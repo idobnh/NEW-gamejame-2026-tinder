@@ -13,11 +13,12 @@ namespace Jam.Editor
     {
         public const string Path = "Assets/Art/Generated/TargetOutlineDashed.png";
 
-        // In card units: the card is 1.5 x 2 inside its Artwork object.
-        const float CardWidth = 1.5f;
+        // In card units: the card frame art is 1.4257 x 2 inside its Artwork object, with corners of
+        // radius 0.164; the outline runs Padding outside it, so its corners are rounder by as much.
+        const float CardWidth = 1.4257f;
         const float CardHeight = 2f;
         const float Padding = 0.09f;
-        const float CornerRadius = 0.24f;
+        const float CornerRadius = 0.164f + Padding;
         const float LineWidth = 0.05f;
         const float DashLength = 0.16f;
         const float GapLength = 0.1f;

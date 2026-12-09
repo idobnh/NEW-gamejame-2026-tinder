@@ -8,7 +8,7 @@ namespace Jam.Editor
 {
     /// <summary>
     /// Portraits need no manual setup: anything dropped into Assets/Art/Portraits is imported as a
-    /// single sprite (at most 512 px, compressed), and the PortraitLibrary asset is refilled. Also
+    /// single sprite (at most 512 px, compressed, with mipmaps), and the PortraitLibrary asset is refilled. Also
     /// draws the placeholder silhouettes used until the artists' portraits arrive.
     /// </summary>
     public sealed class PortraitImporter : AssetPostprocessor
@@ -28,7 +28,8 @@ namespace Jam.Editor
             importer.spriteImportMode = SpriteImportMode.Single;
             importer.maxTextureSize = 512;
             importer.textureCompression = TextureImporterCompression.Compressed;
-            importer.mipmapEnabled = false;
+            // Cards shrink as the board grows: mipmaps keep the outlines from shimmering.
+            importer.mipmapEnabled = true;
             importer.alphaIsTransparency = true;
         }
 

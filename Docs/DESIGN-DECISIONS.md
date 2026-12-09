@@ -12,7 +12,7 @@ Agreed on 2026-12-09.
 |---|---|---|
 | Dev A | You (repo owner) | Rules, game flow, HUD, audio, builds |
 | Dev B | Second programmer | Board, cards, drag and drop, camera, effects, art integration |
-| Art | Artists | Card portraits |
+| Art | Artists | Portraits, card, board and HUD art, fonts (see `ART-ASSETS.md`) |
 | Audio | Team | Background music, sound effects |
 
 - Both developers use Claude Code. Each step in the plans can be handed to Claude.
@@ -144,11 +144,11 @@ partial match used to add a trait to each user.
 - The starting board and early arrivals have 1 trait. Once 16 users have arrived in the run
   (`multiTraitAfterArrivals`, the starting board counts), each arrival has a 30% chance of 2 traits
   and a 10% chance of 3 (`twoTraitChance`, `threeTraitChance`).
-- Trait colours are **blue, orange and purple**, not red, green and blue. Green and red are
-  reserved for the patience bar.
-- The purple is a light purple, so the colours stay apart for colour-blind players. In a
-  protanopia and deuteranopia simulation, a saturated purple next to the blue was
-  indistinguishable. Check any new colour the same way (B11 in `PLAN-DEV-B.md`).
+- Traits are drawn with the artists' icons: **Circle = ball, Square = cocktail glass, Triangle =
+  diamond**, each in **blue `#1d5ca0`, dark green `#275d47` and pink `#e865a7`** (First, Second,
+  Third). Each of the 9 is its own sprite, set in `BoardConfig` → Trait Icons; an empty entry falls
+  back to the generated shape tinted with Trait Colors. (Before the art: blue, orange, light purple.)
+- The game is not adapted for colour blindness (decided 2026-12-09).
 - **The drag target outline is one light grey**, whatever the match would be: the player reads the
   traits, not a coloured hint. (It used to be teal, yellow or red by result.)
 
@@ -202,33 +202,63 @@ partial match used to add a trait to each user.
 - Zoom-out stops before trait icons drop below 28 px at 1080p. After that the board stops growing
   and new cards go to the least crowded spot.
 - New cards appear at a random free spot, away from the mouse pointer.
+- **Look (the artists' board reference, `Assets/Art/Reference/Board layout.png`):** a light pink
+  table (the scratched version, `Table Scratched.png`) inside a dark pink surround, with a notch at
+  the top and bottom centre for the HUD pills. The table art is one object (`Board` → `Table`)
+  scaled evenly to cover the board, so it keeps its proportions as the board grows; the camera fits
+  the surround to the window and its background is the surround's pink, so other window shapes blend
+  in. Swap any sprite on `Table`'s children to restyle it.
+- Cards are kept out of the notches (`BoardBounds` → Keep Out: `Top Notch`, `Bottom Notch`, shown as
+  red gizmos), so the HUD pills never hide a card.
 
 ## Cards (doc 4)
 
-- 3:4 card. **Top two-thirds: portrait** from the artists. Bottom third: 1–3 trait icons and the
-  patience bar.
-- Portraits: square PNGs, at least 512×512, in `Assets/Art/Portraits/`. A portrait is never shown
-  on two cards at once. Generated placeholder silhouettes until the art arrives.
-- Patience bar: its colour is the user's patience level, not how much time is left: green (High),
-  orange (Mid), red (Low). The colour stays the same as the bar drains.
+- Laid out as in the artists' card reference (`Assets/Art/Reference/Card layout.png`): the card frame
+  (931×1306 px, so `cardSize` is 1.4257 × 2), a square portrait at the top, a row of 1–3 trait icons
+  and the patience bar. The artists drew every card piece at one scale, so the prefab places them as
+  drawn. Icons in the row are all one height, keep their own widths and have even gaps between
+  their edges; a lone icon is 15% bigger.
+- Portraits: square PNGs in `Assets/Art/Portraits/`, with their own rounded frame. Dropping one in
+  is enough (imported automatically and added to the portrait library). A portrait is never shown
+  on two cards at once. Six from the artists so far.
+- Patience bar: its colour is the user's patience level, not how much time is left: green `#49c17a`
+  (High), orange `#d15729` (Mid), red `#cc3932` (Low), the artists' colours. The colour stays the
+  same as the bar drains.
 - A card about to leave (below 20% patience) wiggles slightly back and forth, about 3° each way,
   faster as it runs out (sliders on the Card prefab's CardMotion). No colour: the red pulsing frame
   it used to have gave too much away.
 
+## HUD
+
+- As in the artists' board reference: **only the reputation stars (top notch) and the money (bottom
+  notch)**. Users, time and income are no longer shown during play; the game-over screen still has
+  the time survived and the run breakdown.
+- Five stars, dark green filled over light green empty. Each star is a fifth of reputation and fills
+  smoothly, so every loss shows (70 reputation is three and a half stars). The pill swells briefly
+  when reputation changes.
+- Money is written with the sign after the number (`400$`), everywhere, in Kartiv Black (green, black
+  outline and drop shadow).
+- The pills follow anchors on the table (`Stars Pill Anchor`, `Money Pill Anchor`), so they stay in
+  the notches at every board size and window shape.
+
 ## Audio
 
-- Background music (a playlist: tracks play in turn and the list repeats; one track loops) and
-  sound effects, on separate Music and SFX mixer groups. **M** mutes the music; it plays at half
-  volume while paused and on the game over screen.
+- The artists' music follows the board: **the opening plays once and runs into the main (chill)
+  loop. When 12 users are on the board, the speedup plays once and runs into the intense loop; when
+  the player brings it below 6, the main loop fades back in.** A new run starts calm. Both numbers
+  and the fades are on the Audio prefab.
+- Music and sound effects are on separate Music and SFX mixer groups. **M** mutes the music; it
+  plays at half volume while paused and on the game over screen.
 - **Adding sounds:** select the `Audio` object in `Game.unity` (prefab:
   `Assets/Prefabs/Systems/Audio.prefab`; edit the prefab so the change isn't a scene override)
   and drop files onto it. The drop box sorts files into sounds by file name (`perfect_match_2.wav`
-  goes to Perfect Match; a name with "music" goes to the music tracks); dropping on a sound's row
+  goes to Perfect Match; music by its name: opening/intro, speedup, intense/fast, main/chill/music); dropping on a sound's row
   adds to that sound. Each sound has a ▶ button to hear it, and picks one of its clips at random.
 - Sounds: card pickup, drop on empty space, perfect match, partial match, bad match, user about to
   leave, user left, user arrived, board grew, game over, button click. A missing clip plays
   nothing.
-- Music that intensifies with pressure is a later idea, after the first playtest.
+- Known Web limitation: a looping clip can click slightly at its loop point in Web builds (Unity
+  re-encodes audio to AAC there). If it's audible, the fix is in the audio file, not the code.
 
 ## Playtest support
 
