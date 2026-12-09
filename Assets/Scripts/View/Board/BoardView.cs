@@ -11,6 +11,8 @@ namespace Jam.View
     {
         [SerializeField] private BoardConfig config;
         [SerializeField] private CardView cardPrefab;
+        [Tooltip("Portraits for new cards. Without one, cards show the placeholder built into the Card prefab.")]
+        [SerializeField] private PortraitLibrary portraitLibrary;
         [Tooltip("Falls back to GameManager.Instance when empty.")]
         [SerializeField] private GameManager manager;
 
@@ -23,6 +25,8 @@ namespace Jam.View
         [Min(0)] [SerializeField] private float pointerPenalty = 1.5f;
         private readonly Dictionary<int, CardView> cards = new();
         private readonly List<CardView> leaving = new();
+        private readonly Dictionary<int, Sprite> portraits = new();
+        private readonly PortraitPicker portraitPicker = new();
         private GameState state;
         private BoardBounds bounds;
         internal GameState State => state;
@@ -82,6 +86,8 @@ namespace Jam.View
             foreach (var card in cards.Values) Retire(card);
             cards.Clear();
             foreach (var card in leaving.ToArray()) Retire(card);
+            portraits.Clear();
+            portraitPicker.ReleaseAll();
         }
 
         private void Spawn(User user)
@@ -90,6 +96,13 @@ namespace Jam.View
             var card = Instantiate(cardPrefab, transform);
             card.transform.localPosition = position;
             card.Bind(user);
+            // A user keeps its portrait for life.
+            if (portraitLibrary != null)
+            {
+                var portrait = portraitPicker.Take(portraitLibrary.Pool);
+                portraits[user.Id] = portrait;
+                card.SetPortrait(portrait);
+            }
             cards.Add(user.Id, card);
         }
 
@@ -154,6 +167,7 @@ namespace Jam.View
         private void Remove(User user)
         {
             if (!cards.Remove(user.Id, out var card)) return;
+            if (portraits.Remove(user.Id, out var portrait)) portraitPicker.Release(portrait);
             card.HideTarget();
             card.Hitbox.enabled = false;
             card.enabled = false;

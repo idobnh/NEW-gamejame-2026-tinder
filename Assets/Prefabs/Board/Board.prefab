@@ -143,7 +143,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Jam.View::Jam.View.BoardView
   config: {fileID: 11400000, guid: 4409c006175cda14daeb75649aa377ae, type: 2}
   cardPrefab: {fileID: 1153316458091046576, guid: 72ea5b7cb160cd44894d3203ee96d1fc, type: 3}
+  portraitLibrary: {fileID: 11400000, guid: b5cda47fb37778807894eb6045f91542, type: 2}
   manager: {fileID: 0}
+  placementTries: 30
+  pointerAvoidRadius: 2.5
+  pointerPenalty: 1.5
 --- !u!114 &361656610095953811
 MonoBehaviour:
   m_ObjectHideFlags: 0
