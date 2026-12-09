@@ -14,12 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Jam.View::Jam.View.PortraitLibrary
   portraits:
   - {fileID: 21300000, guid: c638496f2535433d08d1bc54e64d3afd, type: 3}
-  - {fileID: 21300000, guid: 3d6b4fcc51018b02ba781e15ba3a9239, type: 3}
-  - {fileID: 21300000, guid: 33dd20afed24ada11b44d574a8387b99, type: 3}
-  - {fileID: 21300000, guid: ace30b5701e44bdbb99e5601e039be53, type: 3}
-  - {fileID: 21300000, guid: 71db951c2efa28ed89aa291e78628888, type: 3}
-  - {fileID: 21300000, guid: 48385348f51d30f4d8277bb3267d2c2f, type: 3}
-  - {fileID: 21300000, guid: d1343cad338fb1b8780d8bb051f652fe, type: 3}
   - {fileID: 21300000, guid: ecb24485a6ffeeaafba4a949d2e84266, type: 3}
   - {fileID: 21300000, guid: 513ae7d8b2fd1acf2aafb91ebd24a502, type: 3}
   - {fileID: 21300000, guid: 613e1cb27a37816e98575cdb4631962d, type: 3}
