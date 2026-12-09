@@ -41,8 +41,17 @@ namespace Jam.View
 
         [Header("Board and camera")]
         public Vector2 boardStartSize = new Vector2(10f, 5.625f);
+        [Tooltip("The board grows one step once cards cover more than this share of it.")]
         [Range(0, 1)] public float boardGrowAtOccupancy = 0.65f;
+        [Tooltip("Each growth step multiplies the board's area by this; each shrink step divides by it.")]
         [Min(1)] public float boardGrowAreaFactor = 1.25f;
+        [Tooltip("The board shrinks one step, never below boardStartSize, once cards have covered less than this " +
+                 "share of it for boardShrinkDelaySeconds. Keep it below boardGrowAtOccupancy / boardGrowAreaFactor, or " +
+                 "a shrink would set off a growth; the board skips any shrink that would.")]
+        [Range(0, 1)] public float boardShrinkAtOccupancy = 0.3f;
+        [Tooltip("How long the board must stay that empty before it shrinks, so a burst of matches doesn't shrink it.")]
+        [Min(0)] public float boardShrinkDelaySeconds = 4f;
+        [Tooltip("How long the table and the camera take to reach a new board size.")]
         [Min(0)] public float cameraEaseSeconds = 1.5f;
         [Min(1)] public int minTraitIconPixels = 28;
         [Tooltip("World size of the smallest trait icon on a card (the Card prefab's icon size with 2 or 3 " +

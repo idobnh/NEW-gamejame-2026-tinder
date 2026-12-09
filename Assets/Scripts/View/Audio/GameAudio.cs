@@ -13,11 +13,12 @@ namespace Jam.View
         BoardGrew,
         GameOver,
         ButtonClick,
+        BoardShrank,
     }
 
     /// <summary>
     /// The one way to play a sound. The board calls it for pickup, drop on empty space,
-    /// about-to-leave and board growth; the audio manager plays the rest from GameState events.
+    /// about-to-leave and board growth and shrinking; the audio manager plays the rest from GameState events.
     /// </summary>
     public static class GameAudio
     {

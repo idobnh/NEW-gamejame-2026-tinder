@@ -3,9 +3,8 @@ using UnityEngine;
 namespace Jam.View
 {
     /// <summary>
-    /// Keeps the whole board in view below the HUD bar. Follows the board's displayed size, which
-    /// eases after each growth step and never shrinks during a run, so the camera never zooms back
-    /// in. Fits the board inside any window shape without cropping it.
+    /// Keeps the whole board in view below the HUD bar. Follows the board's size as it eases after
+    /// each growth or shrink step. Fits the board inside any window shape without cropping it.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     public sealed class BoardCamera : MonoBehaviour
@@ -29,7 +28,7 @@ namespace Jam.View
 
         private void LateUpdate()
         {
-            float size = config.OrthoSizeToFit(bounds.DisplayedSize, view.aspect);
+            float size = config.OrthoSizeToFit(bounds.Size, view.aspect);
             view.orthographicSize = size;
 
             // Centre the board in the part of the screen below the HUD bar.
