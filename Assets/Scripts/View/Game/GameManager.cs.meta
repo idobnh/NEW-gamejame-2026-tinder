@@ -5,6 +5,8 @@ MonoImporter:
   serializedVersion: 2
   defaultReferences:
   - config: {fileID: 11400000, guid: 796681c713d4a2dcda681919b90a6d02, type: 2}
+  - hudLayout: {fileID: 9197481963319205126, guid: 6779ecd47ff6fbb4a97ff95b16479dd8, type: 3}
+  - hudPanelSettings: {fileID: 11400000, guid: 5c4cb1a6b6a9b31f49170ddc008fc266, type: 2}
   executionOrder: 0
   icon: {instanceID: 0}
   userData: 

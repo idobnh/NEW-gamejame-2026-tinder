@@ -1,0 +1,83 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="Hud.uss" />
+    <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
+
+        <!-- Before the top bar, so the bar stays visible on top of it. -->
+        <ui:VisualElement name="pause-overlay" class="overlay pause-overlay hidden" picking-mode="Ignore">
+            <ui:Label text="PAUSED" class="pause-title" picking-mode="Ignore" />
+            <ui:Label text="Space to resume" class="pause-hint" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="top-bar" class="top-bar" picking-mode="Ignore">
+            <ui:VisualElement class="stat" picking-mode="Ignore">
+                <ui:Label text="MONEY" class="stat-caption" picking-mode="Ignore" />
+                <ui:VisualElement class="stat-row" picking-mode="Ignore">
+                    <ui:Label name="money" text="$0" class="stat-value money" picking-mode="Ignore" />
+                    <ui:Label name="income" text="+$0/s" class="income" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="stat reputation" picking-mode="Ignore">
+                <ui:Label text="REPUTATION" class="stat-caption" picking-mode="Ignore" />
+                <ui:VisualElement name="reputation-bar" class="reputation-bar" picking-mode="Ignore">
+                    <ui:VisualElement name="reputation-fill" class="reputation-fill" picking-mode="Ignore" />
+                    <ui:Label name="reputation-value" text="100" class="reputation-value" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="stat stat-right" picking-mode="Ignore">
+                <ui:Label text="USERS" class="stat-caption" picking-mode="Ignore" />
+                <ui:Label name="users" text="0" class="stat-value" picking-mode="Ignore" />
+            </ui:VisualElement>
+
+            <ui:VisualElement class="stat stat-right" picking-mode="Ignore">
+                <ui:Label text="TIME" class="stat-caption" picking-mode="Ignore" />
+                <ui:Label name="time" text="0:00" class="stat-value" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="game-over" class="overlay game-over hidden">
+            <ui:VisualElement class="panel">
+                <ui:Label text="GAME OVER" class="panel-title" />
+                <ui:Label text="Your reputation hit zero." class="panel-subtitle" />
+                <ui:Label name="final-money" text="$0" class="final-money" />
+                <ui:Label name="new-best" text="New best!" class="new-best" />
+                <ui:Label name="best" text="Personal best: $0" class="panel-line" />
+                <ui:Label name="survived" text="Survived 0:00" class="panel-line" />
+
+                <ui:VisualElement class="breakdown">
+                    <ui:VisualElement class="breakdown-row">
+                        <ui:Label text="Perfect matches" class="breakdown-label" />
+                        <ui:Label name="stat-perfect" text="0" class="breakdown-value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="breakdown-row">
+                        <ui:Label text="Partial matches" class="breakdown-label" />
+                        <ui:Label name="stat-partial" text="0" class="breakdown-value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="breakdown-row">
+                        <ui:Label text="Bad matches" class="breakdown-label" />
+                        <ui:Label name="stat-bad" text="0" class="breakdown-value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="breakdown-row">
+                        <ui:Label text="Users who left" class="breakdown-label" />
+                        <ui:Label name="stat-churned" text="0" class="breakdown-value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="breakdown-row">
+                        <ui:Label text="Peak users" class="breakdown-label" />
+                        <ui:Label name="stat-peak" text="0" class="breakdown-value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="breakdown-row">
+                        <ui:Label name="stat-max-traits-label" text="Users who reached 3 traits" class="breakdown-label" />
+                        <ui:Label name="stat-max-traits" text="0" class="breakdown-value" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:Button name="restart" text="Restart" class="restart" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="debug-overlay" class="debug-overlay hidden" picking-mode="Ignore">
+            <ui:Label name="debug-text" class="debug-text" picking-mode="Ignore" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
