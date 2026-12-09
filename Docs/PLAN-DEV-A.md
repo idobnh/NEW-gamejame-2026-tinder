@@ -255,11 +255,12 @@ anything confusing.
 Branch: `a/audio`.
 
 - `Assets/Audio/Mixer.mixer` with `Music` and `SFX` groups. Expose a volume parameter for each.
-- `SoundLibrary` ScriptableObject: one entry per `SoundEvent`, each with a clip list (pick one at
-  random), volume and pitch variation. Also a music clip. Asset: `Assets/Audio/SoundLibrary.asset`.
 - `AudioManager`: an `Assets/Prefabs/Systems/Audio.prefab` instance in `Game.unity`, kept across
-  restarts, with the `SoundLibrary` and mixer groups assigned in the Inspector. One looping music
-  source, plus a small pool of about 8 SFX sources.
+  restarts. It holds the clips itself: one entry per `SoundEvent`, each with a clip list (pick one
+  at random), volume and pitch variation, plus a list of music tracks. A music source on the Music
+  mixer group, plus a pool of 8 SFX sources on the SFX group, are children of the prefab. (Done
+  later than A9: the clips first lived in a `SoundLibrary` asset and the manager was built from
+  code; moved so files can be dropped onto the Audio object.)
 - `GameAudio.Play(sound)` forwards to the manager. Missing clips are silently skipped.
 - Subscribe to state events on each `GameStarted`:
 
