@@ -11,35 +11,20 @@ namespace Jam.Core
         {
             if (a.SetEquals(b))
                 return MatchResult.Perfect;
-
-            if (a.Count == b.Count)
-                return LeftoversMatch(a, b) ? MatchResult.Partial : MatchResult.Bad;
-
-            // Different counts: partial if they have at least one identical trait.
-            return ShareATrait(a, b) ? MatchResult.Partial : MatchResult.Bad;
-        }
-
-        static bool ShareATrait(IReadOnlyList<Trait> a, IReadOnlyList<Trait> b)
-        {
-            foreach (var trait in a)
-                if (b.Contains(trait))
-                    return true;
-            return false;
+            return ShareAShapeOrColour(a, b) ? MatchResult.Partial : MatchResult.Bad;
         }
 
         /// <summary>
-        /// For sets of equal size: all traits but one are shared, and the one left over on each side
-        /// shares a shape or a colour with the other.
+        /// Some trait on one card has the same shape or the same colour as some trait on the other,
+        /// whatever the trait counts. With one trait each, this is "share a shape or colour".
         /// </summary>
-        static bool LeftoversMatch(IReadOnlyList<Trait> a, IReadOnlyList<Trait> b)
+        static bool ShareAShapeOrColour(IReadOnlyList<Trait> a, IReadOnlyList<Trait> b)
         {
-            var onlyInA = b.Missing(a);
-            var onlyInB = a.Missing(b);
-            if (onlyInA.Count != 1 || onlyInB.Count != 1)
-                return false;
-            var x = onlyInA[0];
-            var y = onlyInB[0];
-            return x.Shape == y.Shape || x.Color == y.Color;
+            foreach (var x in a)
+                foreach (var y in b)
+                    if (x.Shape == y.Shape || x.Color == y.Color)
+                        return true;
+            return false;
         }
     }
 }

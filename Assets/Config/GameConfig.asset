@@ -19,8 +19,11 @@ MonoBehaviour:
   patienceMinSeconds: 30
   patienceMaxSeconds: 30
   patienceDrainSpeed: 1
-  drainIncreasePerPartialMatch: 0.25
-  maxCardDrainMultiplier: 3
+  midPatienceAfterPartialMatches: 1
+  lowPatienceAfterPartialMatches: 2
+  highPatienceDrain: 1
+  midPatienceDrain: 1.25
+  lowPatienceDrain: 1.5
   badMatchPatiencePenaltySeconds: 5
   partialRefill: 0
   partialRefillSeconds: 10

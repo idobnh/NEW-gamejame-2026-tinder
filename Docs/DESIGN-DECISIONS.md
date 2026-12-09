@@ -121,18 +121,22 @@ team wants to tweak the game by hand in Unity, not only through code.
 Checked in this order:
 
 1. **Perfect:** both users have exactly the same set of traits.
-2. Counts differ (by any amount) → **Partial** if the two share at least one identical trait (same
-   shape and colour), otherwise **Bad**.
-3. Counts equal → **Partial** if all traits but one are shared and the two leftover traits share a
-   shape or a colour, otherwise **Bad**. (With one trait each, this is "share a shape or colour".)
+2. **Partial:** otherwise, if any trait on one card has the same shape or the same colour as any
+   trait on the other, whatever the trait counts. This is how single traits have always matched.
+3. **Bad:** no shape and no colour in common.
 
-Changed on 2026-12-09: counts 2 or more apart used to be Bad, and counts 1 apart needed the smaller
-set inside the larger, so cards with different trait counts could rarely interact.
+Changed on 2026-12-09, twice: first, different counts needed an identical trait in common; then
+every card was given the single-trait rule. Bad matches between multi-trait cards are now rare (a
+card with all three shapes, or all three colours, can never be a bad match).
 
-**A partial match** refills both users and **they keep their traits**. Each partial match makes
-that user's patience drain 25% faster (`drainIncreasePerPartialMatch`, capped at 3×), which their
-patience bar's colour shows. Changed on 2026-12-09: a partial match used to add a trait to each
-user.
+**A partial match** refills both users and **they keep their traits**. It also moves each user
+down a **patience level**: High (green bar), Mid (orange) after 1 partial match, Low (red) after
+2 or more. Every user at a level drains at the same rate: 1×, 1.25× and 1.5×
+(`highPatienceDrain`, `midPatienceDrain`, `lowPatienceDrain`; the thresholds are
+`midPatienceAfterPartialMatches` and `lowPatienceAfterPartialMatches`). Changed on 2026-12-09: a
+partial match used to add a trait to each user.
+
+**A bad match** shakes both cards and pops a small red cross between them.
 
 ### Traits
 
@@ -177,7 +181,7 @@ user.
 | Matching while paused | Off | On |
 | Adaptive spawn | Off | Gap stretches on a crowded board, shrinks on a sparse one (target 10) |
 | Patience drain speed | 1 (real time) | Any multiplier |
-| Drain increase per partial match | 0.25: each partial match drains that card 25% faster, capped at 3× | 0 turns it off |
+| Patience level drains (High / Mid / Low) | 1 / 1.25 / 1.5 | Set all three to 1 to turn levels off |
 | Multi-trait arrivals | After 16 arrivals: 30% two traits, 10% three | Any threshold and chances |
 
 ## Board and camera (doc 3, 10)
@@ -205,11 +209,11 @@ user.
   patience bar.
 - Portraits: square PNGs, at least 512×512, in `Assets/Art/Portraits/`. A portrait is never shown
   on two cards at once. Generated placeholder silhouettes until the art arrives.
-- Patience bar: its colour shows how worn out the user is, not how much time is left. Green with no
-  partial matches, orange after 1, red after 2 or more (each makes their patience drain faster).
-  The colour stays the same as the bar drains.
-- A card about to leave (below 20% patience) tilts gently back and forth, faster as it runs out. No
-  colour: the red pulsing frame it used to have gave too much away.
+- Patience bar: its colour is the user's patience level, not how much time is left: green (High),
+  orange (Mid), red (Low). The colour stays the same as the bar drains.
+- A card about to leave (below 20% patience) wiggles slightly back and forth, about 3° each way,
+  faster as it runs out (sliders on the Card prefab's CardMotion). No colour: the red pulsing frame
+  it used to have gave too much away.
 
 ## Audio
 
@@ -237,9 +241,9 @@ user.
 1. **Multi-trait users rarely find a perfect partner.** Identical 2- and 3-trait sets are rare with
    random traits, so they mostly leave by churning. Watch whether that feels unfair; lower the
    multi-trait chances if so.
-2. **Partial-match pairs refill each other.** The faster drain after each partial match limits
-   this; if not enough, raise `drainIncreasePerPartialMatch`, ban repeat pairs, or use the
-   fixed-seconds refill.
+2. **Partial-match pairs refill each other.** The faster drain at lower patience levels limits
+   this; if not enough, raise `midPatienceDrain` / `lowPatienceDrain`, ban repeat pairs, or use
+   the fixed-seconds refill.
 3. **Bad matches only happen by accident.** A bad match has no upside. The drag outline no longer
    shows the result, so they may happen more often now.
 4. **Perfect matches are pointless while reputation is full.** Try a starting reputation of 60–70.

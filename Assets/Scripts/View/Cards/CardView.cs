@@ -42,15 +42,13 @@ namespace Jam.View
         [SerializeField, Min(0)] private float targetPulseSpeed = 7f;
 
         [Header("Patience bar")]
-        [Tooltip("Bar colour for a user with no partial matches yet. The colour doesn't change as the bar drains: " +
-                 "it shows how worn out the user is, since each partial match makes their patience drain faster.")]
+        [Tooltip("Bar colour at the High patience level. The colour shows the user's level, not the time left: " +
+                 "partial matches move a user down a level, and each level drains at its own speed (GameConfig).")]
         [SerializeField] private Color patienceHigh = new Color(0.30f, 0.85f, 0.45f);
-        [Tooltip("Bar colour once the user has had orangeAfterPartialMatches partial matches.")]
+        [Tooltip("Bar colour at the Mid patience level.")]
         [SerializeField] private Color patienceMid = new Color(1f, 0.55f, 0.15f);
-        [Tooltip("Bar colour once the user has had redAfterPartialMatches partial matches.")]
+        [Tooltip("Bar colour at the Low patience level.")]
         [SerializeField] private Color patienceLow = new Color(0.95f, 0.30f, 0.30f);
-        [SerializeField, Min(1)] private int orangeAfterPartialMatches = 1;
-        [SerializeField, Min(1)] private int redAfterPartialMatches = 2;
         [Tooltip("Shows the part of the bar a bad match just took away.")]
         [SerializeField] private SpriteRenderer patienceLoss;
         [Tooltip("Seconds a refill takes to fill the bar.")]
@@ -107,8 +105,8 @@ namespace Jam.View
         private void Refresh()
         {
             UpdatePatience(User.Patience01, Time.deltaTime);
-            patienceFill.color = User.PartialMatches >= redAfterPartialMatches ? patienceLow
-                : User.PartialMatches >= orangeAfterPartialMatches ? patienceMid : patienceHigh;
+            patienceFill.color = User.PatienceLevel == PatienceLevel.Low ? patienceLow
+                : User.PatienceLevel == PatienceLevel.Mid ? patienceMid : patienceHigh;
             UpdateWarning(User.Patience01);
             if (displayedTraitCount == User.Traits.Count) return;
 

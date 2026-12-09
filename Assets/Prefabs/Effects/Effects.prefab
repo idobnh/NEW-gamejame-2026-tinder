@@ -47,6 +47,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Jam.View::Jam.View.CardEffects
   board: {fileID: 0}
   heartPrefab: {fileID: 5685832084507210179, guid: b5de8010e689501d59530ec7c4e251fc, type: 3}
+  crossPrefab: {fileID: 5685832084507210179, guid: 7bdc1915b2ca9524894f24595ace3013, type: 3}
   textPrefab: {fileID: 5712462184449380812, guid: 6b2b7f1b9e56b7e7aaab759467cb29e6, type: 3}
   gainColour: {r: 0.3, g: 0.85, b: 0.45, a: 1}
   lossColour: {r: 0.95, g: 0.35, b: 0.35, a: 1}

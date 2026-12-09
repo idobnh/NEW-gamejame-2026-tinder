@@ -11,24 +11,24 @@ namespace Jam.Core.Tests
             yield return Case(new[] { BlueCircle }, new[] { BlueCircle }, MatchResult.Perfect, "identical single traits");
             yield return Case(new[] { BlueCircle, OrangeSquare }, new[] { OrangeSquare, BlueCircle }, MatchResult.Perfect, "same set, different order");
             yield return Case(new[] { BlueCircle, OrangeSquare, PurpleTriangle }, new[] { PurpleTriangle, BlueCircle, OrangeSquare }, MatchResult.Perfect, "same three traits");
-            yield return Case(new[] { BlueCircle }, new[] { BlueSquare }, MatchResult.Partial, "same colour");
-            yield return Case(new[] { BlueCircle }, new[] { OrangeCircle }, MatchResult.Partial, "same shape");
-            yield return Case(new[] { BlueCircle }, new[] { OrangeSquare }, MatchResult.Bad, "nothing in common");
-            yield return Case(new[] { BlueCircle }, new[] { BlueCircle, OrangeSquare }, MatchResult.Partial, "smaller set inside the larger");
-            yield return Case(new[] { BlueCircle, OrangeSquare }, new[] { BlueCircle, OrangeSquare, PurpleTriangle }, MatchResult.Partial, "two inside three");
-            yield return Case(new[] { OrangeSquare }, new[] { BlueCircle, PurpleTriangle }, MatchResult.Bad, "different counts, nothing shared");
-            yield return Case(new[] { BlueCircle }, new[] { BlueSquare, OrangeCircle }, MatchResult.Bad, "different counts, only look-alikes");
-            yield return Case(new[] { BlueCircle, OrangeSquare }, new[] { BlueCircle, PurpleTriangle, OrangeTriangle }, MatchResult.Partial, "two and three, one shared");
-            yield return Case(new[] { BlueCircle }, new[] { BlueCircle, OrangeSquare, PurpleTriangle }, MatchResult.Partial, "counts differ by two, one shared");
-            yield return Case(new[] { BlueCircle }, new[] { BlueSquare, OrangeCircle, PurpleTriangle }, MatchResult.Bad, "counts differ by two, nothing shared");
-            yield return Case(new[] { BlueCircle, OrangeSquare }, new[] { BlueCircle, OrangeTriangle }, MatchResult.Partial, "leftovers share a colour");
-            yield return Case(new[] { BlueCircle, OrangeSquare }, new[] { BlueCircle, PurpleSquare }, MatchResult.Partial, "leftovers share a shape");
-            yield return Case(new[] { BlueCircle, OrangeSquare }, new[] { BlueCircle, PurpleTriangle }, MatchResult.Bad, "leftovers share nothing");
-            yield return Case(new[] { BlueCircle, OrangeSquare }, new[] { BlueSquare, OrangeCircle }, MatchResult.Bad, "nothing shared");
-            yield return Case(new[] { BlueCircle, OrangeSquare, PurpleTriangle }, new[] { BlueCircle, OrangeSquare, BlueTriangle }, MatchResult.Partial, "three traits, leftovers share a shape");
-            yield return Case(new[] { BlueCircle, OrangeSquare, PurpleTriangle }, new[] { BlueCircle, OrangeSquare, PurpleCircle }, MatchResult.Partial, "three traits, leftovers share a colour");
-            yield return Case(new[] { BlueCircle, OrangeSquare, PurpleTriangle }, new[] { BlueCircle, OrangeSquare, BlueSquare }, MatchResult.Bad, "three traits, leftovers share nothing");
-            yield return Case(new[] { BlueCircle, OrangeSquare, PurpleTriangle }, new[] { BlueCircle, OrangeCircle, PurpleCircle }, MatchResult.Bad, "three traits, only one shared");
+
+            yield return Case(new[] { BlueCircle }, new[] { BlueSquare }, MatchResult.Partial, "one each, same colour");
+            yield return Case(new[] { BlueCircle }, new[] { OrangeCircle }, MatchResult.Partial, "one each, same shape");
+            yield return Case(new[] { BlueCircle }, new[] { OrangeSquare }, MatchResult.Bad, "one each, nothing in common");
+
+            yield return Case(new[] { BlueCircle }, new[] { BlueSquare, OrangeTriangle }, MatchResult.Partial, "one and two, a colour in common");
+            yield return Case(new[] { BlueCircle }, new[] { OrangeTriangle, PurpleCircle }, MatchResult.Partial, "one and two, a shape in common");
+            yield return Case(new[] { BlueCircle }, new[] { OrangeSquare, PurpleTriangle }, MatchResult.Bad, "one and two, nothing in common");
+            yield return Case(new[] { BlueCircle }, new[] { BlueCircle, OrangeSquare }, MatchResult.Partial, "one and two, a whole trait in common");
+
+            yield return Case(new[] { BlueCircle, OrangeSquare }, new[] { BlueSquare, OrangeCircle }, MatchResult.Partial, "two each, colours and shapes in common");
+            yield return Case(new[] { BlueCircle, BlueSquare }, new[] { OrangeTriangle, PurpleTriangle }, MatchResult.Bad, "two each, nothing in common");
+            yield return Case(new[] { BlueCircle, BlueSquare }, new[] { PurpleTriangle, PurpleSquare }, MatchResult.Partial, "two each, one shape in common");
+
+            yield return Case(new[] { BlueCircle, OrangeSquare }, new[] { PurpleTriangle, PurpleCircle, OrangeTriangle }, MatchResult.Partial, "two and three, shapes in common");
+            yield return Case(new[] { BlueCircle, BlueSquare, OrangeCircle }, new[] { PurpleTriangle }, MatchResult.Bad, "three and one, nothing in common");
+            yield return Case(new[] { BlueCircle, OrangeSquare, PurpleTriangle }, new[] { BlueCircle, OrangeSquare, BlueTriangle }, MatchResult.Partial, "three each, mostly shared");
+            yield return Case(new[] { BlueCircle, OrangeCircle }, new[] { PurpleSquare, PurpleTriangle }, MatchResult.Bad, "colours and shapes all different");
         }
 
         static TestCaseData Case(Trait[] a, Trait[] b, MatchResult expected, string name) =>

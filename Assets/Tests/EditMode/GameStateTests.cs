@@ -143,36 +143,43 @@ namespace Jam.Core.Tests
         }
 
         [Test]
-        public void PartialMatches_SpeedUpACardsDrainUpToTheCap()
+        public void PartialMatches_MoveAUserDownThePatienceLevels_EachWithItsOwnDrain()
         {
-            config.drainIncreasePerPartialMatch = 0.25f;
-            config.maxCardDrainMultiplier = 1.6f;
             config.patienceDrainSpeed = 2f;
+            config.highPatienceDrain = 1f;
+            config.midPatienceDrain = 1.5f;
+            config.lowPatienceDrain = 2f;
+            config.midPatienceAfterPartialMatches = 1;
+            config.lowPatienceAfterPartialMatches = 2;
             var state = StartedState();
             var a = state.SpawnUser(new[] { BlueCircle });
             var b = state.SpawnUser(new[] { BlueSquare });
             var c = state.SpawnUser(new[] { OrangeCircle });
             var d = state.SpawnUser(new[] { PurpleCircle });
+            Assert.That(a.PatienceLevel, Is.EqualTo(PatienceLevel.High));
+            Assert.That(state.DrainSpeed(a), Is.EqualTo(2f).Within(1e-4f));
 
             state.TryMatch(a, b);
-            Assert.That(a.PartialMatches, Is.EqualTo(1));
-            Assert.That(b.PartialMatches, Is.EqualTo(1));
-            Assert.That(state.DrainSpeed(a), Is.EqualTo(2f * 1.25f).Within(1e-4f));
+            Assert.That(a.PatienceLevel, Is.EqualTo(PatienceLevel.Mid));
+            Assert.That(b.PatienceLevel, Is.EqualTo(PatienceLevel.Mid));
+            Assert.That(state.DrainSpeed(a), Is.EqualTo(3f).Within(1e-4f));
+            Assert.That(state.DrainSpeed(b), Is.EqualTo(state.DrainSpeed(a)), "users at the same level drain alike");
 
             state.TryMatch(a, c);
+            Assert.That(a.PatienceLevel, Is.EqualTo(PatienceLevel.Low));
             state.TryMatch(a, d);
             Assert.That(a.PartialMatches, Is.EqualTo(3));
-            Assert.That(state.DrainSpeed(a), Is.EqualTo(2f * 1.6f).Within(1e-4f));
+            Assert.That(a.PatienceLevel, Is.EqualTo(PatienceLevel.Low), "Low is the last level");
+            Assert.That(state.DrainSpeed(a), Is.EqualTo(4f).Within(1e-4f));
 
             var before = a.PatienceRemaining;
             state.Tick(1f);
-            Assert.That(a.PatienceRemaining, Is.EqualTo(before - 3.2f).Within(1e-4f));
+            Assert.That(a.PatienceRemaining, Is.EqualTo(before - 4f).Within(1e-4f));
         }
 
         [Test]
         public void PerfectAndBadMatches_DoNotCountAsPartial()
         {
-            config.drainIncreasePerPartialMatch = 0.25f;
             var state = StartedState();
             var a = state.SpawnUser(new[] { BlueCircle });
             var b = state.SpawnUser(new[] { OrangeSquare });
@@ -181,7 +188,7 @@ namespace Jam.Core.Tests
             Assert.That(state.TryMatch(a, b)?.Result, Is.EqualTo(MatchResult.Bad));
             Assert.That(a.PartialMatches, Is.Zero);
             Assert.That(b.PartialMatches, Is.Zero);
-            Assert.That(state.DrainSpeed(a), Is.EqualTo(config.patienceDrainSpeed));
+            Assert.That(a.PatienceLevel, Is.EqualTo(PatienceLevel.High));
 
             Assert.That(state.TryMatch(a, c)?.Result, Is.EqualTo(MatchResult.Perfect));
             Assert.That(a.PartialMatches, Is.Zero);
