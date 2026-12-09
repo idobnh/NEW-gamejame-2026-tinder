@@ -109,7 +109,7 @@ namespace Jam.View
         {
             var stats = state.Stats;
             return FormattableString.Invariant(
-                $"Run over | seed {state.Seed} | {Format.Duration(state.Elapsed)} | {Format.Money(state.Money)} | perfect {stats.PerfectMatches} | partial {stats.PartialMatches} | bad {stats.BadMatches} | churned {stats.UsersChurned} | peak users {stats.PeakUsers} | reached max traits {stats.UsersReachedMaxTraits}");
+                $"Run over | seed {state.Seed} | {Format.Duration(state.Elapsed)} | {Format.Money(state.Money)} | perfect {stats.PerfectMatches} | partial {stats.PartialMatches} | bad {stats.BadMatches} | churned {stats.UsersChurned} | peak users {stats.PeakUsers} | arrivals {stats.Arrivals}");
         }
     }
 }

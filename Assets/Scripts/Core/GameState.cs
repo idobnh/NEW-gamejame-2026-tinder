@@ -49,12 +49,9 @@ namespace Jam.Core
         /// <summary>Seconds of patience this user loses per second of play.</summary>
         public float DrainSpeed(User user)
         {
-            var own = 1f + config.drainIncreasePerImperfectMatch * user.ImperfectMatches;
+            var own = 1f + config.drainIncreasePerPartialMatch * user.PartialMatches;
             return config.patienceDrainSpeed * Math.Min(own, Math.Max(1f, config.maxCardDrainMultiplier));
         }
-
-        /// <summary>The most traits a user can have.</summary>
-        public int MaxTraitsPerUser => config.maxTraitsPerUser;
 
         public bool IsPaused { get; private set; }
         public bool IsOver { get; private set; }
@@ -101,7 +98,7 @@ namespace Jam.Core
             while (spawnProgress >= 1f)
             {
                 spawnProgress -= 1f;
-                SpawnUser(random.RollTraits(config.startingTraitsPerUser));
+                SpawnUser(random.RollTraits(ArrivalTraitCount()));
             }
         }
 
@@ -132,8 +129,6 @@ namespace Jam.Core
                 return null;
 
             var result = Preview(a, b);
-            Trait? addedToA = null;
-            Trait? addedToB = null;
 
             switch (result)
             {
@@ -145,16 +140,12 @@ namespace Jam.Core
                     break;
 
                 case MatchResult.Partial:
-                    // Both picks read the traits from before either user changes.
-                    addedToA = PickNewTrait(a, b);
-                    addedToB = PickNewTrait(b, a);
+                    // Both keep their traits.
                     Refill(a);
                     Refill(b);
-                    GiveTrait(a, addedToA);
-                    GiveTrait(b, addedToB);
                     partialPairs.Add(PairKey(a, b));
-                    a.ImperfectMatches++;
-                    b.ImperfectMatches++;
+                    a.PartialMatches++;
+                    b.PartialMatches++;
                     Stats.PartialMatches++;
                     break;
 
@@ -162,13 +153,11 @@ namespace Jam.Core
                     // Users this drops to zero churn on the next Tick, so churning has one path.
                     a.PatienceRemaining -= config.badMatchPatiencePenaltySeconds;
                     b.PatienceRemaining -= config.badMatchPatiencePenaltySeconds;
-                    a.ImperfectMatches++;
-                    b.ImperfectMatches++;
                     Stats.BadMatches++;
                     break;
             }
 
-            var outcome = new MatchOutcome(a, b, result, addedToA, addedToB);
+            var outcome = new MatchOutcome(a, b, result);
             Matched?.Invoke(outcome);
             return outcome;
         }
@@ -177,7 +166,7 @@ namespace Jam.Core
         public void DebugSpawn()
         {
             if (started && !IsOver)
-                SpawnUser(random.RollTraits(config.startingTraitsPerUser));
+                SpawnUser(random.RollTraits(ArrivalTraitCount()));
         }
 
         /// <summary>Adds a user with these traits and a freshly rolled patience.</summary>
@@ -187,6 +176,7 @@ namespace Jam.Core
                 + (float)random.NextDouble() * (config.patienceMaxSeconds - config.patienceMinSeconds);
             var user = new User(nextUserId++, traits, duration);
             users.Add(user);
+            Stats.Arrivals++;
             Stats.PeakUsers = Math.Max(Stats.PeakUsers, users.Count);
             UserSpawned?.Invoke(user);
             return user;
@@ -228,29 +218,20 @@ namespace Jam.Core
                 : Math.Min(user.PatienceDuration, user.PatienceRemaining + config.partialRefillSeconds);
         }
 
-        Trait? PickNewTrait(User user, User partner)
+        /// <summary>
+        /// How many traits the next arrival has: startingTraitsPerUser early in the run, then
+        /// sometimes 2 or 3 once multiTraitAfterArrivals users have arrived.
+        /// </summary>
+        int ArrivalTraitCount()
         {
-            if (user.Traits.Count >= config.maxTraitsPerUser)
-                return null;
-
-            if (config.newTraitSource == NewTraitSource.FromPartner)
-            {
-                var fromPartner = user.Traits.Missing(partner.Traits);
-                if (fromPartner.Count > 0)
-                    return random.Pick(fromPartner);
-            }
-
-            var missing = user.Traits.Missing();
-            return missing.Count > 0 ? random.Pick(missing) : (Trait?)null;
-        }
-
-        void GiveTrait(User user, Trait? trait)
-        {
-            if (trait == null)
-                return;
-            user.AddTrait(trait.Value);
-            if (user.Traits.Count == config.maxTraitsPerUser)
-                Stats.UsersReachedMaxTraits++;
+            if (Stats.Arrivals < config.multiTraitAfterArrivals)
+                return config.startingTraitsPerUser;
+            var roll = random.NextDouble();
+            if (roll < config.threeTraitChance)
+                return 3;
+            if (roll < config.threeTraitChance + config.twoTraitChance)
+                return 2;
+            return config.startingTraitsPerUser;
         }
 
         static (int, int) PairKey(User a, User b) => a.Id < b.Id ? (a.Id, b.Id) : (b.Id, a.Id);

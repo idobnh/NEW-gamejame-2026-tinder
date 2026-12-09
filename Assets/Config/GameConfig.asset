@@ -18,14 +18,18 @@ MonoBehaviour:
   revenuePerUserPerSecond: 1
   patienceMinSeconds: 24
   patienceMaxSeconds: 36
+  patienceDrainSpeed: 1
+  drainIncreasePerPartialMatch: 0.25
+  maxCardDrainMultiplier: 3
   badMatchPatiencePenaltySeconds: 5
   partialRefill: 0
   partialRefillSeconds: 10
   perfectMatchReputationGain: 5
   churnReputationLoss: 10
   startingTraitsPerUser: 1
-  maxTraitsPerUser: 3
-  newTraitSource: 0
+  multiTraitAfterArrivals: 16
+  twoTraitChance: 0.3
+  threeTraitChance: 0.1
   banRepeatPairs: 0
   spawnRamp: 0
   initialSpawnInterval: 5
@@ -34,5 +38,10 @@ MonoBehaviour:
   minSpawnInterval: 0.5
   spawnRateIncreasePerMinute: 0.2
   maxSpawnRate: 2
+  adaptiveSpawn: 0
+  targetBoardUsers: 10
+  adaptiveSpawnStrength: 1
+  adaptiveSpawnMinMultiplier: 0.5
+  adaptiveSpawnMaxMultiplier: 3
   allowMatchingWhilePaused: 0
   seed: 0

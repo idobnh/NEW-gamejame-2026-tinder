@@ -1,9 +1,9 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Jam.Core
 {
     public enum PartialRefillMode { Full, FixedSeconds }
-    public enum NewTraitSource { Random, FromPartner }
     public enum SpawnRampMode { Interval, Rate }
 
     /// <summary>Every balance value. Change these, never the rules code, to rebalance.</summary>
@@ -34,16 +34,17 @@ namespace Jam.Core
         [Tooltip("How fast every card's timer drains. 1 is real time; 1.5 drains 50% faster; 0.5 half as fast.")]
         [Min(0)] public float patienceDrainSpeed = 1f;
 
-        [Tooltip("Each partial or bad match a card has been in makes its own timer drain this much faster. 0.25 = +25% per match; 0 turns it off.")]
-        [Min(0)] public float drainIncreasePerImperfectMatch;
+        [Tooltip("Each partial match a card has been in makes its own timer drain this much faster. 0.25 = +25% per match; 0 turns it off. The card's patience bar colour shows how many it has had.")]
+        [FormerlySerializedAs("drainIncreasePerImperfectMatch")]
+        [Min(0)] public float drainIncreasePerPartialMatch = 0.25f;
 
-        [Tooltip("A card's own drain never goes above this multiple of patienceDrainSpeed, however many imperfect matches it has had.")]
+        [Tooltip("A card's own drain never goes above this multiple of patienceDrainSpeed, however many partial matches it has had.")]
         [Min(1)] public float maxCardDrainMultiplier = 3f;
 
         [Tooltip("Seconds of patience both users lose on a bad match.")]
         [Min(0)] public float badMatchPatiencePenaltySeconds = 5f;
 
-        [Tooltip("Full: a partial match refills patience completely. FixedSeconds: it adds partialRefillSeconds.")]
+        [Tooltip("Full: a partial match refills patience completely. FixedSeconds: it adds partialRefillSeconds. Either way the users keep their traits.")]
         public PartialRefillMode partialRefill = PartialRefillMode.Full;
 
         [Tooltip("Seconds added by a partial match when partialRefill is FixedSeconds.")]
@@ -57,14 +58,17 @@ namespace Jam.Core
         [Min(0)] public float churnReputationLoss = 10f;
 
         [Header("Traits")]
-        [Tooltip("Traits a new user starts with.")]
-        [Range(1, 3)] public int startingTraitsPerUser = 1;
+        [Tooltip("Traits each user on the starting board, and each early arrival, has. Users keep their traits for life.")]
+        [Range(1, User.MaxTraits)] public int startingTraitsPerUser = 1;
 
-        [Tooltip("A user never gains traits beyond this.")]
-        [Range(1, 9)] public int maxTraitsPerUser = 3;
+        [Tooltip("Once this many users have arrived in the run (the starting board counts), new arrivals can have 2 or 3 traits.")]
+        [Min(0)] public int multiTraitAfterArrivals = 16;
 
-        [Tooltip("Random: a partial match adds any trait the user lacks. FromPartner: one of the partner's traits the user lacks.")]
-        public NewTraitSource newTraitSource = NewTraitSource.Random;
+        [Tooltip("From then on, the chance a new arrival has 2 traits.")]
+        [Range(0, 1)] public float twoTraitChance = 0.3f;
+
+        [Tooltip("From then on, the chance a new arrival has 3 traits. The rest arrive with startingTraitsPerUser.")]
+        [Range(0, 1)] public float threeTraitChance = 0.1f;
 
         [Tooltip("When on, a pair that already had a partial match counts as a bad match from then on.")]
         public bool banRepeatPairs;
@@ -119,7 +123,7 @@ namespace Jam.Core
         {
             patienceMaxSeconds = Mathf.Max(patienceMaxSeconds, patienceMinSeconds);
             startingReputation = Mathf.Min(startingReputation, maxReputation);
-            maxTraitsPerUser = Mathf.Max(maxTraitsPerUser, startingTraitsPerUser);
+            twoTraitChance = Mathf.Min(twoTraitChance, 1f - threeTraitChance);
             initialSpawnInterval = Mathf.Max(initialSpawnInterval, minSpawnInterval);
         }
     }

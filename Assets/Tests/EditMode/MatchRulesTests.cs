@@ -16,9 +16,11 @@ namespace Jam.Core.Tests
             yield return Case(new[] { BlueCircle }, new[] { OrangeSquare }, MatchResult.Bad, "nothing in common");
             yield return Case(new[] { BlueCircle }, new[] { BlueCircle, OrangeSquare }, MatchResult.Partial, "smaller set inside the larger");
             yield return Case(new[] { BlueCircle, OrangeSquare }, new[] { BlueCircle, OrangeSquare, PurpleTriangle }, MatchResult.Partial, "two inside three");
-            yield return Case(new[] { OrangeSquare }, new[] { BlueCircle, PurpleTriangle }, MatchResult.Bad, "smaller set not inside the larger");
-            yield return Case(new[] { BlueCircle, OrangeSquare }, new[] { BlueCircle, PurpleTriangle, OrangeTriangle }, MatchResult.Bad, "two not inside three");
-            yield return Case(new[] { BlueCircle }, new[] { BlueCircle, OrangeSquare, PurpleTriangle }, MatchResult.Bad, "counts differ by two");
+            yield return Case(new[] { OrangeSquare }, new[] { BlueCircle, PurpleTriangle }, MatchResult.Bad, "different counts, nothing shared");
+            yield return Case(new[] { BlueCircle }, new[] { BlueSquare, OrangeCircle }, MatchResult.Bad, "different counts, only look-alikes");
+            yield return Case(new[] { BlueCircle, OrangeSquare }, new[] { BlueCircle, PurpleTriangle, OrangeTriangle }, MatchResult.Partial, "two and three, one shared");
+            yield return Case(new[] { BlueCircle }, new[] { BlueCircle, OrangeSquare, PurpleTriangle }, MatchResult.Partial, "counts differ by two, one shared");
+            yield return Case(new[] { BlueCircle }, new[] { BlueSquare, OrangeCircle, PurpleTriangle }, MatchResult.Bad, "counts differ by two, nothing shared");
             yield return Case(new[] { BlueCircle, OrangeSquare }, new[] { BlueCircle, OrangeTriangle }, MatchResult.Partial, "leftovers share a colour");
             yield return Case(new[] { BlueCircle, OrangeSquare }, new[] { BlueCircle, PurpleSquare }, MatchResult.Partial, "leftovers share a shape");
             yield return Case(new[] { BlueCircle, OrangeSquare }, new[] { BlueCircle, PurpleTriangle }, MatchResult.Bad, "leftovers share nothing");

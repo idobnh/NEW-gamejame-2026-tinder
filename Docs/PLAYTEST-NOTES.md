@@ -9,7 +9,7 @@ log" at the end of [`PLAN-DEV-A.md`](PLAN-DEV-A.md).
 At game over the game writes one line to the console (the browser console on WebGL), for example:
 
 ```
-Run over | seed 426634682 | 0:38 | $358 | perfect 0 | partial 0 | bad 0 | churned 10 | peak users 13 | reached max traits 0
+Run over | seed 426634682 | 0:38 | $358 | perfect 0 | partial 0 | bad 0 | churned 10 | peak users 13 | arrivals 18
 ```
 
 Paste it into the table for the setting you were testing, with a short note on what you saw. The
@@ -40,7 +40,9 @@ Change one `GameConfig` value at a time from the defaults, and play at least thr
 |---|---|---|
 | | | |
 
-### 4. `newTraitSource = FromPartner`: do complex users become matchable? Can players plan?
+### 4. `drainIncreasePerPartialMatch = 0`: do players keep cards alive with endless partial matches?
+
+(Replaces "`newTraitSource = FromPartner`": partial matches no longer add traits, since 2026-12-09.)
 
 | Tester | Run line | Notes |
 |---|---|---|
@@ -68,7 +70,7 @@ these in advance.
 | 1 | Is there a real reason to choose a partial match over a perfect one? | | |
 | 2 | Does making only perfect matches become the best economic strategy? | | |
 | 3 | Does the player make interesting decisions at the start of the game too? | | |
-| 4 | Does trait accumulation create depth, or only make matches harder to spot? | | |
+| 4 | Do 2- and 3-trait arrivals create depth, or only make matches harder to spot? (Traits no longer accumulate.) | | |
 | 5 | Do users with three traits become impossible to match? | | |
 | 6 | Can players exploit repeat matches between the same two users to keep them forever? | | |
 | 7 | Does the difficulty rise gradually and satisfyingly? | | |
