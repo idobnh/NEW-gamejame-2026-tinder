@@ -1,0 +1,74 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4bda03dc9990acd9cb567595139caee9, type: 3}
+  m_Name: SoundLibrary
+  m_EditorClassIdentifier: Jam.View::Jam.View.SoundLibrary
+  music: {fileID: 0}
+  musicVolume: 0.6
+  musicGroup: {fileID: 4531257808130283991, guid: c4208cedbba1b9b0b96b4b3a02e74ee4, type: 2}
+  sfxGroup: {fileID: 1610284986792427281, guid: c4208cedbba1b9b0b96b4b3a02e74ee4, type: 2}
+  sounds:
+  - name: CardPickup
+    sound: 0
+    clips: []
+    volume: 1
+    pitchVariation: 0.05
+  - name: CardDropEmpty
+    sound: 1
+    clips: []
+    volume: 1
+    pitchVariation: 0.05
+  - name: PerfectMatch
+    sound: 2
+    clips: []
+    volume: 1
+    pitchVariation: 0.05
+  - name: PartialMatch
+    sound: 3
+    clips: []
+    volume: 1
+    pitchVariation: 0.05
+  - name: BadMatch
+    sound: 4
+    clips: []
+    volume: 1
+    pitchVariation: 0.05
+  - name: UserAboutToLeave
+    sound: 5
+    clips: []
+    volume: 1
+    pitchVariation: 0.05
+  - name: UserLeft
+    sound: 6
+    clips: []
+    volume: 1
+    pitchVariation: 0.05
+  - name: UserArrived
+    sound: 7
+    clips: []
+    volume: 1
+    pitchVariation: 0.05
+  - name: BoardGrew
+    sound: 8
+    clips: []
+    volume: 1
+    pitchVariation: 0.05
+  - name: GameOver
+    sound: 9
+    clips: []
+    volume: 1
+    pitchVariation: 0.05
+  - name: ButtonClick
+    sound: 10
+    clips: []
+    volume: 1
+    pitchVariation: 0.05
