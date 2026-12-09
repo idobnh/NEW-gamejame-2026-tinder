@@ -1,0 +1,114 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Jam.View
+{
+    [RequireComponent(typeof(BoardView))]
+    public sealed class CardDragger : MonoBehaviour
+    {
+        public CardView DraggedCard { get; private set; }
+        public bool IsDragging => DraggedCard != null && DraggedCard.isActiveAndEnabled;
+
+        private BoardView board;
+        private Camera boardCamera;
+        private CardView target;
+        private Vector3 grabOffset;
+
+        private void Awake()
+        {
+            board = GetComponent<BoardView>();
+            boardCamera = Camera.main;
+        }
+
+        private void Update()
+        {
+            var mouse = Mouse.current;
+            if (mouse == null || board.State == null || !board.State.CanInteract)
+            {
+                EndDrag();
+                return;
+            }
+
+            if (!IsDragging && (DraggedCard != null || target != null)) EndDrag();
+            if (!IsDragging && !mouse.leftButton.wasPressedThisFrame) return;
+
+            Vector3 screen = mouse.position.ReadValue();
+            screen.z = boardCamera.WorldToScreenPoint(transform.position).z;
+            Vector3 pointer = boardCamera.ScreenToWorldPoint(screen);
+            Physics2D.SyncTransforms();
+
+            if (!IsDragging)
+            {
+                DraggedCard = Pick(pointer);
+                if (DraggedCard == null) return;
+                grabOffset = DraggedCard.transform.position - pointer;
+                DraggedCard.SetLifted(true);
+                GameAudio.Play(SoundEvent.CardPickup);
+            }
+
+            var local = transform.InverseTransformPoint(pointer + grabOffset);
+            var extent = Vector2.Max(Vector2.zero,
+                (board.Config.boardStartSize - board.Config.cardSize * DraggedCard.transform.localScale.x) * 0.5f);
+            DraggedCard.transform.localPosition = new Vector3(
+                Mathf.Clamp(local.x, -extent.x, extent.x), Mathf.Clamp(local.y, -extent.y, extent.y));
+            Physics2D.SyncTransforms();
+            var next = Pick(pointer);
+            if (target != next && target != null) target.HideTarget();
+            target = next;
+            if (target != null)
+            {
+                var preview = board.State.Preview(DraggedCard.User, target.User);
+                target.ShowTarget(board.Config.previewColors[(int)preview]);
+            }
+
+            if (mouse.leftButton.wasReleasedThisFrame)
+            {
+                var source = DraggedCard.User;
+                var partner = target != null ? target.User : null;
+                EndDrag();
+                if (partner != null) board.State.TryMatch(source, partner);
+                else GameAudio.Play(SoundEvent.CardDropEmpty);
+            }
+        }
+
+        private CardView Pick(Vector2 pointer)
+        {
+            CardView best = null;
+            float bestArea = 0f;
+            foreach (var card in board.Cards)
+            {
+                if (card == DraggedCard) continue;
+                float area;
+                if (card.Hitbox.OverlapPoint(pointer)) area = float.PositiveInfinity;
+                else if (IsDragging)
+                {
+                    var a = DraggedCard.Hitbox.bounds;
+                    var b = card.Hitbox.bounds;
+                    var overlap = Vector3.Min(a.max, b.max) - Vector3.Max(a.min, b.min);
+                    area = Mathf.Max(0, overlap.x) * Mathf.Max(0, overlap.y);
+                }
+                else continue;
+                if (area <= 0 || area < bestArea) continue;
+                if (area == bestArea && card.transform.GetSiblingIndex() < best.transform.GetSiblingIndex()) continue;
+                best = card;
+                bestArea = area;
+            }
+            return best;
+        }
+
+        private void EndDrag()
+        {
+            if (target != null) target.HideTarget();
+            if (IsDragging) DraggedCard.SetLifted(false);
+            target = null;
+            DraggedCard = null;
+        }
+
+        private void OnDisable() => EndDrag();
+
+        private void OnApplicationFocus(bool focused)
+        {
+            if (!focused) EndDrag();
+        }
+    }
+}

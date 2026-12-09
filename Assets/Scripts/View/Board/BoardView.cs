@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using Jam.Core;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace Jam.View
 {
@@ -12,6 +11,9 @@ namespace Jam.View
         [SerializeField] private GameManager manager;
         private readonly Dictionary<int, CardView> cards = new();
         private GameState state;
+        internal GameState State => state;
+        internal BoardConfig Config => config;
+        internal Dictionary<int, CardView>.ValueCollection Cards => cards.Values;
 
         private void OnEnable()
         {
@@ -51,7 +53,6 @@ namespace Jam.View
             var card = Instantiate(cardPrefab, transform);
             var half = Vector2.Max(Vector2.zero, (config.boardStartSize - config.cardSize) * 0.5f);
             card.transform.localPosition = new Vector3(Random.Range(-half.x, half.x), Random.Range(-half.y, half.y));
-            card.GetComponent<SortingGroup>().sortingOrder = user.Id;
             card.Bind(user);
             cards.Add(user.Id, card);
         }

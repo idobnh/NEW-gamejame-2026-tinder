@@ -16,6 +16,9 @@ namespace Jam.View
         [SerializeField] private SpriteRenderer targetOutline;
         public User User { get; private set; }
         private int displayedTraitCount;
+        private SortingGroup sorting;
+        private bool lifted;
+        internal BoxCollider2D Hitbox { get; private set; }
 
         public void Bind(User user)
         {
@@ -26,6 +29,7 @@ namespace Jam.View
 
         private void LateUpdate()
         {
+            sorting.sortingOrder = lifted ? short.MaxValue : transform.GetSiblingIndex();
             if (User != null) Refresh();
         }
 
@@ -52,7 +56,17 @@ namespace Jam.View
         private void Awake()
         {
             artwork.localScale = new Vector3(config.cardSize.x / 1.5f, config.cardSize.y / 2f, 1f);
-            GetComponent<BoxCollider2D>().size = config.cardSize;
+            Hitbox = GetComponent<BoxCollider2D>();
+            Hitbox.size = config.cardSize;
+            sorting = GetComponent<SortingGroup>();
+        }
+
+        internal void SetLifted(bool value)
+        {
+            lifted = value;
+            transform.SetAsLastSibling();
+            transform.localScale = Vector3.one * (value ? 1.05f : 1f);
+            sorting.sortingOrder = value ? short.MaxValue : transform.GetSiblingIndex();
         }
 
         public void SetPortrait(Sprite sprite)

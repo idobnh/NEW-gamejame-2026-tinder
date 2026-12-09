@@ -370,6 +370,7 @@ GameObject:
   m_Component:
   - component: {fileID: 786965683}
   - component: {fileID: 786965684}
+  - component: {fileID: 786965685}
   m_Layer: 0
   m_Name: Board
   m_TagString: Untagged
@@ -407,6 +408,18 @@ MonoBehaviour:
   config: {fileID: 11400000, guid: 4409c006175cda14daeb75649aa377ae, type: 2}
   cardPrefab: {fileID: 1153316458091046576, guid: 72ea5b7cb160cd44894d3203ee96d1fc, type: 3}
   manager: {fileID: 2045171831}
+--- !u!114 &786965685
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 786965682}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c4b60ec7a0418c4f86f03f31e7575ad, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Jam.View::Jam.View.CardDragger
 --- !u!1 &2045171829
 GameObject:
   m_ObjectHideFlags: 0
