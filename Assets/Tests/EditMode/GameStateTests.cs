@@ -135,6 +135,7 @@ namespace Jam.Core.Tests
             Assert.That(state.Elapsed, Is.EqualTo(0f));
             Assert.That(state.Money, Is.EqualTo(0d));
             Assert.That(user.Patience01, Is.EqualTo(1f));
+            Assert.That(state.Users, Has.Count.EqualTo(config.startingUsers));
         }
 
         // ---- Economy and spawning ----
@@ -212,6 +213,30 @@ namespace Jam.Core.Tests
             Assert.That(state.Preview(b, a), Is.EqualTo(MatchResult.Bad));
             Assert.That(state.Preview(a, c), Is.EqualTo(MatchResult.Partial));
             Assert.That(state.TryMatch(b, a)?.Result, Is.EqualTo(MatchResult.Bad));
+        }
+
+        [Test]
+        public void Preview_WithRepeatPairsBanned_APairThatPartiallyMatchedIsBadEvenWhenItWouldBePerfect()
+        {
+            config.banRepeatPairs = true;
+            config.newTraitSource = NewTraitSource.FromPartner; // each takes the other's trait: both become {blue circle, blue square}
+            var state = StartedState();
+            var a = state.SpawnUser(new[] { BlueCircle });
+            var b = state.SpawnUser(new[] { BlueSquare });
+
+            state.TryMatch(a, b);
+
+            Assert.That(MatchRules.Classify(a.Traits, b.Traits), Is.EqualTo(MatchResult.Perfect));
+            Assert.That(state.Preview(a, b), Is.EqualTo(MatchResult.Bad));
+        }
+
+        [Test]
+        public void Preview_AUserAgainstItselfIsBad()
+        {
+            var state = StartedState();
+            var a = state.SpawnUser(new[] { BlueCircle });
+
+            Assert.That(state.Preview(a, a), Is.EqualTo(MatchResult.Bad));
         }
 
         [Test]
@@ -353,6 +378,22 @@ namespace Jam.Core.Tests
 
             Assert.That(outcome.TraitAddedToA, Is.EqualTo(OrangeSquare));
             AssertGainedOneNewTrait(large, new[] { BlueCircle, OrangeSquare }, outcome.TraitAddedToB);
+        }
+
+        [Test]
+        public void TryMatch_Partial_PicksBothNewTraitsBeforeEitherUserChanges([NUnit.Framework.Range(1, 20)] int seed)
+        {
+            config.newTraitSource = NewTraitSource.FromPartner;
+            var state = new GameState(config, seed);
+            state.Start();
+            var large = state.SpawnUser(new[] { BlueCircle, OrangeSquare });
+            var small = state.SpawnUser(new[] { BlueCircle });
+
+            // large has nothing new to take from small, so it gets a random trait. small must take
+            // orange square, the only trait large had before the match, never large's new one.
+            var outcome = state.TryMatch(large, small).Value;
+
+            Assert.That(outcome.TraitAddedToB, Is.EqualTo(OrangeSquare));
         }
 
         [Test]

@@ -103,15 +103,15 @@ namespace Jam.Core
                 IsPaused = paused;
         }
 
-        /// <summary>What dropping a on b would do. Changes nothing.</summary>
+        /// <summary>What dropping a on b would do. Changes nothing. A user against itself is Bad.</summary>
         public MatchResult Preview(User a, User b)
         {
-            var result = MatchRules.Classify(a.Traits, b.Traits);
-            // The ban targets the loop where two users refill each other forever; a perfect match
-            // ends the loop by itself, so it stays allowed.
-            if (result == MatchResult.Partial && config.banRepeatPairs && partialPairs.Contains(PairKey(a, b)))
+            if (a == b)
                 return MatchResult.Bad;
-            return result;
+            // With the ban on, a pair that has had a partial match previews and plays as Bad.
+            if (config.banRepeatPairs && partialPairs.Contains(PairKey(a, b)))
+                return MatchResult.Bad;
+            return MatchRules.Classify(a.Traits, b.Traits);
         }
 
         /// <summary>
