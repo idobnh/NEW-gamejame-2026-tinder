@@ -88,6 +88,57 @@ namespace Jam.Core.Tests
         }
 
         [Test]
+        public void Tick_DrainsPatienceAtTheGlobalDrainSpeed()
+        {
+            config.patienceDrainSpeed = 1.5f;
+            var state = StartedState();
+            var user = state.Users[0];
+
+            state.Tick(2f);
+
+            Assert.That(user.PatienceRemaining, Is.EqualTo(user.PatienceDuration - 3f).Within(1e-4f));
+        }
+
+        [Test]
+        public void ImperfectMatches_SpeedUpACardsDrainUpToTheCap()
+        {
+            config.drainIncreasePerImperfectMatch = 0.25f;
+            config.maxCardDrainMultiplier = 1.6f;
+            config.patienceDrainSpeed = 2f;
+            var state = StartedState();
+            var a = state.SpawnUser(new[] { BlueCircle });
+            var b = state.SpawnUser(new[] { BlueSquare });
+            // c never shares BlueCircle, so it is a bad match for a both before and after a gains a trait.
+            var c = state.SpawnUser(new[] { PurpleSquare, OrangeTriangle, PurpleTriangle });
+
+            state.TryMatch(a, b); // partial
+            Assert.That(a.ImperfectMatches, Is.EqualTo(1));
+            Assert.That(state.DrainSpeed(a), Is.EqualTo(2f * 1.25f).Within(1e-4f));
+
+            Assert.That(state.TryMatch(a, c).Value.Result, Is.EqualTo(MatchResult.Bad));
+            state.TryMatch(a, c);
+            Assert.That(a.ImperfectMatches, Is.EqualTo(3));
+            Assert.That(c.ImperfectMatches, Is.EqualTo(2));
+            Assert.That(state.DrainSpeed(a), Is.EqualTo(2f * 1.6f).Within(1e-4f));
+
+            var before = a.PatienceRemaining;
+            state.Tick(1f);
+            Assert.That(a.PatienceRemaining, Is.EqualTo(before - 3.2f).Within(1e-4f));
+        }
+
+        [Test]
+        public void PerfectMatch_DoesNotCountAsImperfect()
+        {
+            var state = StartedState();
+            var a = state.SpawnUser(new[] { BlueCircle });
+            var b = state.SpawnUser(new[] { BlueCircle });
+
+            state.TryMatch(a, b);
+
+            Assert.That(a.ImperfectMatches, Is.Zero);
+        }
+
+        [Test]
         public void Tick_UserWhoRunsOutOfPatienceChurnsAndCostsReputation()
         {
             var state = StartedState();
@@ -166,6 +217,21 @@ namespace Jam.Core.Tests
             Assert.That(spawned, Has.Count.EqualTo(1));
             Assert.That(spawned[0].Traits, Has.Count.EqualTo(config.startingTraitsPerUser));
             Assert.That(state.Stats.PeakUsers, Is.EqualTo(config.startingUsers + 1));
+        }
+
+        [Test]
+        public void Tick_AdaptiveSpawnSlowsArrivalsOnACrowdedBoard()
+        {
+            config.adaptiveSpawn = true;
+            config.targetBoardUsers = config.startingUsers / 2; // board starts at twice the target
+            config.adaptiveSpawnStrength = 1f;
+            var state = StartedState();
+            var spawned = new List<User>();
+            state.UserSpawned += spawned.Add;
+
+            Assert.That(state.SpawnInterval, Is.EqualTo(config.initialSpawnInterval * 2f).Within(1e-4f));
+            state.Tick(config.initialSpawnInterval + 0.1f);
+            Assert.That(spawned, Is.Empty);
         }
 
         [Test]

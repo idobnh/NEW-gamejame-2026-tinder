@@ -31,6 +31,15 @@ namespace Jam.Core
         [Tooltip("Longest patience a user can roll, in seconds.")]
         [Min(1)] public float patienceMaxSeconds = 36f;
 
+        [Tooltip("How fast every card's timer drains. 1 is real time; 1.5 drains 50% faster; 0.5 half as fast.")]
+        [Min(0)] public float patienceDrainSpeed = 1f;
+
+        [Tooltip("Each partial or bad match a card has been in makes its own timer drain this much faster. 0.25 = +25% per match; 0 turns it off.")]
+        [Min(0)] public float drainIncreasePerImperfectMatch;
+
+        [Tooltip("A card's own drain never goes above this multiple of patienceDrainSpeed, however many imperfect matches it has had.")]
+        [Min(1)] public float maxCardDrainMultiplier = 3f;
+
         [Tooltip("Seconds of patience both users lose on a bad match.")]
         [Min(0)] public float badMatchPatiencePenaltySeconds = 5f;
 
@@ -81,6 +90,22 @@ namespace Jam.Core
 
         [Tooltip("Rate mode: arrivals per second never go above this.")]
         [Min(0.01f)] public float maxSpawnRate = 2f;
+
+        [Header("Spawning: board size")]
+        [Tooltip("When on, arrivals slow down while the board holds more than targetBoardUsers and speed up while it holds fewer, on top of the ramp above.")]
+        public bool adaptiveSpawn;
+
+        [Tooltip("The board size adaptive spawning steers towards.")]
+        [Min(1)] public int targetBoardUsers = 10;
+
+        [Tooltip("How hard board size pushes. The gap between arrivals is multiplied by 1 + strength × (users − target) / target.")]
+        [Min(0)] public float adaptiveSpawnStrength = 1f;
+
+        [Tooltip("The gap is never multiplied by less than this (fastest arrivals, on a near-empty board).")]
+        [Range(0.05f, 1f)] public float adaptiveSpawnMinMultiplier = 0.5f;
+
+        [Tooltip("The gap is never multiplied by more than this (slowest arrivals, on a crowded board).")]
+        [Min(1)] public float adaptiveSpawnMaxMultiplier = 3f;
 
         [Header("Pause")]
         [Tooltip("When on, the player can drag and match while the game is paused.")]

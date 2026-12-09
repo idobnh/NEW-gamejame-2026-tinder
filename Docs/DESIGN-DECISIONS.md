@@ -95,6 +95,9 @@ Checked in this order:
 | Spawn ramp | Interval shrinks 0.5 s every 30 s | Arrival rate rises linearly |
 | Starting reputation | 100 | Any value below the maximum |
 | Matching while paused | Off | On |
+| Adaptive spawn | Off | Gap stretches on a crowded board, shrinks on a sparse one (target 10) |
+| Patience drain speed | 1 (real time) | Any multiplier |
+| Drain increase per partial/bad match | 0 | e.g. 0.25: each imperfect match drains that card 25% faster, capped at 3× |
 
 ## Board and camera (doc 3, 10)
 
