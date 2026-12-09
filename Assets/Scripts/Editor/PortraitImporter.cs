@@ -8,7 +8,8 @@ namespace Jam.Editor
 {
     /// <summary>
     /// Portraits need no manual setup: anything dropped into Assets/Art/Portraits is imported as a
-    /// single sprite (at most 512 px, compressed, with mipmaps), and the PortraitLibrary asset is refilled. Also
+    /// single sprite (at most 512 px, compressed, with mipmaps), and the PortraitLibrary asset is refilled
+    /// with the portraits directly in that folder; a subfolder keeps an unused alternative set. Also
     /// draws the placeholder silhouettes used until the artists' portraits arrive.
     /// </summary>
     public sealed class PortraitImporter : AssetPostprocessor
@@ -56,10 +57,13 @@ namespace Jam.Editor
             Debug.Log($"Portrait library: {library.portraits.Count} portraits, {library.placeholders.Count} placeholders.");
         }
 
+        // Only the sprites directly in the folder: subfolders hold alternative sets that aren't in use
+        // (Portraits/Colored Background), so a character never shows up twice in two versions.
         static System.Collections.Generic.List<Sprite> Sprites(string folder) =>
             AssetDatabase.IsValidFolder(folder)
                 ? AssetDatabase.FindAssets("t:Sprite", new[] { folder })
                     .Select(AssetDatabase.GUIDToAssetPath)
+                    .Where(path => Path.GetDirectoryName(path)?.Replace('\\', '/') == folder)
                     .Distinct()
                     .OrderBy(path => path)
                     .Select(AssetDatabase.LoadAssetAtPath<Sprite>)

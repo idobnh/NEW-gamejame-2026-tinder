@@ -220,7 +220,9 @@ partial match used to add a trait to each user.
   their edges; a lone icon is 15% bigger.
 - Portraits: square PNGs in `Assets/Art/Portraits/`, with their own rounded frame. Dropping one in
   is enough (imported automatically and added to the portrait library). A portrait is never shown
-  on two cards at once. Six from the artists so far.
+  on two cards at once. Six from the artists so far, on white backgrounds; only portraits directly
+  in the folder are used, so the coloured-background set in `Portraits/Colored Background/` is kept
+  but unused.
 - Patience bar: its colour is the user's patience level, not how much time is left: green `#49c17a`
   (High), orange `#d15729` (Mid), red `#cc3932` (Low), the artists' colours. The colour stays the
   same as the bar drains.
