@@ -159,16 +159,16 @@ namespace Jam.View
             debugText.Clear();
             debugText.Append("Users by trait count: ");
             for (var count = 1; count < byTraitCount.Length; count++)
-                debugText.Append(count).Append(": ").Append(byTraitCount[count]).Append(count < byTraitCount.Length - 1 ? "   " : "\n");
+                debugText.Append(count).Append(": ").Append(byTraitCount[count]).Append(count < byTraitCount.Length - 1 ? "  |  " : "\n");
             debugText.Append("Spawn interval: ").Append(state.SpawnInterval.ToString("0.00")).Append(" s\n");
-            debugText.Append("Speed: x").Append(manager.Speed).Append("   Seed: ").Append(state.Seed).Append('\n');
+            debugText.Append("Speed: x").Append(manager.Speed).Append("  |  Seed: ").Append(state.Seed).Append('\n');
             debugText.Append("Perfect ").Append(stats.PerfectMatches)
-                .Append("   Partial ").Append(stats.PartialMatches)
-                .Append("   Bad ").Append(stats.BadMatches)
-                .Append("   Churned ").Append(stats.UsersChurned).Append('\n');
+                .Append("  |  Partial ").Append(stats.PartialMatches)
+                .Append("  |  Bad ").Append(stats.BadMatches)
+                .Append("  |  Churned ").Append(stats.UsersChurned).Append('\n');
             debugText.Append("Peak users ").Append(stats.PeakUsers)
-                .Append("   Reached max traits ").Append(stats.UsersReachedMaxTraits).Append('\n');
-            debugText.Append("F1 hide   +/- speed   N spawn");
+                .Append("  |  Reached max traits ").Append(stats.UsersReachedMaxTraits).Append('\n');
+            debugText.Append("F1 hide  |  +/- speed  |  N spawn");
             debugLabel.text = debugText.ToString();
         }
     }
