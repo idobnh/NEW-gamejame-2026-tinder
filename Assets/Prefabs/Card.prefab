@@ -1280,8 +1280,6 @@ MonoBehaviour:
   patienceHigh: {r: 0.3, g: 0.85, b: 0.45, a: 1}
   patienceMid: {r: 1, g: 0.55, b: 0.15, a: 1}
   patienceLow: {r: 0.95, g: 0.3, b: 0.3, a: 1}
-  orangeAfterPartialMatches: 1
-  redAfterPartialMatches: 2
   patienceLoss: {fileID: 7012869344513516321}
   refillSeconds: 0.3
   lossFlashSeconds: 0.35
@@ -1317,9 +1315,9 @@ MonoBehaviour:
   dropWobbleDegrees: 6
   wobbleStiffness: 700
   wobbleDamping: 14
-  expiringTiltDegrees: 7
-  expiringSlowHz: 1.2
-  expiringFastHz: 3
+  expiringTiltDegrees: 3
+  expiringSlowHz: 1
+  expiringFastHz: 2.2
   expiringFadeSeconds: 0.3
   shadowRestOffset: {x: 0.03, y: -0.05}
   shadowLiftedOffset: {x: 0.12, y: -0.22}

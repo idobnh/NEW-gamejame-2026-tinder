@@ -47,12 +47,12 @@ namespace Jam.View
         [SerializeField, Min(0)] float wobbleDamping = 14f;
 
         [Header("About to leave")]
-        [Tooltip("Degrees the card tilts each way while its user is about to leave.")]
-        [SerializeField, Min(0)] float expiringTiltDegrees = 7f;
-        [Tooltip("Back-and-forth tilts per second just below BoardConfig.warningBelow.")]
-        [SerializeField, Min(0)] float expiringSlowHz = 1.2f;
-        [Tooltip("Back-and-forth tilts per second at zero patience.")]
-        [SerializeField, Min(0)] float expiringFastHz = 3f;
+        [Tooltip("How far the card wiggles each way while its user is about to leave, in degrees. 0 turns it off.")]
+        [SerializeField, Range(0, 10)] float expiringTiltDegrees = 3f;
+        [Tooltip("Back-and-forth wiggles per second just below BoardConfig.warningBelow.")]
+        [SerializeField, Range(0, 6)] float expiringSlowHz = 1f;
+        [Tooltip("Back-and-forth wiggles per second at zero patience.")]
+        [SerializeField, Range(0, 6)] float expiringFastHz = 2.2f;
         [Tooltip("Seconds the tilt takes to grow in, or to die away after a refill.")]
         [SerializeField, Min(0.01f)] float expiringFadeSeconds = 0.3f;
 

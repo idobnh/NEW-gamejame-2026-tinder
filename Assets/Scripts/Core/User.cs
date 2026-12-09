@@ -3,6 +3,12 @@ using System.Collections.Generic;
 
 namespace Jam.Core
 {
+    /// <summary>
+    /// How worn out a user is. Partial matches move a user down a level; each level has its own
+    /// drain speed (GameConfig) and its own patience bar colour.
+    /// </summary>
+    public enum PatienceLevel { High, Mid, Low }
+
     /// <summary>One person using the app: a card on the board.</summary>
     public sealed class User
     {
@@ -27,8 +33,11 @@ namespace Jam.Core
 
         public float PatienceRemaining { get; internal set; }
 
-        /// <summary>Partial matches this user has been in. Each one can speed up its patience drain.</summary>
+        /// <summary>Partial matches this user has been in.</summary>
         public int PartialMatches { get; internal set; }
+
+        /// <summary>Set from PartialMatches by the GameState. Decides how fast patience drains.</summary>
+        public PatienceLevel PatienceLevel { get; internal set; }
 
         public float Patience01 => Math.Clamp(PatienceRemaining / PatienceDuration, 0f, 1f);
 

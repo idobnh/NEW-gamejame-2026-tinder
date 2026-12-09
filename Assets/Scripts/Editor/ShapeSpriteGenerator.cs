@@ -29,6 +29,7 @@ namespace Jam.Editor
             // The maximum signed distance to the three sides gives a one-pixel edge.
             Write("CardTriangle", p => Mathf.Max(-61f - p.y, (2f * Mathf.Abs(p.x) + p.y - 61f) / Mathf.Sqrt(5f)));
             Write("Heart", p => HeartDistance(new Vector2(p.x, p.y + 0.52f * HeartScale) / HeartScale) * HeartScale);
+            Write("Cross", CrossDistance);
             AssetDatabase.Refresh();
             Debug.Log($"Generated the shape sprites in {Folder}.");
         }
@@ -37,6 +38,14 @@ namespace Jam.Editor
         {
             var corner = new Vector2(Mathf.Abs(point.x), Mathf.Abs(point.y)) - Vector2.one * (62f - radius);
             return Vector2.Max(corner, Vector2.zero).magnitude + Mathf.Min(Mathf.Max(corner.x, corner.y), 0f) - radius;
+        }
+
+        // Two rounded bars crossing at the centre, for a bad match.
+        static float CrossDistance(Vector2 p)
+        {
+            p = new Vector2(Mathf.Abs(p.x), Mathf.Abs(p.y));
+            float along = Mathf.Clamp((p.x + p.y) * 0.5f, 0f, 40f);
+            return (p - new Vector2(along, along)).magnitude - 13f;
         }
 
         // Heart about 1 unit tall with its point at the origin (after Inigo Quilez's heart distance).

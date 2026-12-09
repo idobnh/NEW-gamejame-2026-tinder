@@ -40,7 +40,7 @@ Change one `GameConfig` value at a time from the defaults, and play at least thr
 |---|---|---|
 | | | |
 
-### 4. `drainIncreasePerPartialMatch = 0`: do players keep cards alive with endless partial matches?
+### 4. `midPatienceDrain = lowPatienceDrain = 1`: do players keep cards alive with endless partial matches?
 
 (Replaces "`newTraitSource = FromPartner`": partial matches no longer add traits, since 2026-12-09.)
 

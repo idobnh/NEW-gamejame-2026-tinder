@@ -49,8 +49,13 @@ namespace Jam.Core
         /// <summary>Seconds of patience this user loses per second of play.</summary>
         public float DrainSpeed(User user)
         {
-            var own = 1f + config.drainIncreasePerPartialMatch * user.PartialMatches;
-            return config.patienceDrainSpeed * Math.Min(own, Math.Max(1f, config.maxCardDrainMultiplier));
+            var level = user.PatienceLevel switch
+            {
+                PatienceLevel.Low => config.lowPatienceDrain,
+                PatienceLevel.Mid => config.midPatienceDrain,
+                _ => config.highPatienceDrain,
+            };
+            return config.patienceDrainSpeed * level;
         }
 
         public bool IsPaused { get; private set; }
@@ -144,8 +149,8 @@ namespace Jam.Core
                     Refill(a);
                     Refill(b);
                     partialPairs.Add(PairKey(a, b));
-                    a.PartialMatches++;
-                    b.PartialMatches++;
+                    CountPartialMatch(a);
+                    CountPartialMatch(b);
                     Stats.PartialMatches++;
                     break;
 
@@ -216,6 +221,14 @@ namespace Jam.Core
             user.PatienceRemaining = config.partialRefill == PartialRefillMode.Full
                 ? user.PatienceDuration
                 : Math.Min(user.PatienceDuration, user.PatienceRemaining + config.partialRefillSeconds);
+        }
+
+        void CountPartialMatch(User user)
+        {
+            user.PartialMatches++;
+            user.PatienceLevel = user.PartialMatches >= config.lowPatienceAfterPartialMatches ? PatienceLevel.Low
+                : user.PartialMatches >= config.midPatienceAfterPartialMatches ? PatienceLevel.Mid
+                : PatienceLevel.High;
         }
 
         /// <summary>

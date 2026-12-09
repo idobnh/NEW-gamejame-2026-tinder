@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace Jam.Core
 {
@@ -34,12 +33,21 @@ namespace Jam.Core
         [Tooltip("How fast every card's timer drains. 1 is real time; 1.5 drains 50% faster; 0.5 half as fast.")]
         [Min(0)] public float patienceDrainSpeed = 1f;
 
-        [Tooltip("Each partial match a card has been in makes its own timer drain this much faster. 0.25 = +25% per match; 0 turns it off. The card's patience bar colour shows how many it has had.")]
-        [FormerlySerializedAs("drainIncreasePerImperfectMatch")]
-        [Min(0)] public float drainIncreasePerPartialMatch = 0.25f;
+        [Header("Patience levels")]
+        [Tooltip("Partial matches that take a user from the High (green) level to Mid (orange).")]
+        [Min(1)] public int midPatienceAfterPartialMatches = 1;
 
-        [Tooltip("A card's own drain never goes above this multiple of patienceDrainSpeed, however many partial matches it has had.")]
-        [Min(1)] public float maxCardDrainMultiplier = 3f;
+        [Tooltip("Partial matches that take a user to the Low (red) level.")]
+        [Min(1)] public int lowPatienceAfterPartialMatches = 2;
+
+        [Tooltip("Drain speed at the High (green) level, times patienceDrainSpeed. Every user at a level drains at the same rate.")]
+        [Min(0)] public float highPatienceDrain = 1f;
+
+        [Tooltip("Drain speed at the Mid (orange) level, times patienceDrainSpeed.")]
+        [Min(0)] public float midPatienceDrain = 1.25f;
+
+        [Tooltip("Drain speed at the Low (red) level, times patienceDrainSpeed.")]
+        [Min(0)] public float lowPatienceDrain = 1.5f;
 
         [Tooltip("Seconds of patience both users lose on a bad match.")]
         [Min(0)] public float badMatchPatiencePenaltySeconds = 5f;
@@ -124,6 +132,7 @@ namespace Jam.Core
             patienceMaxSeconds = Mathf.Max(patienceMaxSeconds, patienceMinSeconds);
             startingReputation = Mathf.Min(startingReputation, maxReputation);
             twoTraitChance = Mathf.Min(twoTraitChance, 1f - threeTraitChance);
+            lowPatienceAfterPartialMatches = Mathf.Max(lowPatienceAfterPartialMatches, midPatienceAfterPartialMatches);
             initialSpawnInterval = Mathf.Max(initialSpawnInterval, minSpawnInterval);
         }
     }

@@ -6,7 +6,7 @@ namespace Jam.View
 {
     /// <summary>
     /// Match and churn effects on the board. Perfect: both cards slide together, a heart pops up and
-    /// they shrink away. Partial: both bounce. Bad: both shake. Churn: the card greys out and shrinks
+    /// they shrink away. Partial: both bounce. Bad: both shake and a small cross pops up between them. Churn: the card greys out and shrinks
     /// away. Reputation changes float up as text. Moves the card root only; the card's own motion
     /// (CardMotion) works on its visual child, so the two don't fight.
     /// </summary>
@@ -17,6 +17,8 @@ namespace Jam.View
 
         [Header("Popups")]
         [SerializeField] private Popup heartPrefab;
+        [Tooltip("Pops up between the two cards on a bad match.")]
+        [SerializeField] private Popup crossPrefab;
         [SerializeField] private Popup textPrefab;
         [SerializeField] private Color gainColour = new Color(0.30f, 0.85f, 0.45f);
         [SerializeField] private Color lossColour = new Color(0.95f, 0.35f, 0.35f);
@@ -113,6 +115,8 @@ namespace Jam.View
                 case MatchResult.Bad:
                     Shake(a);
                     Shake(b);
+                    if (crossPrefab != null)
+                        Instantiate(crossPrefab, transform).Play((a.transform.position + b.transform.position) * 0.5f);
                     break;
             }
         }
