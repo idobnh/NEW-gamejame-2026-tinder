@@ -12,12 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4f8ef0aeb2bb3cabc9a85f375e75e5d0, type: 3}
   m_Name: GameConfig
   m_EditorClassIdentifier: Jam.Core::Jam.Core.GameConfig
-  startingUsers: 8
+  startingUsers: 2
   startingReputation: 100
   maxReputation: 100
   revenuePerUserPerSecond: 1
-  patienceMinSeconds: 24
-  patienceMaxSeconds: 36
+  patienceMinSeconds: 30
+  patienceMaxSeconds: 30
   patienceDrainSpeed: 1
   drainIncreasePerPartialMatch: 0.25
   maxCardDrainMultiplier: 3

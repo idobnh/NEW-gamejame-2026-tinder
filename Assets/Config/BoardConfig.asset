@@ -25,7 +25,7 @@ MonoBehaviour:
   separationPadding: 0.1
   separationSpeed: 6
   boardStartSize: {x: 10, y: 5.625}
-  boardGrowAtOccupancy: 0.65
+  boardGrowAtOccupancy: 0.2
   boardGrowAreaFactor: 1.25
   boardShrinkAtOccupancy: 0.3
   boardShrinkDelaySeconds: 4
