@@ -60,7 +60,8 @@ namespace Jam.View
                 target.ShowTarget(board.Config.previewColors[(int)preview]);
             }
 
-            if (mouse.leftButton.wasReleasedThisFrame)
+            // A release can be missed (for example when focus changes), so a button that is up also drops.
+            if (mouse.leftButton.wasReleasedThisFrame || !mouse.leftButton.isPressed)
             {
                 var source = DraggedCard.User;
                 var partner = target != null ? target.User : null;

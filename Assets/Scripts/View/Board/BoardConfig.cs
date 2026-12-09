@@ -33,5 +33,29 @@ namespace Jam.View
         [Min(1)] public float boardGrowAreaFactor = 1.25f;
         [Min(0)] public float cameraEaseSeconds = 1.5f;
         [Min(1)] public int minTraitIconPixels = 28;
+        [Tooltip("World size of the smallest trait icon on a card (the Card prefab's icon size with 2 or 3 " +
+                 "traits). Keep it in step with the prefab: the board stops growing before this gets too small.")]
+        [Min(0.01f)] public float smallestTraitIconSize = 0.35f;
+        [Tooltip("The board's size limit is worked out for this screen, so gameplay doesn't change with the window.")]
+        public Vector2 referenceResolution = new Vector2(1920, 1080);
+        [Tooltip("Space the camera shows around the board, in world units.")]
+        [Min(0)] public float cameraMargin = 0.4f;
+        [Tooltip("Share of the screen height kept free at the top for the HUD bar.")]
+        [Range(0, 0.5f)] public float hudTopFraction = 0.1f;
+
+        /// <summary>The orthographic size that fits a board of this size, plus the margin, below the HUD.</summary>
+        public float OrthoSizeToFit(Vector2 boardSize, float aspect)
+        {
+            var shown = boardSize + Vector2.one * (2f * cameraMargin);
+            float height = Mathf.Max(shown.y / (1f - hudTopFraction), shown.x / Mathf.Max(aspect, 0.01f));
+            return height * 0.5f;
+        }
+
+        /// <summary>How tall the smallest trait icon is, in pixels, on the reference screen.</summary>
+        public float TraitIconPixels(Vector2 boardSize)
+        {
+            float ortho = OrthoSizeToFit(boardSize, referenceResolution.x / referenceResolution.y);
+            return smallestTraitIconSize * referenceResolution.y / (2f * ortho);
+        }
     }
 }

@@ -1,13 +1,13 @@
-using System;
 using UnityEngine;
 
 namespace Jam.View
 {
     /// <summary>
     /// The board rectangle, centred on the Board object. Everything that keeps cards on the board
-    /// asks this for the current size, and the background sprite is resized to match it.
+    /// asks this for the current size. The board grows when it gets crowded, until trait icons
+    /// would get too small to read; the background and the camera ease toward the new size.
     /// </summary>
-    [RequireComponent(typeof(BoardView))]
+    [RequireComponent(typeof(BoardView), typeof(CardDragger))]
     public sealed class BoardBounds : MonoBehaviour
     {
         [Tooltip("The table drawn under the cards. Use Sliced draw mode so its corners keep their shape.")]
@@ -16,31 +16,55 @@ namespace Jam.View
         [SerializeField] private float backgroundMargin = 0.35f;
 
         private BoardView board;
+        private CardDragger dragger;
+        private Vector2 easeFrom;
+        private float easeTime;
 
+        /// <summary>The size cards are kept inside. Jumps when the board grows.</summary>
         public Vector2 Size { get; private set; }
 
-        /// <summary>The board changed size. The flag is true when it should snap (a new run).</summary>
-        public event Action<bool> Resized;
+        /// <summary>The size shown on screen, easing toward Size after the board grows.</summary>
+        public Vector2 DisplayedSize { get; private set; }
 
+        /// <summary>Cards' area over the board's area.</summary>
+        public float Occupancy => board.Cards.Count * Config.cardSize.x * Config.cardSize.y / (Size.x * Size.y);
+
+        /// <summary>Whether one more growth step would keep trait icons readable.</summary>
+        public bool CanGrow => Config.TraitIconPixels(NextSize) >= Config.minTraitIconPixels;
+
+        private Vector2 NextSize => Size * Mathf.Sqrt(Config.boardGrowAreaFactor);
         private BoardConfig Config => (board != null ? board : board = GetComponent<BoardView>()).Config;
 
         private void Awake()
         {
+            dragger = GetComponent<CardDragger>();
             if (Size == Vector2.zero) ResetSize();
         }
 
-        /// <summary>Back to the starting size, for a new run.</summary>
+        /// <summary>Back to the starting size, straight away, for a new run.</summary>
         public void ResetSize()
         {
-            Size = Config.boardStartSize;
+            Size = DisplayedSize = easeFrom = Config.boardStartSize;
+            easeTime = float.PositiveInfinity;
             SetBackgroundSize(Size);
-            Resized?.Invoke(true);
         }
 
-        internal void Grow(Vector2 size)
+        private void Update()
         {
-            Size = size;
-            Resized?.Invoke(false);
+            // Growth that comes due mid-drag waits for the drop.
+            if (!dragger.IsDragging && Occupancy > Config.boardGrowAtOccupancy && CanGrow)
+            {
+                easeFrom = DisplayedSize;
+                easeTime = 0f;
+                Size = NextSize;
+                GameAudio.Play(SoundEvent.BoardGrew);
+            }
+
+            if (DisplayedSize == Size) return;
+            easeTime += Time.deltaTime;
+            float t = Config.cameraEaseSeconds > 0f ? Mathf.Clamp01(easeTime / Config.cameraEaseSeconds) : 1f;
+            DisplayedSize = Vector2.Lerp(easeFrom, Size, Mathf.SmoothStep(0f, 1f, t));
+            SetBackgroundSize(DisplayedSize);
         }
 
         /// <summary>The nearest local position that keeps a card of this scale fully on the board.</summary>
@@ -54,8 +78,7 @@ namespace Jam.View
         public Vector2 CardExtent(float cardScale = 1f) =>
             Vector2.Max(Vector2.zero, (Size - Config.cardSize * cardScale) * 0.5f);
 
-        /// <summary>Resizes the background to a board of this size, so it can follow an easing camera.</summary>
-        internal void SetBackgroundSize(Vector2 boardSize)
+        private void SetBackgroundSize(Vector2 boardSize)
         {
             if (background == null) return;
             var size = boardSize + Vector2.one * (2f * backgroundMargin);

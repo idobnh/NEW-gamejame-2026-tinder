@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Jam.Core;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Jam.View
 {
@@ -12,6 +13,14 @@ namespace Jam.View
         [SerializeField] private CardView cardPrefab;
         [Tooltip("Falls back to GameManager.Instance when empty.")]
         [SerializeField] private GameManager manager;
+
+        [Header("Placing new cards")]
+        [Tooltip("Random spots tried for each new card. The one furthest from other cards wins.")]
+        [Min(1)] [SerializeField] private int placementTries = 30;
+        [Tooltip("New cards avoid landing within this distance of the mouse pointer, in world units.")]
+        [Min(0)] [SerializeField] private float pointerAvoidRadius = 2.5f;
+        [Tooltip("How much a spot right under the pointer is penalised, in card sizes of distance.")]
+        [Min(0)] [SerializeField] private float pointerPenalty = 1.5f;
         private readonly Dictionary<int, CardView> cards = new();
         private GameState state;
         private BoardBounds bounds;
@@ -68,11 +77,60 @@ namespace Jam.View
 
         private void Spawn(User user)
         {
+            var position = FindSpot();
             var card = Instantiate(cardPrefab, transform);
-            var half = bounds.CardExtent();
-            card.transform.localPosition = new Vector3(UnityEngine.Random.Range(-half.x, half.x), UnityEngine.Random.Range(-half.y, half.y));
+            card.transform.localPosition = position;
             card.Bind(user);
             cards.Add(user.Id, card);
+        }
+
+        /// <summary>
+        /// The best of several random spots: far from other cards and away from the pointer. When
+        /// the board is full the best spot may still overlap a card; push-apart spreads it out.
+        /// </summary>
+        private Vector3 FindSpot()
+        {
+            var extent = bounds.CardExtent();
+            Vector2? pointer = PointerOnBoard();
+            var best = Vector3.zero;
+            float bestScore = float.NegativeInfinity;
+            for (int i = 0; i < placementTries; i++)
+            {
+                var spot = new Vector3(UnityEngine.Random.Range(-extent.x, extent.x), UnityEngine.Random.Range(-extent.y, extent.y));
+                float score = Spacing(spot);
+                if (pointer.HasValue && pointerAvoidRadius > 0f)
+                {
+                    float distance = Vector2.Distance(spot, pointer.Value);
+                    score -= pointerPenalty * Mathf.Max(0f, 1f - distance / pointerAvoidRadius);
+                }
+                if (score <= bestScore) continue;
+                bestScore = score;
+                best = spot;
+            }
+            return best;
+        }
+
+        /// <summary>Distance to the nearest card in card sizes: 1 or more means no overlap.</summary>
+        private float Spacing(Vector3 spot)
+        {
+            // Far enough that one more card makes no difference.
+            float spacing = 3f;
+            foreach (var card in cards.Values)
+            {
+                Vector2 delta = card.transform.localPosition - spot;
+                spacing = Mathf.Min(spacing, Mathf.Max(Mathf.Abs(delta.x) / config.cardSize.x, Mathf.Abs(delta.y) / config.cardSize.y));
+            }
+            return spacing;
+        }
+
+        private Vector2? PointerOnBoard()
+        {
+            var mouse = Mouse.current;
+            var view = Camera.main;
+            if (mouse == null || view == null) return null;
+            Vector3 screen = mouse.position.ReadValue();
+            screen.z = view.WorldToScreenPoint(transform.position).z;
+            return transform.InverseTransformPoint(view.ScreenToWorldPoint(screen));
         }
 
         private void OnMatched(MatchOutcome outcome)
