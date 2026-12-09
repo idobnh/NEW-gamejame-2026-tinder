@@ -13,7 +13,7 @@ notches are see-through. The art is pixel-identical to the first upload.
 
 | Artists' file | Size (px) | What it is | In the project | Used by |
 |---|---|---|---|---|
-| Asset 1–6 | 845×845 | Portraits with a rounded frame: red-haired person, turtle, monkey with a pipe, ostrich, rabbit, bull | `Assets/Art/Portraits/Redhead, Turtle, Monkey, Ostrich, Rabbit, Bull.png` | Portrait library (automatic) |
+| Asset 1–6 | 845×845 | Portraits with a rounded frame and a coloured background: red-haired person, turtle, monkey with a pipe, ostrich, rabbit, bull | `Assets/Art/Portraits/Colored Background/` | Not used (kept as an alternative). In use: the white-background versions with the same names directly in `Assets/Art/Portraits/`, which fill the portrait library automatically |
 | Asset 7, 10, 13 | ~201×205 | Trait icon: ball, in blue, dark green, pink | `Assets/Art/Cards/Traits/Ball Blue, Ball Green, Ball Pink.png` | BoardConfig → Trait Icons → Circle |
 | Asset 8, 11, 14 | ~168×202 | Trait icon: cocktail glass, in blue, dark green, pink | `…/Cocktail Blue, Green, Pink.png` | Trait Icons → Square |
 | Asset 9, 12, 15 | ~233×202 | Trait icon: diamond in a hexagon, in blue, dark green, pink | `…/Diamond Blue, Green, Pink.png` | Trait Icons → Triangle |
