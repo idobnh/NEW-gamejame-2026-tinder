@@ -5,9 +5,9 @@ using UnityEngine;
 namespace Jam.View
 {
     /// <summary>
-    /// Match and churn effects on the board. Perfect: both cards slide together, a heart pops up and
+    /// Match and churn effects on the board. Perfect: both cards slide together, a plus star pops up and
     /// they shrink away. Partial: both bounce. Bad: both shake and a small cross pops up between them. Churn: the card greys out and shrinks
-    /// away. Reputation changes float up as text. Moves the card root only; the card's own motion
+    /// away. Churn shows a minus star. Moves the card root only; the card's own motion
     /// (CardMotion) works on its visual child, so the two don't fight.
     /// </summary>
     public sealed class CardEffects : MonoBehaviour
@@ -16,7 +16,6 @@ namespace Jam.View
         [SerializeField] private BoardView board;
 
         [Header("Popups")]
-        [SerializeField] private Popup heartPrefab;
         [Tooltip("Pops up between the two cards on a bad match.")]
         [SerializeField] private Popup crossPrefab;
         [SerializeField] private Popup textPrefab;
@@ -49,7 +48,6 @@ namespace Jam.View
         private readonly Tweener tweener = new();
         private readonly HashSet<CardView> pairedExits = new();
         private GameState state;
-        private float lastReputation;
 
         private void Awake()
         {
@@ -78,9 +76,8 @@ namespace Jam.View
         private void Update()
         {
             TrackRun();
-            // Reputation only changes inside the events handled below, so the value seen each
-            // frame is the baseline for the next change.
-            if (state != null) lastReputation = state.Reputation;
+            if (state != null && state.ShowingCupid) return;
+
             tweener.Update(Time.deltaTime);
         }
 
@@ -91,7 +88,7 @@ namespace Jam.View
             state = board.State;
             tweener.Clear();
             pairedExits.Clear();
-            if (state != null) lastReputation = state.Reputation;
+
         }
 
         private void OnMatched(MatchOutcome outcome, CardView a, CardView b)
@@ -104,9 +101,9 @@ namespace Jam.View
                     pairedExits.Add(a);
                     pairedExits.Add(b);
                     var middle = (a.transform.position + b.transform.position) * 0.5f;
-                    ShowReputationChange(middle);
-                    SlideAndVanish(a, middle, heart: true);
-                    SlideAndVanish(b, middle, heart: false);
+                    ShowReputationChange(middle, true);
+                    SlideAndVanish(a, middle);
+                    SlideAndVanish(b, middle);
                     break;
                 case MatchResult.Partial:
                     Bounce(a);
@@ -128,7 +125,7 @@ namespace Jam.View
 
             // Churned.
             tweener.CancelAll(card);
-            ShowReputationChange(card.transform.position);
+            ShowReputationChange(card.transform.position, false);
             var tint = new CardTint(card);
             tweener.Add(card, Tweener.Channel.Colour, greySeconds, t => tint.Apply(1f, churnGrey, Ease.OutQuad(t)));
             var startScale = card.transform.localScale;
@@ -140,16 +137,13 @@ namespace Jam.View
             }, () => board.Retire(card), greySeconds);
         }
 
-        private void SlideAndVanish(CardView card, Vector3 middle, bool heart)
+        private void SlideAndVanish(CardView card, Vector3 middle)
         {
             tweener.CancelAll(card);
             var from = card.transform.position;
             var to = Vector3.Lerp(from, middle, slideShare);
             tweener.Add(card, Tweener.Channel.Position, slideSeconds, t =>
-                card.transform.position = Vector3.Lerp(from, to, Ease.OutQuad(t)), () =>
-            {
-                if (heart && heartPrefab != null) Instantiate(heartPrefab, transform).Play(middle);
-            });
+                card.transform.position = Vector3.Lerp(from, to, Ease.OutQuad(t)));
 
             var tint = new CardTint(card);
             var startScale = card.transform.localScale;
@@ -181,17 +175,12 @@ namespace Jam.View
             });
         }
 
-        private void ShowReputationChange(Vector3 position)
+        private void ShowReputationChange(Vector3 position, bool gain)
         {
-            if (state == null) return;
-            float change = state.Reputation - lastReputation;
-            lastReputation = state.Reputation;
-            int rounded = Mathf.RoundToInt(change);
-            if (rounded == 0 || textPrefab == null) return;
-            var label = rounded > 0 ? $"+{rounded}" : $"−{-rounded}";
-            Instantiate(textPrefab, transform).Play(position + textOffset, label, rounded > 0 ? gainColour : lossColour);
+            if (textPrefab == null) return;
+            Instantiate(textPrefab, transform).PlayReputation(position + textOffset, gain,
+                gain ? gainColour : lossColour);
         }
-
         /// <summary>Fades and greys every sprite on a card, from the colours it had when the effect began.</summary>
         private readonly struct CardTint
         {

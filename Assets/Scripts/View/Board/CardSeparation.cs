@@ -52,6 +52,7 @@ namespace Jam.View
 
         private void Update()
         {
+            if (board.State == null || board.State.ShowingCupid) return;
             ApplyNudges(Time.deltaTime);
             if (dragger.IsDragging) return;
 

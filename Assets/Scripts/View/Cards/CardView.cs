@@ -95,10 +95,14 @@ namespace Jam.View
             patienceFullSize = patienceFill.drawMode == SpriteDrawMode.Simple ? Vector2.one : patienceFill.size;
         }
 
+        internal bool TutorialSpotlight { get; set; }
+        internal void SetTutorialHold(bool hold) => motion.TutorialHold = hold;
+        internal void SetPatienceVisible(bool visible) => patienceFill.transform.parent.gameObject.SetActive(visible);
+
         private void LateUpdate()
         {
             // The held card on top, then the card it would match with, so its whole outline shows.
-            sorting.sortingOrder = lifted ? short.MaxValue : targetOutline.enabled ? short.MaxValue - 1 : transform.GetSiblingIndex();
+            sorting.sortingOrder = TutorialSpotlight ? 31000 : lifted ? short.MaxValue : targetOutline.enabled ? short.MaxValue - 1 : transform.GetSiblingIndex();
             if (User != null) Refresh();
             if (targetOutline.enabled)
             {

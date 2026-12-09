@@ -7,7 +7,7 @@ namespace Jam.Core
     /// One run of the game: every rule lives here. Views read it and call Preview / TryMatch;
     /// the GameManager drives it with Tick.
     /// </summary>
-    public sealed class GameState
+    public sealed partial class GameState
     {
         // Ids keep rising across runs, so a view never confuses a user from an earlier run.
         static int nextUserId = 1;
@@ -62,7 +62,7 @@ namespace Jam.Core
         public bool IsOver { get; private set; }
 
         /// <summary>Whether the player may drag and match right now.</summary>
-        public bool CanInteract => !IsOver && (!IsPaused || config.allowMatchingWhilePaused);
+        public bool CanInteract => !TutorialBlocksInput && !IsOver && (!IsPaused || config.allowMatchingWhilePaused);
 
         public RunStats Stats { get; } = new RunStats();
 
@@ -77,11 +77,20 @@ namespace Jam.Core
         public event Action GameOver;
 
         /// <summary>Spawns the starting users. Subscribe to the events first.</summary>
-        public void Start()
+        public void Start() => Start(false, false);
+
+        public void Start(bool guidedOpening, bool teachBurnout)
         {
             if (started)
                 throw new InvalidOperationException("GameState.Start was already called.");
             started = true;
+            watchBurnout = teachBurnout;
+            if (guidedOpening)
+            {
+                Reputation = Math.Min(Reputation, Math.Max(1f, MaxReputation - config.perfectMatchReputationGain));
+                SpawnLessonPair(TutorialStep.PerfectPair);
+                return;
+            }
             foreach (var traits in StartingBoard.Roll(config, random))
                 SpawnUser(traits);
         }
@@ -92,6 +101,7 @@ namespace Jam.Core
             if (!started || IsPaused || IsOver || deltaTime <= 0f)
                 return;
 
+            if (TickTutorial(deltaTime)) return;
             Elapsed += deltaTime;
             Money += IncomePerSecond * (double)deltaTime;
 
@@ -103,13 +113,13 @@ namespace Jam.Core
             while (spawnProgress >= 1f)
             {
                 spawnProgress -= 1f;
-                SpawnUser(random.RollTraits(ArrivalTraitCount()));
+                SpawnArrival();
             }
         }
 
         public void SetPaused(bool paused)
         {
-            if (!IsOver)
+            if (!IsOver && !ShowingCupid)
                 IsPaused = paused;
         }
 
@@ -126,7 +136,8 @@ namespace Jam.Core
 
         /// <summary>
         /// Matches a with b. Returns null if interaction isn't allowed, a and b are the same user,
-        /// or either user is no longer on the board.
+        /// or either user is no longer on the board. The opening lessons also return null
+        /// while Cupid holds the pair; dismissal resolves the match and raises Matched.
         /// </summary>
         public MatchOutcome? TryMatch(User a, User b)
         {
@@ -134,6 +145,18 @@ namespace Jam.Core
                 return null;
 
             var result = Preview(a, b);
+            if (Tutorial == TutorialStep.PerfectPair || Tutorial == TutorialStep.PartialPair)
+            {
+                FocusUser = a;
+                lessonPartner = b;
+                Tutorial = Tutorial == TutorialStep.PerfectPair ? TutorialStep.PerfectDialogue : TutorialStep.PartialDialogue;
+                return null;
+            }
+            return ResolveMatch(a, b, result);
+        }
+
+        MatchOutcome ResolveMatch(User a, User b, MatchResult result)
+        {
 
             switch (result)
             {
@@ -151,6 +174,12 @@ namespace Jam.Core
                     partialPairs.Add(PairKey(a, b));
                     CountPartialMatch(a);
                     CountPartialMatch(b);
+                    if (watchBurnout && Tutorial == TutorialStep.Play && (a.PatienceLevel == PatienceLevel.Low || b.PatienceLevel == PatienceLevel.Low))
+                    {
+                        FocusUser = a.PatienceLevel == PatienceLevel.Low ? a : b;
+                        Tutorial = TutorialStep.BurnoutDialogue;
+                        watchBurnout = false;
+                    }
                     Stats.PartialMatches++;
                     break;
 
@@ -170,16 +199,23 @@ namespace Jam.Core
         /// <summary>Spawns one user immediately (debug key N).</summary>
         public void DebugSpawn()
         {
-            if (started && !IsOver)
-                SpawnUser(random.RollTraits(ArrivalTraitCount()));
+            if (started && !IsOver && Tutorial == TutorialStep.Play) SpawnArrival();
+        }
+
+        void SpawnArrival()
+        {
+            var partner = nextPartner;
+            nextPartner = null;
+            SpawnUser(partner != null && users.Contains(partner)
+                ? partner.Traits : random.RollTraits(ArrivalTraitCount()));
         }
 
         /// <summary>Adds a user with these traits and a freshly rolled patience.</summary>
-        internal User SpawnUser(IReadOnlyList<Trait> traits)
+        internal User SpawnUser(IReadOnlyList<Trait> traits, float? lessonDuration = null)
         {
             var duration = config.patienceMinSeconds
                 + (float)random.NextDouble() * (config.patienceMaxSeconds - config.patienceMinSeconds);
-            var user = new User(nextUserId++, traits, duration);
+            var user = new User(nextUserId++, traits, lessonDuration ?? duration);
             users.Add(user);
             Stats.Arrivals++;
             Stats.PeakUsers = Math.Max(Stats.PeakUsers, users.Count);
@@ -237,7 +273,7 @@ namespace Jam.Core
         /// </summary>
         int ArrivalTraitCount()
         {
-            if (Stats.Arrivals < config.multiTraitAfterArrivals)
+            if (Stats.Arrivals - demonstrationArrivals < config.multiTraitAfterArrivals)
                 return config.startingTraitsPerUser;
             var roll = random.NextDouble();
             if (roll < config.threeTraitChance)

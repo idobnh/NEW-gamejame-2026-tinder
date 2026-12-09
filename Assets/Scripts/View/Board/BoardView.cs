@@ -72,6 +72,7 @@ namespace Jam.View
             state = next;
             state.UserSpawned += Spawn;
             state.UserChurned += Remove;
+            state.LessonUserCleared += ClearLessonCard;
             state.Matched += OnMatched;
             foreach (var user in state.Users) Spawn(user);
         }
@@ -81,6 +82,7 @@ namespace Jam.View
             if (state == null) return;
             state.UserSpawned -= Spawn;
             state.UserChurned -= Remove;
+            state.LessonUserCleared -= ClearLessonCard;
             state.Matched -= OnMatched;
             state = null;
             foreach (var card in cards.Values) Retire(card);
@@ -92,10 +94,12 @@ namespace Jam.View
 
         private void Spawn(User user)
         {
-            var position = FindSpot();
+            var position = state.PlacingLessonPair ? LessonSlot(cards.Count)
+                : state.Tutorial == TutorialStep.WaitingCustomer ? Vector3.zero : FindSpot();
             var card = Instantiate(cardPrefab, transform);
             card.transform.localPosition = position;
             card.Bind(user);
+            card.SetPatienceVisible(state.ShowPatience);
             // A user keeps its portrait for life.
             if (portraitLibrary != null)
             {
@@ -104,6 +108,15 @@ namespace Jam.View
                 card.SetPortrait(portrait);
             }
             cards.Add(user.Id, card);
+        }
+
+        internal Vector3 LessonSlot(int index) =>
+            new Vector3((index == 0 ? -0.8f : 0.8f) * config.cardSize.x, config.cardSize.y * 0.16f);
+
+        private void ClearLessonCard(User user)
+        {
+            if (portraits.Remove(user.Id, out var portrait)) portraitPicker.Release(portrait);
+            if (cards.Remove(user.Id, out var card)) Retire(card);
         }
 
         /// <summary>

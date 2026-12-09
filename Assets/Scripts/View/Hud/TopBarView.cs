@@ -40,6 +40,16 @@ namespace Jam.View
         float lastReputation;
         float shownFraction;
         float pulse;
+        CanvasGroup starsGroup, moneyGroup;
+
+        void Awake()
+        {
+            starsGroup = GroupFor(starsPill);
+            moneyGroup = GroupFor(moneyPill);
+        }
+
+        static CanvasGroup GroupFor(RectTransform pill) => pill.TryGetComponent<CanvasGroup>(out var group)
+            ? group : pill.gameObject.AddComponent<CanvasGroup>();
 
         public void Bind(GameState state)
         {
@@ -50,7 +60,9 @@ namespace Jam.View
 
         public void Show(GameState state)
         {
-            money.text = Format.Money(state.Money);
+            money.text = $"{Format.Money(state.Money)}  <size=50%>+{Format.Money(state.IncomePerSecond)}/s</size>";
+            starsGroup.alpha = state.Tutorial == TutorialStep.PartialDialogue || state.Tutorial == TutorialStep.BurnoutDialogue ? 0.22f : 1f;
+            moneyGroup.alpha = state.Tutorial == TutorialStep.ChurnDialogue || state.Tutorial == TutorialStep.BurnoutDialogue ? 0.22f : 1f;
 
             var reputation = state.Reputation;
             if (reputation != lastReputation)

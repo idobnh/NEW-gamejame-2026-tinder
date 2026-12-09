@@ -105,8 +105,15 @@ namespace Jam.View
 
         void Awake() => Snap(0);
 
+        internal bool TutorialHold { get; set; }
+
         void LateUpdate()
         {
+            if (TutorialHold)
+            {
+                visualPosition = visual.position;
+                return;
+            }
             // Unscaled: the card still settles while the game is paused.
             var dt = Mathf.Min(Time.unscaledDeltaTime, 1f / 20f);
             if (dt <= 0f) return;

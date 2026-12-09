@@ -92,6 +92,7 @@ namespace Jam.View
 
         private void Update()
         {
+            if (board.State == null || board.State.Tutorial != Jam.Core.TutorialStep.Play) return;
             // A change that comes due mid-drag waits for the drop.
             if (!dragger.IsDragging)
             {

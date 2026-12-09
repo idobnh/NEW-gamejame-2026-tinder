@@ -16,6 +16,22 @@ namespace Jam.View
         const string HighScoreKey = "HighScore";
 
         [SerializeField] GameConfig config;
+        [Header("First-time tutorial")]
+        [Tooltip("Enable the guided opening and the one-time burnout lesson on new runs.")]
+        [SerializeField] bool tutorialEnabled = true;
+        [Tooltip("Cupid's portrait. Leave empty to use the pink placeholder box.")]
+        [SerializeField] Sprite cupidSprite;
+        const string OpeningKey = "CupidTutorial.Opening.v1";
+        const string BurnoutKey = "CupidTutorial.Burnout.v1";
+        const string EnabledKey = "CupidTutorial.Enabled";
+        internal bool TutorialAvailable => tutorialEnabled;
+        internal bool TutorialsOn => tutorialEnabled && PlayerPrefs.GetInt(EnabledKey, 1) != 0;
+
+        internal void SetTutorialPreference(bool enabled)
+        {
+            PlayerPrefs.SetInt(EnabledKey, enabled ? 1 : 0);
+            PlayerPrefs.Save();
+        }
 
         public static GameManager Instance { get; private set; }
 
@@ -53,6 +69,7 @@ namespace Jam.View
             }
 
             HighScore = LoadHighScore();
+            gameObject.AddComponent<CupidTutorialView>().Initialize(this, cupidSprite);
             if (Debug.isDebugBuild)
                 gameObject.AddComponent<DebugControls>();
         }
@@ -83,7 +100,23 @@ namespace Jam.View
             State = new GameState(config, config.seed);
             State.GameOver += OnGameOver;
             GameStarted?.Invoke(State);
-            State.Start();
+            State.OpeningCompleted += SaveOpening;
+            State.BurnoutExplained += SaveBurnout;
+            State.Start(TutorialsOn && !PlayerPrefs.HasKey(OpeningKey),
+                TutorialsOn && !PlayerPrefs.HasKey(BurnoutKey));
+        }
+
+        static void SaveOpening() { PlayerPrefs.SetInt(OpeningKey, 1); PlayerPrefs.Save(); }
+        static void SaveBurnout() { PlayerPrefs.SetInt(BurnoutKey, 1); PlayerPrefs.Save(); }
+
+        [ContextMenu("Replay Cupid tutorial")]
+        public void ReplayTutorial()
+        {
+            PlayerPrefs.DeleteKey(OpeningKey);
+            PlayerPrefs.DeleteKey(BurnoutKey);
+            SetTutorialPreference(true);
+            tutorialEnabled = true;
+            if (Application.isPlaying && Instance == this) Restart();
         }
 
         void OnGameOver()

@@ -28,6 +28,50 @@ namespace Jam.View
         private Vector3 start;
         private Vector3 baseScale;
         private Color colour = Color.white;
+        private static Sprite reputationStar;
+
+        public void PlayReputation(Vector3 position, bool gain, Color tint)
+        {
+            if (reputationStar == null)
+            {
+                var vertices = new Vector2[10];
+                for (int i = 0; i < vertices.Length; i++)
+                {
+                    float angle = Mathf.PI * 0.5f + i * Mathf.PI / 5f;
+                    vertices[i] = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (i % 2 == 0 ? 0.47f : 0.21f);
+                }
+                var texture = new Texture2D(128, 128, TextureFormat.RGBA32, false);
+                texture.wrapMode = TextureWrapMode.Clamp;
+                var pixels = new Color[128 * 128];
+                for (int y = 0; y < 128; y++)
+                for (int x = 0; x < 128; x++)
+                {
+                    var p = new Vector2((x + 0.5f) / 128 - 0.5f, (y + 0.5f) / 128 - 0.5f);
+                    bool inside = false;
+                    for (int i = 0, j = 9; i < 10; j = i++)
+                    {
+                        var a = vertices[i];
+                        var b = vertices[j];
+                        if ((a.y > p.y) != (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x)
+                            inside = !inside;
+                    }
+                    pixels[y * 128 + x] = inside ? Color.white : Color.clear;
+                }
+                texture.SetPixels(pixels);
+                texture.Apply(false, true);
+                reputationStar = Sprite.Create(texture, new Rect(0, 0, 128, 128), Vector2.one * 0.5f, 128);
+                reputationStar.name = "Reputation Star";
+            }
+            var icon = new GameObject("Reputation Star");
+            icon.transform.SetParent(transform, false);
+            icon.transform.localPosition = new Vector3(0.25f, 0, 0);
+            icon.transform.localScale = Vector3.one * 0.65f;
+            sprite = icon.AddComponent<SpriteRenderer>();
+            sprite.sprite = reputationStar;
+            sprite.sortingOrder = short.MaxValue;
+            if (text != null) text.transform.localPosition += Vector3.left * 0.35f;
+            Play(position, gain ? "+" : "−", tint);
+        }
 
         /// <summary>Starts the popup here, with an optional label and colour.</summary>
         public void Play(Vector3 position, string label = null, Color? tint = null)
