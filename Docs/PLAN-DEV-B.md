@@ -137,7 +137,9 @@ dragged card never goes under another card.
 
 `Assets/Scripts/View/Board/CardSeparation.cs`.
 
-- Every frame, for each pair of cards **other than the dragged one** whose rectangles (plus
+- Skip separation for the whole board while a card is being dragged. Resolve the drop before
+  resuming separation so the highlighted target stays under the pointer.
+- While idle, for each pair of cards whose rectangles (plus
   `separationPadding`) overlap: move both apart along the line between their centres, in proportion
   to the overlap, at most `separationSpeed × dt`. If their centres coincide, use a random direction.
 - Then clamp every card inside the board rectangle.

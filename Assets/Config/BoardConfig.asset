@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51a2fe655ad180f4b9c1aa4d28f224a6, type: 3}
+  m_Name: BoardConfig
+  m_EditorClassIdentifier: Assembly-CSharp::Jam.View.BoardConfig
+  cardSize: {x: 1.5, y: 2}
+  traitColors:
+  - {r: 0.23137255, g: 0.50980395, b: 0.9647059, a: 1}
+  - {r: 0.9607843, g: 0.61960787, b: 0.043137256, a: 1}
+  - {r: 0.54509807, g: 0.36078432, b: 0.9647059, a: 1}
+  previewColors:
+  - {r: 0, g: 1, b: 0, a: 1}
+  - {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  - {r: 1, g: 0, b: 0, a: 1}
+  patienceYellowBelow: 0.5
+  patienceRedBelow: 0.25
+  warningFlashBelow: 0.2
+  separationPadding: 0.1
+  separationSpeed: 6
+  boardStartSize: {x: 10, y: 5.625}
+  boardGrowAtOccupancy: 0.65
+  boardGrowAreaFactor: 1.25
+  cameraEaseSeconds: 1.5
+  minTraitIconPixels: 28

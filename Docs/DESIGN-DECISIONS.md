@@ -98,7 +98,8 @@ Checked in this order:
 
 ## Board and camera (doc 3, 10)
 
-- Overlapping cards gently push apart every frame, except the card being dragged.
+- While dragging, all card separation pauses so targets stay still. On release, resolve the drop
+  against the visible target first, then let surviving overlapping cards gently spread apart.
 - Drop target: the card under the mouse pointer; otherwise the card the dragged card overlaps most.
   Dropping on empty space just moves the card.
 - The board grows by about 25% area once cards cover about 65% of it. The camera eases out over
