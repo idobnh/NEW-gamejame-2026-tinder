@@ -14,23 +14,37 @@ namespace Jam.View
         [SerializeField] private SpriteRenderer[] traitSlots;
         [SerializeField] private SpriteRenderer patienceFill;
         [SerializeField] private SpriteRenderer targetOutline;
+        [SerializeField] private CardMotion motion;
+
+        [Header("Target outline pulse")]
+        [SerializeField, Min(0)] private float targetPulseAmount = 0.03f;
+        [SerializeField, Min(0)] private float targetPulseSpeed = 7f;
+
         public User User { get; private set; }
         private int displayedTraitCount;
         private SortingGroup sorting;
         private bool lifted;
+        private Vector3 targetOutlineScale;
         internal BoxCollider2D Hitbox { get; private set; }
 
         public void Bind(User user)
         {
             User = user;
             displayedTraitCount = -1;
+            motion.Snap(user.Id);
             Refresh();
         }
 
         private void LateUpdate()
         {
-            sorting.sortingOrder = lifted ? short.MaxValue : transform.GetSiblingIndex();
+            // The held card on top, then the card it would match with, so its whole outline shows.
+            sorting.sortingOrder = lifted ? short.MaxValue : targetOutline.enabled ? short.MaxValue - 1 : transform.GetSiblingIndex();
             if (User != null) Refresh();
+            if (targetOutline.enabled)
+            {
+                var pulse = 1f + (Mathf.Sin(Time.unscaledTime * targetPulseSpeed) * 0.5f + 0.5f) * targetPulseAmount;
+                targetOutline.transform.localScale = targetOutlineScale * pulse;
+            }
         }
 
         private void Refresh()
@@ -59,15 +73,18 @@ namespace Jam.View
             Hitbox = GetComponent<BoxCollider2D>();
             Hitbox.size = config.cardSize;
             sorting = GetComponent<SortingGroup>();
+            targetOutlineScale = targetOutline.transform.localScale;
         }
 
         internal void SetLifted(bool value)
         {
             lifted = value;
             transform.SetAsLastSibling();
-            transform.localScale = Vector3.one * (value ? 1.05f : 1f);
             sorting.sortingOrder = value ? short.MaxValue : transform.GetSiblingIndex();
+            motion.SetLifted(value);
         }
+
+        internal void SetHovered(bool value) => motion.SetHovered(value);
 
         public void SetPortrait(Sprite sprite)
         {
@@ -118,6 +135,10 @@ namespace Jam.View
             targetOutline.enabled = true;
         }
 
-        public void HideTarget() => targetOutline.enabled = false;
+        public void HideTarget()
+        {
+            targetOutline.enabled = false;
+            targetOutline.transform.localScale = targetOutlineScale;
+        }
     }
 }

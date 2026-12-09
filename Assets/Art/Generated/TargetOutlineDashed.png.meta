@@ -1,0 +1,860 @@
+fileFormatVersion: 2
+guid: 267c40b7f1ac1fc13a56910e4c57ef8b
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 951865808313591407
+    second: TargetOutlineDashed_0
+  - first:
+      213: -8353405123266115458
+    second: TargetOutlineDashed_1
+  - first:
+      213: 5909053831639828390
+    second: TargetOutlineDashed_2
+  - first:
+      213: 6704513344681050260
+    second: TargetOutlineDashed_3
+  - first:
+      213: 3504666759454569851
+    second: TargetOutlineDashed_4
+  - first:
+      213: 823338819702292783
+    second: TargetOutlineDashed_5
+  - first:
+      213: -780619910175055440
+    second: TargetOutlineDashed_6
+  - first:
+      213: -347043836228189181
+    second: TargetOutlineDashed_7
+  - first:
+      213: 1171334239558011116
+    second: TargetOutlineDashed_8
+  - first:
+      213: 4093115006317392128
+    second: TargetOutlineDashed_9
+  - first:
+      213: 5686686455156716050
+    second: TargetOutlineDashed_10
+  - first:
+      213: -805454637035239807
+    second: TargetOutlineDashed_11
+  - first:
+      213: -6074924664991722933
+    second: TargetOutlineDashed_12
+  - first:
+      213: 4948234903526532988
+    second: TargetOutlineDashed_13
+  - first:
+      213: -3562266185972649823
+    second: TargetOutlineDashed_14
+  - first:
+      213: 3423990388449098734
+    second: TargetOutlineDashed_15
+  - first:
+      213: -1582079093053441544
+    second: TargetOutlineDashed_16
+  - first:
+      213: 2634334224353768282
+    second: TargetOutlineDashed_17
+  - first:
+      213: -6326893578441481796
+    second: TargetOutlineDashed_18
+  - first:
+      213: -4709925301455013730
+    second: TargetOutlineDashed_19
+  - first:
+      213: -7820028827040071744
+    second: TargetOutlineDashed_20
+  - first:
+      213: 7141844929986745693
+    second: TargetOutlineDashed_21
+  - first:
+      213: 1391250049965106195
+    second: TargetOutlineDashed_22
+  - first:
+      213: 4177674106200146889
+    second: TargetOutlineDashed_23
+  - first:
+      213: -1414794945449222353
+    second: TargetOutlineDashed_24
+  - first:
+      213: -5655780145248237603
+    second: TargetOutlineDashed_25
+  - first:
+      213: 4377816252839268485
+    second: TargetOutlineDashed_26
+  - first:
+      213: 3352907235227063538
+    second: TargetOutlineDashed_27
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 128
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: TargetOutlineDashed_0
+      rect:
+        serializedVersion: 2
+        x: 9
+        y: 270
+        width: 21
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f662f52d8e4b53d00800000000000000
+      internalID: 951865808313591407
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TargetOutlineDashed_1
+      rect:
+        serializedVersion: 2
+        x: 39
+        y: 284
+        width: 23
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e788bc27c4eb21c80800000000000000
+      internalID: -8353405123266115458
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TargetOutlineDashed_2
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 284
+        width: 23
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a78d81072d210250800000000000000
+      internalID: 5909053831639828390
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TargetOutlineDashed_3
+      rect:
+        serializedVersion: 2
+        x: 106
+        y: 284
+        width: 23
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 490849d6d573b0d50800000000000000
+      internalID: 6704513344681050260
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TargetOutlineDashed_4
+      rect:
+        serializedVersion: 2
+        x: 139
+        y: 284
+        width: 23
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b75b86569d313a030800000000000000
+      internalID: 3504666759454569851
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TargetOutlineDashed_5
+      rect:
+        serializedVersion: 2
+        x: 173
+        y: 284
+        width: 23
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2105265b461d6b00800000000000000
+      internalID: 823338819702292783
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TargetOutlineDashed_6
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 269
+        width: 21
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b12b6dd35eaa25f0800000000000000
+      internalID: -780619910175055440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TargetOutlineDashed_7
+      rect:
+        serializedVersion: 2
+        x: 5
+        y: 238
+        width: 9
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 304412c387d0f2bf0800000000000000
+      internalID: -347043836228189181
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TargetOutlineDashed_8
+      rect:
+        serializedVersion: 2
+        x: 220
+        y: 237
+        width: 9
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce88b1ee84a614010800000000000000
+      internalID: 1171334239558011116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TargetOutlineDashed_9
+      rect:
+        serializedVersion: 2
+        x: 5
+        y: 205
+        width: 9
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0017e58796aadc830800000000000000
+      internalID: 4093115006317392128
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TargetOutlineDashed_10
+      rect:
+        serializedVersion: 2
+        x: 220
+        y: 204
+        width: 9
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21234ac933b2bee40800000000000000
+      internalID: 5686686455156716050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TargetOutlineDashed_11
+      rect:
+        serializedVersion: 2
+        x: 5
+        y: 171
+        width: 9
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 186c2dc664372d4f0800000000000000
+      internalID: -805454637035239807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TargetOutlineDashed_12
+      rect:
+        serializedVersion: 2
+        x: 220
+        y: 170
+        width: 9
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b42d8e9143881bba0800000000000000
+      internalID: -6074924664991722933
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TargetOutlineDashed_13
+      rect:
+        serializedVersion: 2
+        x: 5
+        y: 138
+        width: 9
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c7763e98d69aba440800000000000000
+      internalID: 4948234903526532988
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TargetOutlineDashed_14
+      rect:
+        serializedVersion: 2
+        x: 220
+        y: 137
+        width: 9
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a0f6bd07c9409ec0800000000000000
+      internalID: -3562266185972649823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TargetOutlineDashed_15
+      rect:
+        serializedVersion: 2
+        x: 5
+        y: 105
+        width: 9
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eeb3cd10e15748f20800000000000000
+      internalID: 3423990388449098734
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TargetOutlineDashed_16
+      rect:
+        serializedVersion: 2
+        x: 220
+        y: 104
+        width: 9
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f93af372735b0ae0800000000000000
+      internalID: -1582079093053441544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TargetOutlineDashed_17
+      rect:
+        serializedVersion: 2
+        x: 5
+        y: 71
+        width: 9
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a53b24e05090f8420800000000000000
+      internalID: 2634334224353768282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TargetOutlineDashed_18
+      rect:
+        serializedVersion: 2
+        x: 220
+        y: 70
+        width: 9
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb1ab4dcfcb5238a0800000000000000
+      internalID: -6326893578441481796
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TargetOutlineDashed_19
+      rect:
+        serializedVersion: 2
+        x: 5
+        y: 38
+        width: 9
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e98362084ebf2aeb0800000000000000
+      internalID: -4709925301455013730
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TargetOutlineDashed_20
+      rect:
+        serializedVersion: 2
+        x: 220
+        y: 36
+        width: 9
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0cf36fec63da97390800000000000000
+      internalID: -7820028827040071744
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TargetOutlineDashed_21
+      rect:
+        serializedVersion: 2
+        x: 9
+        y: 8
+        width: 21
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d55d8ccef1eec1360800000000000000
+      internalID: 7141844929986745693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TargetOutlineDashed_22
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 5
+        width: 23
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3142aed9c86be4310800000000000000
+      internalID: 1391250049965106195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TargetOutlineDashed_23
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 5
+        width: 23
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c3486f17741af930800000000000000
+      internalID: 4177674106200146889
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TargetOutlineDashed_24
+      rect:
+        serializedVersion: 2
+        x: 105
+        y: 5
+        width: 23
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2f1b763e73ad5ce0800000000000000
+      internalID: -1414794945449222353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TargetOutlineDashed_25
+      rect:
+        serializedVersion: 2
+        x: 138
+        y: 5
+        width: 23
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd785ca6ce1a281b0800000000000000
+      internalID: -5655780145248237603
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TargetOutlineDashed_26
+      rect:
+        serializedVersion: 2
+        x: 172
+        y: 5
+        width: 23
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5809a62ffa021cc30800000000000000
+      internalID: 4377816252839268485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TargetOutlineDashed_27
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 8
+        width: 21
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f4db80bd5be78e20800000000000000
+      internalID: 3352907235227063538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      TargetOutlineDashed_0: 951865808313591407
+      TargetOutlineDashed_1: -8353405123266115458
+      TargetOutlineDashed_10: 5686686455156716050
+      TargetOutlineDashed_11: -805454637035239807
+      TargetOutlineDashed_12: -6074924664991722933
+      TargetOutlineDashed_13: 4948234903526532988
+      TargetOutlineDashed_14: -3562266185972649823
+      TargetOutlineDashed_15: 3423990388449098734
+      TargetOutlineDashed_16: -1582079093053441544
+      TargetOutlineDashed_17: 2634334224353768282
+      TargetOutlineDashed_18: -6326893578441481796
+      TargetOutlineDashed_19: -4709925301455013730
+      TargetOutlineDashed_2: 5909053831639828390
+      TargetOutlineDashed_20: -7820028827040071744
+      TargetOutlineDashed_21: 7141844929986745693
+      TargetOutlineDashed_22: 1391250049965106195
+      TargetOutlineDashed_23: 4177674106200146889
+      TargetOutlineDashed_24: -1414794945449222353
+      TargetOutlineDashed_25: -5655780145248237603
+      TargetOutlineDashed_26: 4377816252839268485
+      TargetOutlineDashed_27: 3352907235227063538
+      TargetOutlineDashed_3: 6704513344681050260
+      TargetOutlineDashed_4: 3504666759454569851
+      TargetOutlineDashed_5: 823338819702292783
+      TargetOutlineDashed_6: -780619910175055440
+      TargetOutlineDashed_7: -347043836228189181
+      TargetOutlineDashed_8: 1171334239558011116
+      TargetOutlineDashed_9: 4093115006317392128
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

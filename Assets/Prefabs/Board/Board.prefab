@@ -105,6 +105,7 @@ GameObject:
   - component: {fileID: 361656610095953811}
   - component: {fileID: 8585438232537114996}
   - component: {fileID: 1742796474060310737}
+  - component: {fileID: 3060378037640966534}
   m_Layer: 0
   m_Name: Board
   m_TagString: Untagged
@@ -181,3 +182,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 86a3b8bf03697cfdf8af2e48bbdf019b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Jam.View::Jam.View.CardSeparation
+  stiffness: 20
+  pushApartSeconds: 0.3
+  alignedLean: 0.3
+--- !u!114 &3060378037640966534
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5499112527877001362}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d74e46c1529c91dc9ae6a3e3656701d0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Jam.View::Jam.View.CardHover
