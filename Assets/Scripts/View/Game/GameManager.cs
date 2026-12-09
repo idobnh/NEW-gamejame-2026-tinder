@@ -1,6 +1,8 @@
 using System;
+using System.Globalization;
 using Jam.Core;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Jam.View
 {
@@ -11,6 +13,8 @@ namespace Jam.View
     [DefaultExecutionOrder(-100)]
     public sealed class GameManager : MonoBehaviour
     {
+        const string HighScoreKey = "HighScore";
+
         [SerializeField] GameConfig config;
 
         public static GameManager Instance { get; private set; }
@@ -20,6 +24,15 @@ namespace Jam.View
 
         /// <summary>A new run was created. Fired before its starting users spawn.</summary>
         public event Action<GameState> GameStarted;
+
+        /// <summary>The best money total of any finished run, this one included once it ends.</summary>
+        public double HighScore { get; private set; }
+
+        /// <summary>The run that just ended beat the previous best.</summary>
+        public bool IsNewHighScore { get; private set; }
+
+        /// <summary>Multiplies the time the run advances each frame. Changed by the debug keys.</summary>
+        public float Speed { get; set; } = 1f;
 
         public void Restart() => StartNewGame();
 
@@ -38,11 +51,22 @@ namespace Jam.View
                 Debug.LogWarning("GameManager has no GameConfig assigned; using default values.", this);
                 config = ScriptableObject.CreateInstance<GameConfig>();
             }
+
+            HighScore = LoadHighScore();
+            if (Debug.isDebugBuild)
+                gameObject.AddComponent<DebugControls>();
         }
 
         void Start() => StartNewGame();
 
-        void Update() => State?.Tick(Time.deltaTime);
+        void Update()
+        {
+            var keyboard = Keyboard.current;
+            if (keyboard != null && keyboard.spaceKey.wasPressedThisFrame && !State.IsOver)
+                State.SetPaused(!State.IsPaused);
+
+            State.Tick(Time.deltaTime * Speed);
+        }
 
         void OnDestroy()
         {
@@ -52,9 +76,40 @@ namespace Jam.View
 
         void StartNewGame()
         {
+            if (State != null)
+                State.GameOver -= OnGameOver;
+            IsNewHighScore = false;
+
             State = new GameState(config, config.seed);
+            State.GameOver += OnGameOver;
             GameStarted?.Invoke(State);
             State.Start();
+        }
+
+        void OnGameOver()
+        {
+            if (State.Money > HighScore)
+            {
+                HighScore = State.Money;
+                IsNewHighScore = true;
+                PlayerPrefs.SetString(HighScoreKey, HighScore.ToString("R", CultureInfo.InvariantCulture));
+                // WebGL keeps PlayerPrefs only after an explicit save.
+                PlayerPrefs.Save();
+            }
+            Debug.Log(RunSummary(State));
+        }
+
+        static double LoadHighScore() =>
+            double.TryParse(PlayerPrefs.GetString(HighScoreKey, "0"), NumberStyles.Float, CultureInfo.InvariantCulture, out var score)
+                ? score
+                : 0d;
+
+        /// <summary>One line per run, for testers to paste into the playtest notes.</summary>
+        static string RunSummary(GameState state)
+        {
+            var stats = state.Stats;
+            return FormattableString.Invariant(
+                $"Run over | seed {state.Seed} | {Format.Duration(state.Elapsed)} | {Format.Money(state.Money)} | perfect {stats.PerfectMatches} | partial {stats.PartialMatches} | bad {stats.BadMatches} | churned {stats.UsersChurned} | peak users {stats.PeakUsers} | reached max traits {stats.UsersReachedMaxTraits}");
         }
     }
 }
