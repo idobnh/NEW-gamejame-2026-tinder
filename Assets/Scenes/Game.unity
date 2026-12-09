@@ -369,6 +369,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 786965683}
+  - component: {fileID: 786965684}
   m_Layer: 0
   m_Name: Board
   m_TagString: Untagged
@@ -391,6 +392,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &786965684
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 786965682}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a49c2cb9932d48659f38df6896886311, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Jam.View::Jam.View.BoardView
+  config: {fileID: 11400000, guid: 4409c006175cda14daeb75649aa377ae, type: 2}
+  cardPrefab: {fileID: 1153316458091046576, guid: 72ea5b7cb160cd44894d3203ee96d1fc, type: 3}
+  manager: {fileID: 2045171831}
 --- !u!1 &2045171829
 GameObject:
   m_ObjectHideFlags: 0
@@ -400,6 +416,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2045171830}
+  - component: {fileID: 2045171831}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -422,6 +439,22 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2045171831
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2045171829}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8649fc91f09d6c096afa9cdb9f75beae, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Jam.View::Jam.View.GameManager
+  config: {fileID: 11400000, guid: 796681c713d4a2dcda681919b90a6d02, type: 2}
+  hudLayout: {fileID: 9197481963319205126, guid: 6779ecd47ff6fbb4a97ff95b16479dd8, type: 3}
+  hudPanelSettings: {fileID: 11400000, guid: 5c4cb1a6b6a9b31f49170ddc008fc266, type: 2}
+  sounds: {fileID: 11400000, guid: a3c5f9918f8ceef3e96a481d83011cf7, type: 2}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

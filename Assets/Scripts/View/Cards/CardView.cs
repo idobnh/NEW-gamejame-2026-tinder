@@ -1,3 +1,4 @@
+using Jam.Core;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -13,6 +14,40 @@ namespace Jam.View
         [SerializeField] private SpriteRenderer[] traitSlots;
         [SerializeField] private SpriteRenderer patienceFill;
         [SerializeField] private SpriteRenderer targetOutline;
+        public User User { get; private set; }
+        private int displayedTraitCount;
+
+        public void Bind(User user)
+        {
+            User = user;
+            displayedTraitCount = -1;
+            Refresh();
+        }
+
+        private void LateUpdate()
+        {
+            if (User != null) Refresh();
+        }
+
+        private void Refresh()
+        {
+            SetPatience(User.Patience01);
+            if (displayedTraitCount == User.Traits.Count) return;
+            displayedTraitCount = User.Traits.Count;
+            SetTraitCount(displayedTraitCount);
+            for (int i = 0; i < Mathf.Min(displayedTraitCount, traitSlots.Length); i++)
+            {
+                var trait = User.Traits[i];
+                var sprite = trait.Shape switch
+                {
+                    Shape.Circle => ShapeSprites.Circle,
+                    Shape.Square => ShapeSprites.Square,
+                    Shape.Triangle => ShapeSprites.Triangle,
+                    _ => throw new System.ArgumentOutOfRangeException()
+                };
+                SetTrait(i, sprite, (int)trait.Color);
+            }
+        }
 
         private void Awake()
         {
