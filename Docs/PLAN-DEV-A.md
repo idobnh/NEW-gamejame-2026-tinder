@@ -5,8 +5,10 @@ values come from [`DESIGN-DECISIONS.md`](DESIGN-DECISIONS.md) and the root desig
 
 Your files: `Assets/Scripts/Core/`, `Assets/Tests/EditMode/`, `Assets/Config/GameConfig.asset`,
 `Assets/Scripts/View/Game/`, `Assets/Scripts/View/Hud/`, `Assets/Scripts/View/Audio/`,
-`Assets/UI/`, `Assets/Audio/`. **You don't edit `Game.unity` or prefabs**: ask Dev B. Your systems
-create what they need from code, or Dev B drops one object into the scene for you.
+`Assets/Audio/`, and the prefabs in `Assets/Prefabs/UI/` and `Assets/Prefabs/Systems/`. Build
+everything visible as a prefab in the Editor, never from code; anyone may tweak your prefabs by
+hand (see `DESIGN-DECISIONS.md`, "Working in the Editor"). Claim a prefab before you open it.
+`Game.unity` is Dev B's: announce before placing your prefab instances there.
 
 Each step lists what to build and how to know it's done. Estimates are in working hours.
 
@@ -208,11 +210,17 @@ quitting.
 
 ### A8. HUD, pause overlay, game-over screen (3 h)
 
-Branch: `a/hud`. Files: `Assets/UI/Hud.uxml`, `Assets/UI/Hud.uss`, `Assets/UI/PanelSettings.asset`,
-`Assets/Scripts/View/Hud/HudView.cs`.
+Branch: `a/hud`. Files: `Assets/Prefabs/UI/Hud.prefab` and its nested `TopBar`, `PauseOverlay`,
+`GameOverPanel` and `DebugOverlay` prefabs, `Assets/Scripts/View/Hud/HudView.cs`.
 
-- **Panel settings:** Scale With Screen Size, reference resolution 1920×1080, match 0.5. The HUD
-  stays the same size whatever the board zoom.
+- **Canvas:** a uGUI Canvas, Screen Space - Overlay, with a Canvas Scaler set to Scale With Screen
+  Size, reference resolution 1920×1080, match 0.5. The HUD stays the same size whatever the board
+  zoom. Use TextMeshPro for all text. The scene needs an `EventSystem` using the Input System UI
+  Input Module, for the Restart button.
+- **Built by hand in Prefab Mode:** lay out every panel, label, bar and button in the Editor.
+  `HudView` holds `[SerializeField]` references to the labels, the reputation fill `Image`, the
+  panels and the Restart `Button`. It only sets text, fill amount, colours and `SetActive`; it
+  never positions anything.
 - **Top bar:** total money (`$12,345`), income per second (`+$14/s`), a reputation bar (0–max, shows
   the number), active users, elapsed time (`m:ss`).
 - **Reputation bar feedback:** pulse green when it goes up and red when it goes down. Compare with
@@ -224,8 +232,11 @@ Branch: `a/hud`. Files: `Assets/UI/Hud.uxml`, `Assets/UI/Hud.uss`, `Assets/UI/Pa
   button that calls `GameManager.Restart()` and plays `ButtonClick`.
 - `HudView` rebinds on `GameStarted`. Update the labels each frame from the state; it's cheap at
   this size.
-- Add the `UIDocument` to the scene yourself through a small runtime bootstrap, or ask Dev B to add
-  one object with `UIDocument` and `HudView`.
+- Place one `Hud.prefab` instance in `Game.unity` (announce it first: the scene is Dev B's). Don't
+  create the HUD from `GameManager`. `HudView` finds the manager through `GameManager.Instance` or a
+  serialized reference.
+- Expose the pulse colours and duration as serialized fields, so they can be tuned in the
+  Inspector.
 
 **Done when:** every value matches the state while playing, the HUD is readable at 1280×720 and
 2560×1440, and Restart works.
@@ -246,7 +257,8 @@ Branch: `a/audio`.
 - `Assets/Audio/Mixer.mixer` with `Music` and `SFX` groups. Expose a volume parameter for each.
 - `SoundLibrary` ScriptableObject: one entry per `SoundEvent`, each with a clip list (pick one at
   random), volume and pitch variation. Also a music clip. Asset: `Assets/Audio/SoundLibrary.asset`.
-- `AudioManager`: created from code by `GameManager`, kept across restarts. One looping music
+- `AudioManager`: an `Assets/Prefabs/Systems/Audio.prefab` instance in `Game.unity`, kept across
+  restarts, with the `SoundLibrary` and mixer groups assigned in the Inspector. One looping music
   source, plus a small pool of about 8 SFX sources.
 - `GameAudio.Play(sound)` forwards to the manager. Missing clips are silently skipped.
 - Subscribe to state events on each `GameStarted`:
@@ -266,7 +278,8 @@ Branch: `a/audio`.
 ### A10. Playtest tools (1.5 h)
 
 - Debug keys, only when `Debug.isDebugBuild` or in the Editor:
-  - **F1:** a stats overlay (a UI Toolkit panel) with users by trait count (1/2/3), spawn interval,
+  - **F1:** a stats overlay (the `DebugOverlay` prefab inside the HUD canvas) with users by trait
+    count (1/2/3), spawn interval,
     the stats so far, and the seed.
   - **+ / −:** game speed ×0.5 / ×1 / ×2 / ×4.
   - **N:** `DebugSpawn()`.

@@ -3,7 +3,9 @@
     "rootNamespace": "Jam.View",
     "references": [
         "Jam.Core",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

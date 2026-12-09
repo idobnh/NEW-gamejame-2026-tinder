@@ -18,9 +18,13 @@ Agreed on 2026-12-09.
 - Both developers use Claude Code. Each step in the plans can be handed to Claude.
 - Each developer works on short-lived feature branches off `main` (`a/<topic>`, `b/<topic>`) and
   merges small pull requests at least twice a day. `main` must always open and play.
-- **Dev B owns `Game.unity` and every prefab.** Dev A works in code, UXML/USS and the `GameConfig`
-  asset, and asks B for scene changes.
-- Artists and audio send files; a developer commits them (LFS is already configured).
+- **Scripts have one owner each; prefabs can be tweaked by anyone.** Each prefab has an owner who
+  wires it up and reviews changes to it, but anyone on the team may adjust its visuals in the
+  Editor. Claim a prefab before you open it (see "Working in the Editor" below).
+- `Game.unity` stays thin and changes rarely. Dev B keeps it; anyone may make a small change after
+  announcing it.
+- Artists and audio send files; a developer commits them (LFS is already configured). Artists may
+  also tweak prefabs directly in the Editor.
 - The shared interface between the rules and the views is agreed and merged in the first hour,
   before the split. See `Docs/PLAN.md`.
 
@@ -28,9 +32,12 @@ Agreed on 2026-12-09.
 
 - Main target: **WebGL** for itch.io, mouse only. Keep a desktop build working as a backup.
 - Unity's 2D URP template (URP **2D Renderer**, `Assets/Settings/Renderer2D.asset`): orthographic
-  camera, `SpriteRenderer`s, shapes drawn in code. Sprites use the lit sprite material, so the scene
-  keeps one **Global Light 2D** at intensity 1.
-- HUD and game-over screen: **UI Toolkit**, English text, scaled for 1920×1080.
+  camera and `SpriteRenderer`s using sprite assets from `Assets/Art/`. Sprites use the lit sprite
+  material, so the scene keeps one **Global Light 2D** at intensity 1.
+- HUD, pause overlay, game-over screen and debug overlay: **uGUI Canvas** with **TextMeshPro**
+  (both come with the `com.unity.ugui` package), English text. Canvas Scaler set to Scale With
+  Screen Size, 1920×1080 reference, match 0.5. (Replaces the earlier UI Toolkit choice, so the UI
+  can be laid out and tweaked by hand in the Scene view.)
 - One scene, `Game.unity`, replacing the template's `SampleScene`. The camera is a plain script
   (no Cinemachine).
 - Input: the Input System package, reading `Mouse.current` / `Keyboard.current` directly.
@@ -46,6 +53,59 @@ Agreed on 2026-12-09.
   lives in a separate `BoardConfig` asset (Dev B), so the two developers never edit the same
   asset file.
 - **Tests:** Edit Mode tests for the match rules (and the spawn curve) only.
+
+## Working in the Editor
+
+Agreed on 2026-12-09, replacing the earlier "views build what they need from code" approach. The
+team wants to tweak the game by hand in Unity, not only through code.
+
+### Everything you can see is a prefab
+
+- Every visible thing is built in the Editor as a prefab: cards, the board background, effects,
+  each UI screen. Code **instantiates prefabs and fills in data**; it never builds visuals with
+  `new GameObject` and `AddComponent`, and never draws textures at runtime.
+- Things that exist many times or come and go (cards, floating "+5" text, hearts) are prefabs that
+  a view instantiates. Things that exist once (HUD canvas, board background, `GameManager`, audio)
+  are prefab instances placed in `Game.unity`.
+- **Layout and look live in the prefab, not in scripts.** Positions, sizes, sprites, colours, fonts
+  and sorting are set in the Inspector. A script may only move or resize something at runtime when
+  that is the behaviour itself (the patience bar filling, trait icons re-centring for 1–3 traits,
+  a tween); even then, the numbers it uses are `[SerializeField]` fields or `BoardConfig` values,
+  not literals.
+- Scripts reach their children through `[SerializeField]` references wired in the prefab, not
+  `transform.Find` or names, so renaming or rearranging the hierarchy can't silently break them.
+- Art is imported from files. Placeholder art (trait shapes, card background, placeholder
+  portraits) is generated **once**, by an Editor menu item, into PNGs under `Assets/Art/Generated/`
+  and committed. Anyone can then replace a PNG or swap the sprite in the prefab.
+- The scene stays a short list of prefab instances. Do your work inside prefabs (open them in
+  Prefab Mode), not on scene objects; an override on a scene instance is easy to lose and hard to
+  merge. Apply overrides to the prefab, or revert them.
+
+### Avoiding merge conflicts
+
+`.prefab`, `.unity` and `.asset` files are YAML and merge badly. The rules:
+
+1. **Claim before you edit.** Say in the team chat which prefab or scene you are opening, and say
+   again when it's merged. One person per file at a time; this includes Claude sessions.
+2. **Keep prefabs small.** Split big ones with nested prefabs (the HUD is a canvas holding a
+   `TopBar`, `PauseOverlay`, `GameOverPanel` and `DebugOverlay` prefab each), so two people can work
+   on different parts.
+3. **Try alternatives as prefab variants**, not by editing the base prefab.
+4. **Commit prefab changes on their own**, in small commits, and merge them quickly.
+5. **If a conflict happens anyway**, don't hand-merge the YAML: keep one side whole (`git checkout
+   --ours` or `--theirs`) and redo the other side's tweak in the Editor. `unity vcs merge-setup`
+   (Unity Smart Merge) can resolve simple cases.
+6. Serialized field renames break prefab wiring. Use `[FormerlySerializedAs]` when renaming a
+   serialized field.
+
+### Claude and the Editor
+
+- Claude edits scenes and prefabs **through the open Editor** with `unity command` (`prefab`,
+  `gameobject`, `component`, `scene`), never by writing `.prefab` or `.unity` YAML directly.
+- Claude must not move layout or visuals back into code. When a task needs a new visual, Claude
+  adds it to a prefab and exposes a serialized field, and says in its summary what it changed in
+  which prefab so a human can adjust it.
+- Before Claude saves a prefab, a human should not have the same prefab open with unsaved changes.
 
 ## Rules: additions and changes to the doc
 

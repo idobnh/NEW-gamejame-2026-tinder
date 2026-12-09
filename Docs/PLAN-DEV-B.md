@@ -5,8 +5,10 @@ values come from [`DESIGN-DECISIONS.md`](DESIGN-DECISIONS.md) and the root desig
 
 Your files: `Assets/Scenes/`, `Assets/Prefabs/`, `Assets/Scripts/View/Cards/`,
 `Assets/Scripts/View/Board/`, `Assets/Scripts/View/Effects/`, `Assets/Art/`,
-`Assets/Config/BoardConfig.asset`. **You own `Game.unity` and every prefab**: Dev A asks you for
-scene changes.
+`Assets/Config/BoardConfig.asset`, `Game.unity`, and the card, board and effect prefabs. Build
+everything visible as a prefab in the Editor, never from code; anyone may tweak your prefabs by
+hand, and anyone may make a small scene change after announcing it (see `DESIGN-DECISIONS.md`,
+"Working in the Editor"). Claim a prefab before you open it.
 
 You only read `GameState` and call `Preview`, `TryMatch` and `GameAudio.Play`. You never change
 rules. If the rules seem wrong, tell Dev A.
@@ -33,7 +35,9 @@ Branch: `b/setup`.
      lit sprites render black.
    - An empty **GameManager** object. Add Dev A's `GameManager` component once the contract merges,
      and assign `GameConfig.asset`.
-   - An empty **Board** object for your board scripts.
+   - A **Board** object for your board scripts, with a child background `SpriteRenderer` sized to
+     `boardStartSize`, so the play area is visible and editable in the Scene view.
+   - Prefab instances for the HUD and audio once Dev A has built them.
 4. Set `Game.unity` as the only scene in Build Settings.
 5. Check that the URP asset in use (`Assets/Settings/UniversalRP.asset`, with `Renderer2D`) is
    assigned for every quality level, including WebGL.
@@ -65,10 +69,11 @@ Branch: `b/cards`.
   | `cameraEaseSeconds` | 1.5 |
   | `minTraitIconPixels` (at 1080p reference height) | 28 |
 
-- `ShapeSprites`: at startup, draw 128×128 white textures for the circle, square, triangle and a
-  rounded rectangle, and turn them into sprites. Tint them with `SpriteRenderer.color`. Use
-  anti-aliased edges, computed from the distance to the shape's edge. Cache the sprites in a static
-  so they're built once.
+- Shape sprites: an Editor menu item **Jam → Generate Shape Sprites** draws 128×128 white PNGs for
+  the circle, square, triangle and a rounded rectangle into `Assets/Art/Generated/`, with
+  anti-aliased edges computed from the distance to the shape's edge. Commit the PNGs. Tint them
+  with `SpriteRenderer.color`. `BoardConfig` holds a sprite field per `Shape`; nothing draws
+  textures at runtime. An artist can replace a PNG to restyle every card.
 
 ### B2. Card prefab and `CardView` (2.5 h)
 
@@ -89,7 +94,10 @@ Layout of the 3:4 card (`cardSize` 1.5 × 2):
 
 - **Children:** background (rounded rectangle), portrait plus `SpriteMask`, up to 3 trait icons,
   patience bar background and fill, and a target outline (hidden by default). Add a `BoxCollider2D`
-  the size of the card for picking.
+  the size of the card for picking. Build and lay these out by hand in Prefab Mode.
+- **Layout numbers are serialized fields on `CardView`**, not literals: trait icon spacing and
+  sizes for 1 and for 2–3 traits, and the portrait frame. Anyone can tune the card in the Inspector
+  without touching code.
 - `Bind(User user)` stores the user. `Update` reads from it:
   - **Trait icons:** rebuilt only when `user.Traits.Count` changes. With 1 trait, centre it and make
     it large; with 2 or 3, place them evenly in a row.
@@ -210,7 +218,9 @@ feels smooth.
 ### B9. Match and churn effects (3 h)
 
 Branch: `b/effects`. Write a small tween helper (an Update-driven list of animations, with easing
-functions) instead of adding a package.
+functions) instead of adding a package. The heart and the floating "+5" / "−10" text are prefabs in
+`Assets/Prefabs/Effects/` (TextMeshPro for the text), and every duration, scale and colour below is
+a serialized field, so effects can be tuned by hand.
 
 **Dying cards:** when a user is removed, move its card into a "leaving" state. It can't be dragged,
 it's ignored by push-apart and targeting, and it's destroyed when its animation ends.
@@ -234,8 +244,9 @@ The reputation bar's own pulse belongs to Dev A's HUD.
 - **Assignment:** a random portrait that no card on the board currently uses. If every portrait is
   in use, pick the one used least recently. A user keeps its portrait for life; store it in the
   view, keyed by user id.
-- **Placeholders:** while the library is empty, generate simple head-and-shoulders silhouettes on
-  varied muted backgrounds at startup. Avoid the trait colours, so the portraits never look like a
+- **Placeholders:** while the library is empty, use simple head-and-shoulders silhouettes on
+  varied muted backgrounds, generated once as PNGs into `Assets/Art/Generated/` by an Editor menu
+  item, not at runtime. Avoid the trait colours, so the portraits never look like a
   trait.
 - **Portraits must not compete with the traits:** keep portraits slightly desaturated or darkened
   if playtests show players reading faces instead of traits.
