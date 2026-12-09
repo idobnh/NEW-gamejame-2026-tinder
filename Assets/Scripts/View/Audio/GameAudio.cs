@@ -21,9 +21,11 @@ namespace Jam.View
     /// </summary>
     public static class GameAudio
     {
-        /// <summary>Stub: silent until the audio manager exists (step A9).</summary>
+        /// <summary>Plays the sound's clip, if the sound library has one.</summary>
         public static void Play(SoundEvent sound)
         {
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.Play(sound);
         }
     }
 }
