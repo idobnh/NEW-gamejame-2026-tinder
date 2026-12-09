@@ -34,6 +34,8 @@ namespace Jam.View
         [SerializeField] private Vector2 portraitCentre = new Vector2(0f, 0.31f);
         [Tooltip("Size of the portrait window an artist's portrait is scaled to fill.")]
         [SerializeField] private Vector2 portraitSize = new Vector2(1.4f, 1.27f);
+        [Tooltip("Multiplies every portrait. Darken or grey it if players read faces before traits.")]
+        [SerializeField] private Color portraitTint = Color.white;
 
         [Header("Target outline pulse")]
         [SerializeField, Min(0)] private float targetPulseAmount = 0.03f;
@@ -239,6 +241,7 @@ namespace Jam.View
         public void SetPortrait(Sprite sprite)
         {
             portrait.sprite = sprite;
+            portrait.color = portraitTint;
             placeholder.SetActive(sprite == null);
             if (sprite == null) return;
 

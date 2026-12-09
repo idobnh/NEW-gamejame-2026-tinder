@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d716c5a443bf88cfa81ff1008116c04, type: 3}
+  m_Name: PortraitLibrary
+  m_EditorClassIdentifier: Jam.View::Jam.View.PortraitLibrary
+  portraits: []
+  placeholders:
+  - {fileID: 21300000, guid: 38c4d1b3bffbbbb7081714f04a3be1b2, type: 3}
+  - {fileID: 21300000, guid: 7efe32f361b89cf7295a21defa1b9a2b, type: 3}
+  - {fileID: 21300000, guid: b73dafc72b927c895944728b2d3784b3, type: 3}
+  - {fileID: 21300000, guid: 23628c1acd7425f66bb89dd7d1767d34, type: 3}
+  - {fileID: 21300000, guid: 18070b08daefed2c4917e0011c688197, type: 3}
+  - {fileID: 21300000, guid: 64922b3838bd476caa4874584fba7d8e, type: 3}
+  - {fileID: 21300000, guid: b86162961efb4641fb65df95f5f25de9, type: 3}
+  - {fileID: 21300000, guid: 9ccb05e3099accc1db12db4d2d9fd8f3, type: 3}
