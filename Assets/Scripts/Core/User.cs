@@ -1,0 +1,33 @@
+using System;
+using System.Collections.Generic;
+
+namespace Jam.Core
+{
+    /// <summary>One person using the app: a card on the board.</summary>
+    public sealed class User
+    {
+        readonly List<Trait> traits = new List<Trait>(3);
+
+        internal User(int id, Trait firstTrait, float patienceDuration)
+        {
+            Id = id;
+            traits.Add(firstTrait);
+            PatienceDuration = patienceDuration;
+            PatienceRemaining = patienceDuration;
+        }
+
+        public int Id { get; }
+        public IReadOnlyList<Trait> Traits => traits;
+
+        /// <summary>Seconds of patience when full. Rolled once at spawn.</summary>
+        public float PatienceDuration { get; }
+
+        public float PatienceRemaining { get; internal set; }
+
+        public float Patience01 => Math.Clamp(PatienceRemaining / PatienceDuration, 0f, 1f);
+
+        internal void AddTrait(Trait trait) => traits.Add(trait);
+
+        public override string ToString() => $"User {Id} [{string.Join(", ", traits)}]";
+    }
+}
