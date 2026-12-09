@@ -1,5 +1,6 @@
 using Jam.Core;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Jam.View
 {
@@ -21,19 +22,9 @@ namespace Jam.View
                  "the defaults into Assets/Art/Generated; replace those PNGs or these sprites to restyle every card.")]
         public Sprite[] traitSprites = new Sprite[3];
 
-        [Tooltip("Match preview colours in Perfect, Partial, Bad order. Teal rather than pure green, so " +
-                 "perfect and partial stay apart for red-green colour blindness.")]
-        public Color[] previewColors =
-        {
-            new Color32(45, 212, 191, 255),
-            new Color32(250, 204, 21, 255),
-            new Color32(239, 68, 68, 255)
-        };
-
-        [Header("Patience as a fraction of starting patience")]
-        [Range(0, 1)] public float patienceYellowBelow = 0.5f;
-        [Range(0, 1)] public float patienceRedBelow = 0.25f;
-        [Range(0, 1)] public float warningFlashBelow = 0.2f;
+        [Tooltip("Below this share of its patience a card tilts back and forth and the about-to-leave sound plays.")]
+        [FormerlySerializedAs("warningFlashBelow")]
+        [Range(0, 1)] public float warningBelow = 0.2f;
 
         [Header("Card separation after release")]
         [Min(0)] public float separationPadding = 0.1f;

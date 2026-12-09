@@ -22,8 +22,6 @@ namespace Jam.View
         [SerializeField] TMP_Text bad;
         [SerializeField] TMP_Text churned;
         [SerializeField] TMP_Text peak;
-        [SerializeField] TMP_Text maxTraits;
-        [SerializeField] TMP_Text maxTraitsLabel;
 
         [SerializeField] UnityEngine.UI.Button restart;
 
@@ -48,8 +46,6 @@ namespace Jam.View
             bad.text = stats.BadMatches.ToString();
             churned.text = stats.UsersChurned.ToString();
             peak.text = stats.PeakUsers.ToString();
-            maxTraits.text = stats.UsersReachedMaxTraits.ToString();
-            maxTraitsLabel.text = $"Users who reached {state.MaxTraitsPerUser} traits";
             gameObject.SetActive(true);
         }
 

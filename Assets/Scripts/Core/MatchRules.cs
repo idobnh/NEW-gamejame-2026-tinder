@@ -12,17 +12,19 @@ namespace Jam.Core
             if (a.SetEquals(b))
                 return MatchResult.Perfect;
 
-            switch (Math.Abs(a.Count - b.Count))
-            {
-                case 0:
-                    return LeftoversMatch(a, b) ? MatchResult.Partial : MatchResult.Bad;
-                case 1:
-                    var smaller = a.Count < b.Count ? a : b;
-                    var larger = a.Count < b.Count ? b : a;
-                    return smaller.IsSubsetOf(larger) ? MatchResult.Partial : MatchResult.Bad;
-                default:
-                    return MatchResult.Bad;
-            }
+            if (a.Count == b.Count)
+                return LeftoversMatch(a, b) ? MatchResult.Partial : MatchResult.Bad;
+
+            // Different counts: partial if they have at least one identical trait.
+            return ShareATrait(a, b) ? MatchResult.Partial : MatchResult.Bad;
+        }
+
+        static bool ShareATrait(IReadOnlyList<Trait> a, IReadOnlyList<Trait> b)
+        {
+            foreach (var trait in a)
+                if (b.Contains(trait))
+                    return true;
+            return false;
         }
 
         /// <summary>

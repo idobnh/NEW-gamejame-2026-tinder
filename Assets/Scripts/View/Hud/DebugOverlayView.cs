@@ -14,9 +14,9 @@ namespace Jam.View
 
         public void Show(GameState state, GameManager manager)
         {
-            var byTraitCount = new int[state.MaxTraitsPerUser + 1];
+            var byTraitCount = new int[User.MaxTraits + 1];
             foreach (var user in state.Users)
-                byTraitCount[Mathf.Min(user.Traits.Count, state.MaxTraitsPerUser)]++;
+                byTraitCount[Mathf.Min(user.Traits.Count, User.MaxTraits)]++;
 
             var stats = state.Stats;
             builder.Clear();
@@ -30,7 +30,7 @@ namespace Jam.View
                 .Append("  |  Bad ").Append(stats.BadMatches)
                 .Append("  |  Churned ").Append(stats.UsersChurned).Append('\n');
             builder.Append("Peak users ").Append(stats.PeakUsers)
-                .Append("  |  Reached max traits ").Append(stats.UsersReachedMaxTraits).Append('\n');
+                .Append("  |  Arrivals ").Append(stats.Arrivals).Append('\n');
             builder.Append("F1 hide  |  +/- speed  |  N spawn");
             text.SetText(builder);
         }

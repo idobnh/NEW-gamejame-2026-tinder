@@ -45,6 +45,49 @@ namespace Jam.Core.Tests
         }
 
         [Test]
+        public void Arrivals_HaveStartingTraitsUntilTheThreshold_ThenSometimesTwoOrThree()
+        {
+            config.multiTraitAfterArrivals = 12;
+            config.twoTraitChance = 0.3f;
+            config.threeTraitChance = 0.1f;
+            var state = StartedState();
+            var spawned = new List<User>();
+            state.UserSpawned += spawned.Add;
+
+            for (var i = 0; i < 4; i++)
+                state.DebugSpawn();
+            Assert.That(state.Stats.Arrivals, Is.EqualTo(12));
+            Assert.That(spawned, Has.All.Matches<User>(user => user.Traits.Count == 1));
+
+            spawned.Clear();
+            for (var i = 0; i < 1000; i++)
+                state.DebugSpawn();
+            var byCount = new int[User.MaxTraits + 1];
+            foreach (var user in spawned)
+            {
+                byCount[user.Traits.Count]++;
+                Assert.That(user.Traits, Is.Unique);
+            }
+            Assert.That(byCount[1], Is.InRange(520, 680));
+            Assert.That(byCount[2], Is.InRange(230, 370));
+            Assert.That(byCount[3], Is.InRange(60, 140));
+        }
+
+        [Test]
+        public void Arrivals_WithNoMultiTraitChance_AllHaveStartingTraits()
+        {
+            config.multiTraitAfterArrivals = 0;
+            config.twoTraitChance = 0f;
+            config.threeTraitChance = 0f;
+            var state = StartedState();
+
+            for (var i = 0; i < 50; i++)
+                state.DebugSpawn();
+
+            Assert.That(state.Users, Has.All.Matches<User>(user => user.Traits.Count == config.startingTraitsPerUser));
+        }
+
+        [Test]
         public void UserIds_KeepRisingAcrossRuns()
         {
             var ids = new HashSet<int>();
@@ -100,25 +143,25 @@ namespace Jam.Core.Tests
         }
 
         [Test]
-        public void ImperfectMatches_SpeedUpACardsDrainUpToTheCap()
+        public void PartialMatches_SpeedUpACardsDrainUpToTheCap()
         {
-            config.drainIncreasePerImperfectMatch = 0.25f;
+            config.drainIncreasePerPartialMatch = 0.25f;
             config.maxCardDrainMultiplier = 1.6f;
             config.patienceDrainSpeed = 2f;
             var state = StartedState();
             var a = state.SpawnUser(new[] { BlueCircle });
             var b = state.SpawnUser(new[] { BlueSquare });
-            // c never shares BlueCircle, so it is a bad match for a both before and after a gains a trait.
-            var c = state.SpawnUser(new[] { PurpleSquare, OrangeTriangle, PurpleTriangle });
+            var c = state.SpawnUser(new[] { OrangeCircle });
+            var d = state.SpawnUser(new[] { PurpleCircle });
 
-            state.TryMatch(a, b); // partial
-            Assert.That(a.ImperfectMatches, Is.EqualTo(1));
+            state.TryMatch(a, b);
+            Assert.That(a.PartialMatches, Is.EqualTo(1));
+            Assert.That(b.PartialMatches, Is.EqualTo(1));
             Assert.That(state.DrainSpeed(a), Is.EqualTo(2f * 1.25f).Within(1e-4f));
 
-            Assert.That(state.TryMatch(a, c).Value.Result, Is.EqualTo(MatchResult.Bad));
             state.TryMatch(a, c);
-            Assert.That(a.ImperfectMatches, Is.EqualTo(3));
-            Assert.That(c.ImperfectMatches, Is.EqualTo(2));
+            state.TryMatch(a, d);
+            Assert.That(a.PartialMatches, Is.EqualTo(3));
             Assert.That(state.DrainSpeed(a), Is.EqualTo(2f * 1.6f).Within(1e-4f));
 
             var before = a.PatienceRemaining;
@@ -127,15 +170,21 @@ namespace Jam.Core.Tests
         }
 
         [Test]
-        public void PerfectMatch_DoesNotCountAsImperfect()
+        public void PerfectAndBadMatches_DoNotCountAsPartial()
         {
+            config.drainIncreasePerPartialMatch = 0.25f;
             var state = StartedState();
             var a = state.SpawnUser(new[] { BlueCircle });
-            var b = state.SpawnUser(new[] { BlueCircle });
+            var b = state.SpawnUser(new[] { OrangeSquare });
+            var c = state.SpawnUser(new[] { BlueCircle });
 
-            state.TryMatch(a, b);
+            Assert.That(state.TryMatch(a, b)?.Result, Is.EqualTo(MatchResult.Bad));
+            Assert.That(a.PartialMatches, Is.Zero);
+            Assert.That(b.PartialMatches, Is.Zero);
+            Assert.That(state.DrainSpeed(a), Is.EqualTo(config.patienceDrainSpeed));
 
-            Assert.That(a.ImperfectMatches, Is.Zero);
+            Assert.That(state.TryMatch(a, c)?.Result, Is.EqualTo(MatchResult.Perfect));
+            Assert.That(a.PartialMatches, Is.Zero);
         }
 
         [Test]
@@ -267,7 +316,6 @@ namespace Jam.Core.Tests
         public void Preview_WithRepeatPairsBanned_APairThatPartiallyMatchedBecomesBad()
         {
             config.banRepeatPairs = true;
-            config.maxTraitsPerUser = 1; // traits stay the same after the partial match
             var state = StartedState();
             var a = state.SpawnUser(new[] { BlueCircle });
             var b = state.SpawnUser(new[] { BlueSquare });
@@ -282,21 +330,6 @@ namespace Jam.Core.Tests
         }
 
         [Test]
-        public void Preview_WithRepeatPairsBanned_APairThatPartiallyMatchedIsBadEvenWhenItWouldBePerfect()
-        {
-            config.banRepeatPairs = true;
-            config.newTraitSource = NewTraitSource.FromPartner; // each takes the other's trait: both become {blue circle, blue square}
-            var state = StartedState();
-            var a = state.SpawnUser(new[] { BlueCircle });
-            var b = state.SpawnUser(new[] { BlueSquare });
-
-            state.TryMatch(a, b);
-
-            Assert.That(MatchRules.Classify(a.Traits, b.Traits), Is.EqualTo(MatchResult.Perfect));
-            Assert.That(state.Preview(a, b), Is.EqualTo(MatchResult.Bad));
-        }
-
-        [Test]
         public void Preview_AUserAgainstItselfIsBad()
         {
             var state = StartedState();
@@ -308,7 +341,6 @@ namespace Jam.Core.Tests
         [Test]
         public void Preview_WithRepeatPairsAllowed_APairCanPartiallyMatchAgain()
         {
-            config.maxTraitsPerUser = 1;
             var state = StartedState();
             var a = state.SpawnUser(new[] { BlueCircle });
             var b = state.SpawnUser(new[] { BlueSquare });
@@ -353,7 +385,7 @@ namespace Jam.Core.Tests
         }
 
         [Test]
-        public void TryMatch_Partial_RefillsBothAndAddsANewTraitToEach()
+        public void TryMatch_Partial_RefillsBothAndBothKeepTheirTraits()
         {
             var state = StartedState();
             var a = state.SpawnUser(new[] { BlueCircle });
@@ -366,40 +398,10 @@ namespace Jam.Core.Tests
             Assert.That(outcome.Result, Is.EqualTo(MatchResult.Partial));
             Assert.That(a.Patience01, Is.EqualTo(1f));
             Assert.That(b.Patience01, Is.EqualTo(1f));
-            AssertGainedOneNewTrait(a, new[] { BlueCircle }, outcome.TraitAddedToA);
-            AssertGainedOneNewTrait(b, new[] { BlueSquare }, outcome.TraitAddedToB);
+            Assert.That(a.Traits, Is.EqualTo(new[] { BlueCircle }));
+            Assert.That(b.Traits, Is.EqualTo(new[] { BlueSquare }));
             Assert.That(state.Users, Has.Member(a).And.Member(b));
             Assert.That(state.Stats.PartialMatches, Is.EqualTo(1));
-        }
-
-        [Test]
-        public void TryMatch_Partial_UserAtTheCapGainsNothing()
-        {
-            var state = StartedState();
-            var capped = state.SpawnUser(new[] { BlueCircle, OrangeSquare, PurpleTriangle });
-            var other = state.SpawnUser(new[] { BlueCircle, OrangeSquare });
-
-            var outcome = state.TryMatch(capped, other).Value;
-
-            Assert.That(outcome.Result, Is.EqualTo(MatchResult.Partial));
-            Assert.That(outcome.TraitAddedToA, Is.Null);
-            Assert.That(capped.Traits, Has.Count.EqualTo(3));
-            AssertGainedOneNewTrait(other, new[] { BlueCircle, OrangeSquare }, outcome.TraitAddedToB);
-            Assert.That(state.Stats.UsersReachedMaxTraits, Is.EqualTo(1));
-        }
-
-        [Test]
-        public void TryMatch_Partial_NeverAddsADuplicateTrait([NUnit.Framework.Range(1, 20)] int seed)
-        {
-            var state = new GameState(config, seed);
-            state.Start();
-            var a = state.SpawnUser(new[] { BlueCircle, OrangeSquare });
-            var b = state.SpawnUser(new[] { BlueCircle, OrangeTriangle });
-
-            state.TryMatch(a, b);
-
-            Assert.That(a.Traits, Is.Unique);
-            Assert.That(b.Traits, Is.Unique);
         }
 
         [Test]
@@ -416,50 +418,6 @@ namespace Jam.Core.Tests
 
             Assert.That(a.PatienceRemaining, Is.EqualTo(3f + config.partialRefillSeconds));
             Assert.That(b.PatienceRemaining, Is.EqualTo(b.PatienceDuration));
-        }
-
-        [Test]
-        public void TryMatch_Partial_FromPartnerTakesTheTraitFromThePartner()
-        {
-            config.newTraitSource = NewTraitSource.FromPartner;
-            var state = StartedState();
-            var a = state.SpawnUser(new[] { BlueCircle });
-            var b = state.SpawnUser(new[] { BlueSquare });
-
-            var outcome = state.TryMatch(a, b).Value;
-
-            Assert.That(outcome.TraitAddedToA, Is.EqualTo(BlueSquare));
-            Assert.That(outcome.TraitAddedToB, Is.EqualTo(BlueCircle));
-        }
-
-        [Test]
-        public void TryMatch_Partial_FromPartnerFallsBackToRandomWhenThePartnerHasNothingNew()
-        {
-            config.newTraitSource = NewTraitSource.FromPartner;
-            var state = StartedState();
-            var small = state.SpawnUser(new[] { BlueCircle });
-            var large = state.SpawnUser(new[] { BlueCircle, OrangeSquare });
-
-            var outcome = state.TryMatch(small, large).Value;
-
-            Assert.That(outcome.TraitAddedToA, Is.EqualTo(OrangeSquare));
-            AssertGainedOneNewTrait(large, new[] { BlueCircle, OrangeSquare }, outcome.TraitAddedToB);
-        }
-
-        [Test]
-        public void TryMatch_Partial_PicksBothNewTraitsBeforeEitherUserChanges([NUnit.Framework.Range(1, 20)] int seed)
-        {
-            config.newTraitSource = NewTraitSource.FromPartner;
-            var state = new GameState(config, seed);
-            state.Start();
-            var large = state.SpawnUser(new[] { BlueCircle, OrangeSquare });
-            var small = state.SpawnUser(new[] { BlueCircle });
-
-            // large has nothing new to take from small, so it gets a random trait. small must take
-            // orange square, the only trait large had before the match, never large's new one.
-            var outcome = state.TryMatch(large, small).Value;
-
-            Assert.That(outcome.TraitAddedToB, Is.EqualTo(OrangeSquare));
         }
 
         [Test]
@@ -515,14 +473,6 @@ namespace Jam.Core.Tests
 
             Assert.That(state.CanInteract);
             Assert.That(state.TryMatch(a, b), Is.Not.Null);
-        }
-
-        static void AssertGainedOneNewTrait(User user, Trait[] before, Trait? added)
-        {
-            Assert.That(added, Is.Not.Null);
-            Assert.That(before, Has.No.Member(added.Value));
-            Assert.That(user.Traits, Has.Count.EqualTo(before.Length + 1));
-            Assert.That(user.Traits, Is.SupersetOf(before).And.Member(added.Value));
         }
     }
 }
