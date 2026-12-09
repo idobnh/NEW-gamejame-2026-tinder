@@ -33,6 +33,8 @@ MonoBehaviour:
   boardStartSize: {x: 10, y: 5.625}
   boardGrowAtOccupancy: 0.65
   boardGrowAreaFactor: 1.25
+  boardShrinkAtOccupancy: 0.3
+  boardShrinkDelaySeconds: 4
   cameraEaseSeconds: 1.5
   minTraitIconPixels: 28
   smallestTraitIconSize: 0.35

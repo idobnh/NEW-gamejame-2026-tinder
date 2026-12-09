@@ -177,7 +177,13 @@ Checked in this order:
 - Drop target: the card under the mouse pointer; otherwise the card the dragged card overlaps most.
   Dropping on empty space just moves the card.
 - The board grows by about 25% area once cards cover about 65% of it. The camera eases out over
-  about 1.5 seconds and never zooms back in. Growth due during a drag waits for the drop.
+  about 1.5 seconds. Growth due during a drag waits for the drop.
+- The board shrinks a step (never below its starting size) once cards have covered less than 30%
+  of it for 4 seconds, and the camera eases back in. A shrink that would set off a growth is
+  skipped. Added on 2026-12-09: in playtests the late-game flood grew the board to its limit, and
+  it stayed huge and empty after the player cleared it.
+- Cards are kept inside the size the table has eased to, not the size it is heading for, so a card
+  is never off the visible table while it grows or shrinks.
 - **The player cannot zoom or pan.**
 - Zoom-out stops before trait icons drop below 28 px at 1080p. After that the board stops growing
   and new cards go to the least crowded spot.

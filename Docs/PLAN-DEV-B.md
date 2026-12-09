@@ -66,6 +66,7 @@ Branch: `b/cards`.
   | `separationPadding` / `separationSpeed` | 0.1 / 6 |
   | `boardStartSize` (world units) | fits 8 cards comfortably at 16:9 |
   | `boardGrowAtOccupancy` / `boardGrowAreaFactor` | 0.65 / 1.25 |
+  | `boardShrinkAtOccupancy` / `boardShrinkDelaySeconds` | 0.3 / 4 s (added later: the board shrinks back when sparse) |
   | `cameraEaseSeconds` | 1.5 |
   | `minTraitIconPixels` (at 1080p reference height) | 28 |
 
