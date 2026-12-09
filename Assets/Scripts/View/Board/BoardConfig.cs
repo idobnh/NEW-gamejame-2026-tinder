@@ -8,20 +8,27 @@ namespace Jam.View
     {
         [Header("Cards")]
         public Vector2 cardSize = new Vector2(1.5f, 2f);
-        [Tooltip("Trait colours in First, Second, Third order.")]
+        [Tooltip("Trait colours in First, Second, Third order. Checked with colour-blindness simulation: keep " +
+                 "the three apart in lightness as well as hue, or blue and purple merge for red-green colour blindness.")]
         public Color[] traitColors =
         {
             new Color32(59, 130, 246, 255),
             new Color32(245, 158, 11, 255),
-            new Color32(139, 92, 246, 255)
+            new Color32(196, 181, 253, 255)
         };
 
         [Tooltip("Trait icon sprites in Circle, Square, Triangle order. Jam > Generate Shape Sprites draws " +
                  "the defaults into Assets/Art/Generated; replace those PNGs or these sprites to restyle every card.")]
         public Sprite[] traitSprites = new Sprite[3];
 
-        [Tooltip("Match preview colours in Perfect, Partial, Bad order.")]
-        public Color[] previewColors = { Color.green, Color.yellow, Color.red };
+        [Tooltip("Match preview colours in Perfect, Partial, Bad order. Teal rather than pure green, so " +
+                 "perfect and partial stay apart for red-green colour blindness.")]
+        public Color[] previewColors =
+        {
+            new Color32(45, 212, 191, 255),
+            new Color32(250, 204, 21, 255),
+            new Color32(239, 68, 68, 255)
+        };
 
         [Header("Patience as a fraction of starting patience")]
         [Range(0, 1)] public float patienceYellowBelow = 0.5f;
