@@ -58,6 +58,8 @@ namespace Jam.View
             debugOverlay = root.Q("debug-overlay");
             debugLabel = root.Q<Label>("debug-text");
 
+            // Not focusable: a hidden, focused button would still take Enter or Space and restart mid-run.
+            restart.focusable = false;
             restart.clicked += OnRestartClicked;
 
             manager = GameManager.Instance;
@@ -145,6 +147,8 @@ namespace Jam.View
 
         void OnRestartClicked()
         {
+            if (state == null || !state.IsOver)
+                return;
             GameAudio.Play(SoundEvent.ButtonClick);
             manager.Restart();
         }
