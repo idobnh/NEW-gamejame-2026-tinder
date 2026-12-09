@@ -22,6 +22,9 @@ namespace Jam.View
         [SerializeField] VisualTreeAsset hudLayout;
         [SerializeField] PanelSettings hudPanelSettings;
 
+        [Header("Audio")]
+        [SerializeField] SoundLibrary sounds;
+
         public static GameManager Instance { get; private set; }
 
         /// <summary>The current run. Replaced on every restart: never cache it across one.</summary>
@@ -59,6 +62,7 @@ namespace Jam.View
 
             HighScore = LoadHighScore();
             CreateHud();
+            CreateAudio();
             if (Debug.isDebugBuild)
                 gameObject.AddComponent<DebugControls>();
         }
@@ -97,6 +101,19 @@ namespace Jam.View
             document.visualTreeAsset = hudLayout;
             hud.AddComponent<HudView>();
             hud.SetActive(true);
+        }
+
+        void CreateAudio()
+        {
+            if (sounds == null)
+            {
+                Debug.LogWarning("GameManager has no SoundLibrary assigned; the game is silent.", this);
+                return;
+            }
+
+            var audio = new GameObject("Audio");
+            audio.transform.SetParent(transform, false);
+            audio.AddComponent<AudioManager>().Init(sounds, this);
         }
 
         void StartNewGame()
