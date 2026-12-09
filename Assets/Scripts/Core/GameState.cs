@@ -7,11 +7,6 @@ namespace Jam.Core
     /// One run of the game: every rule lives here. Views read it and call Preview / TryMatch;
     /// the GameManager drives it with Tick.
     /// </summary>
-    /// <remarks>
-    /// Stub (step A0): the matching rule is simplified and the playtest options in GameConfig
-    /// (refill mode, trait source, repeat-pair ban, rate ramp) are ignored. Steps A1–A6 replace
-    /// the logic without changing this public surface.
-    /// </remarks>
     public sealed class GameState
     {
         // Ids keep rising across runs, so a view never confuses a user from an earlier run.
@@ -21,16 +16,22 @@ namespace Jam.Core
         readonly Random random;
         readonly List<User> users = new List<User>();
         readonly List<User> churned = new List<User>();
+        readonly HashSet<(int, int)> partialPairs = new HashSet<(int, int)>();
         float spawnTimer;
         bool started;
 
+        /// <param name="seed">0 picks a new random seed; read it back from <see cref="Seed"/>.</param>
         public GameState(GameConfig config, int seed)
         {
             this.config = config ? config : throw new ArgumentNullException(nameof(config));
-            random = new Random(seed != 0 ? seed : Environment.TickCount);
-            Reputation = config.startingReputation;
-            spawnTimer = config.initialSpawnInterval;
+            Seed = seed != 0 ? seed : NewSeed();
+            random = new Random(Seed);
+            Reputation = Math.Min(config.startingReputation, config.maxReputation);
+            spawnTimer = SpawnSchedule.Interval(config, 0f);
         }
+
+        /// <summary>The seed this run uses. Passing it to a new GameState with the same config replays the run.</summary>
+        public int Seed { get; }
 
         public IReadOnlyList<User> Users => users;
         public double Money { get; private set; }
@@ -40,6 +41,12 @@ namespace Jam.Core
 
         /// <summary>Seconds of unpaused play.</summary>
         public float Elapsed { get; private set; }
+
+        /// <summary>Seconds between arrivals right now.</summary>
+        public float SpawnInterval => SpawnSchedule.Interval(config, Elapsed);
+
+        /// <summary>The most traits a user can have.</summary>
+        public int MaxTraitsPerUser => config.maxTraitsPerUser;
 
         public bool IsPaused { get; private set; }
         public bool IsOver { get; private set; }
@@ -65,8 +72,8 @@ namespace Jam.Core
             if (started)
                 throw new InvalidOperationException("GameState.Start was already called.");
             started = true;
-            for (var i = 0; i < config.startingUsers; i++)
-                Spawn();
+            foreach (var traits in StartingBoard.Roll(config, random))
+                SpawnUser(traits);
         }
 
         /// <summary>Advances the run. Does nothing while paused or over.</summary>
@@ -76,7 +83,7 @@ namespace Jam.Core
                 return;
 
             Elapsed += deltaTime;
-            Money += IncomePerSecond * deltaTime;
+            Money += IncomePerSecond * (double)deltaTime;
 
             DrainPatience(deltaTime);
             if (IsOver)
@@ -85,8 +92,8 @@ namespace Jam.Core
             spawnTimer -= deltaTime;
             while (spawnTimer <= 0f)
             {
-                Spawn();
-                spawnTimer += CurrentSpawnInterval();
+                SpawnUser(random.RollTraits(config.startingTraitsPerUser));
+                spawnTimer += SpawnInterval;
             }
         }
 
@@ -99,15 +106,18 @@ namespace Jam.Core
         /// <summary>What dropping a on b would do. Changes nothing.</summary>
         public MatchResult Preview(User a, User b)
         {
-            // Stub rule: replaced by MatchRules.Classify in step A3.
-            if (SameTraits(a, b))
-                return MatchResult.Perfect;
-            var x = a.Traits[0];
-            var y = b.Traits[0];
-            return x.Shape == y.Shape || x.Color == y.Color ? MatchResult.Partial : MatchResult.Bad;
+            var result = MatchRules.Classify(a.Traits, b.Traits);
+            // The ban targets the loop where two users refill each other forever; a perfect match
+            // ends the loop by itself, so it stays allowed.
+            if (result == MatchResult.Partial && config.banRepeatPairs && partialPairs.Contains(PairKey(a, b)))
+                return MatchResult.Bad;
+            return result;
         }
 
-        /// <summary>Matches a with b. Returns null if interaction isn't allowed or either user is gone.</summary>
+        /// <summary>
+        /// Matches a with b. Returns null if interaction isn't allowed, a and b are the same user,
+        /// or either user is no longer on the board.
+        /// </summary>
         public MatchOutcome? TryMatch(User a, User b)
         {
             if (!CanInteract || a == null || b == null || a == b || !users.Contains(a) || !users.Contains(b))
@@ -127,16 +137,19 @@ namespace Jam.Core
                     break;
 
                 case MatchResult.Partial:
-                    a.PatienceRemaining = a.PatienceDuration;
-                    b.PatienceRemaining = b.PatienceDuration;
-                    addedToA = PickNewTrait(a);
-                    addedToB = PickNewTrait(b);
+                    // Both picks read the traits from before either user changes.
+                    addedToA = PickNewTrait(a, b);
+                    addedToB = PickNewTrait(b, a);
+                    Refill(a);
+                    Refill(b);
                     GiveTrait(a, addedToA);
                     GiveTrait(b, addedToB);
+                    partialPairs.Add(PairKey(a, b));
                     Stats.PartialMatches++;
                     break;
 
                 case MatchResult.Bad:
+                    // Users this drops to zero churn on the next Tick, so churning has one path.
                     a.PatienceRemaining -= config.badMatchPatiencePenaltySeconds;
                     b.PatienceRemaining -= config.badMatchPatiencePenaltySeconds;
                     Stats.BadMatches++;
@@ -148,20 +161,23 @@ namespace Jam.Core
             return outcome;
         }
 
+        /// <summary>Spawns one user immediately (debug key N).</summary>
         public void DebugSpawn()
         {
             if (started && !IsOver)
-                Spawn();
+                SpawnUser(random.RollTraits(config.startingTraitsPerUser));
         }
 
-        void Spawn()
+        /// <summary>Adds a user with these traits and a freshly rolled patience.</summary>
+        internal User SpawnUser(IReadOnlyList<Trait> traits)
         {
             var duration = config.patienceMinSeconds
                 + (float)random.NextDouble() * (config.patienceMaxSeconds - config.patienceMinSeconds);
-            var user = new User(nextUserId++, Trait.All[random.Next(Trait.All.Count)], duration);
+            var user = new User(nextUserId++, traits, duration);
             users.Add(user);
             Stats.PeakUsers = Math.Max(Stats.PeakUsers, users.Count);
             UserSpawned?.Invoke(user);
+            return user;
         }
 
         void DrainPatience(float deltaTime)
@@ -177,11 +193,12 @@ namespace Jam.Core
                 churned.Add(user);
             }
 
-            foreach (var user in churned)
+            // The loop above walks backwards; report churns in board order.
+            for (var i = churned.Count - 1; i >= 0; i--)
             {
                 Reputation -= config.churnReputationLoss;
                 Stats.UsersChurned++;
-                UserChurned?.Invoke(user);
+                UserChurned?.Invoke(churned[i]);
             }
 
             if (Reputation <= 0f)
@@ -192,21 +209,27 @@ namespace Jam.Core
             }
         }
 
-        float CurrentSpawnInterval()
+        void Refill(User user)
         {
-            var steps = (float)Math.Floor(Elapsed / config.spawnIntervalReductionEvery);
-            return Math.Max(config.minSpawnInterval, config.initialSpawnInterval - config.spawnIntervalReduction * steps);
+            user.PatienceRemaining = config.partialRefill == PartialRefillMode.Full
+                ? user.PatienceDuration
+                : Math.Min(user.PatienceDuration, user.PatienceRemaining + config.partialRefillSeconds);
         }
 
-        Trait? PickNewTrait(User user)
+        Trait? PickNewTrait(User user, User partner)
         {
             if (user.Traits.Count >= config.maxTraitsPerUser)
                 return null;
-            var missing = new List<Trait>(Trait.All.Count);
-            foreach (var trait in Trait.All)
-                if (!Contains(user, trait))
-                    missing.Add(trait);
-            return missing[random.Next(missing.Count)];
+
+            if (config.newTraitSource == NewTraitSource.FromPartner)
+            {
+                var fromPartner = user.Traits.Missing(partner.Traits);
+                if (fromPartner.Count > 0)
+                    return random.Pick(fromPartner);
+            }
+
+            var missing = user.Traits.Missing();
+            return missing.Count > 0 ? random.Pick(missing) : (Trait?)null;
         }
 
         void GiveTrait(User user, Trait? trait)
@@ -218,22 +241,12 @@ namespace Jam.Core
                 Stats.UsersReachedMaxTraits++;
         }
 
-        static bool SameTraits(User a, User b)
-        {
-            if (a.Traits.Count != b.Traits.Count)
-                return false;
-            foreach (var trait in a.Traits)
-                if (!Contains(b, trait))
-                    return false;
-            return true;
-        }
+        static (int, int) PairKey(User a, User b) => a.Id < b.Id ? (a.Id, b.Id) : (b.Id, a.Id);
 
-        static bool Contains(User user, Trait trait)
+        static int NewSeed()
         {
-            foreach (var own in user.Traits)
-                if (own == trait)
-                    return true;
-            return false;
+            var seed = Guid.NewGuid().GetHashCode();
+            return seed != 0 ? seed : 1;
         }
     }
 }

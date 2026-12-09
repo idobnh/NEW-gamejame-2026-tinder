@@ -8,10 +8,10 @@ namespace Jam.Core
     {
         readonly List<Trait> traits = new List<Trait>(3);
 
-        internal User(int id, Trait firstTrait, float patienceDuration)
+        internal User(int id, IEnumerable<Trait> startingTraits, float patienceDuration)
         {
             Id = id;
-            traits.Add(firstTrait);
+            traits.AddRange(startingTraits);
             PatienceDuration = patienceDuration;
             PatienceRemaining = patienceDuration;
         }
