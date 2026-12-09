@@ -13,10 +13,12 @@ What we decided and why is in [`DESIGN-DECISIONS.md`](DESIGN-DECISIONS.md).
 | Match rule tests | A | `Assets/Tests/EditMode/` |
 | `GameConfig` (all balance values) | A | `Assets/Config/GameConfig.asset` |
 | `GameManager`: game loop, pause, game over, restart, high score, debug keys | A | `Assets/Scripts/View/Game/` |
-| HUD, pause overlay, game-over screen | A | `Assets/UI/`, `Assets/Scripts/View/Hud/` |
+| HUD, pause overlay, game-over screen, debug overlay | A | `Assets/Prefabs/UI/`, `Assets/Scripts/View/Hud/` |
+| `GameManager` and audio prefabs | A | `Assets/Prefabs/Systems/` |
 | Audio manager, mixer, sound library | A | `Assets/Scripts/View/Audio/`, `Assets/Audio/` |
 | WebGL and desktop builds, itch.io upload | A | build settings only |
-| `Game.unity`, all prefabs | B | `Assets/Scenes/`, `Assets/Prefabs/` |
+| `Game.unity` | B (anyone, after announcing) | `Assets/Scenes/` |
+| Card, board and effect prefabs | B | `Assets/Prefabs/Board/`, `Assets/Prefabs/Effects/`, `Assets/Prefabs/Card.prefab` |
 | Card view, trait icons, patience bar | B | `Assets/Scripts/View/Cards/` |
 | Drag and drop, drop target, preview colour | B | `Assets/Scripts/View/Board/` |
 | Push-apart, spawn placement, board growth, camera | B | `Assets/Scripts/View/Board/` |
@@ -25,9 +27,14 @@ What we decided and why is in [`DESIGN-DECISIONS.md`](DESIGN-DECISIONS.md).
 | `BoardConfig` (visual tuning) | B | `Assets/Config/BoardConfig.asset` |
 | The shared contract (below) | **both** | change only after agreeing |
 
-**Never edit a file the other person owns.** If you need a change in their area, ask, or open a
-pull request and let them review it. This matters most for `.unity`, `.prefab` and `.asset` files,
-which don't merge well.
+**Scripts and config assets:** never edit one the other person owns. If you need a change in their
+area, ask, or open a pull request and let them review it.
+
+**Prefabs and the scene:** anyone on the team, artists included, may tweak them by hand in the
+Editor (positions, sizes, sprites, colours, fonts, timings exposed in the Inspector). The owner
+reviews the pull request. Changing what a prefab is wired to, or adding scripts to it, goes through
+the owner. Always claim the file in the team chat first: `.unity`, `.prefab` and `.asset` files
+don't merge well. The full rules are in `DESIGN-DECISIONS.md`, "Working in the Editor".
 
 ## Git workflow
 
@@ -184,9 +191,25 @@ At the end of every milestone, both of you:
 Adding something is fine: tell the other person and merge it quickly. **Renaming or removing
 anything needs both of you**, and the person changing it fixes all callers in the same pull request.
 
+## Moving to editor-first
+
+The first version built several visuals from code. Move them into prefabs so they can be tweaked by
+hand (see `DESIGN-DECISIONS.md`, "Working in the Editor"). One pull request each:
+
+| Change | Owner | Replaces |
+|---|---|---|
+| HUD as a uGUI Canvas prefab with nested `TopBar`, `PauseOverlay`, `GameOverPanel`, `DebugOverlay` prefabs; `HudView` gets serialized references to TextMeshPro labels and the Restart button | A | `Hud.uxml`, `Hud.uss`, `PanelSettings.asset`, `RuntimeTheme.tss`, the `UIDocument` lookups in `HudView` |
+| HUD and audio objects placed in `Game.unity` as prefab instances | A (asks B for the scene) | `GameManager.CreateHud()` and `CreateAudio()` |
+| Trait shapes from the PNGs in `Assets/Art/Generated/`, referenced from `BoardConfig` | B | `ShapeSprites` drawing textures at startup |
+| Card layout numbers (trait spacing and size, portrait framing, artwork scale) as serialized fields on the card prefab | B | Literals in `CardView` |
+| A board background sprite on the `Board` object, sized to `boardStartSize` | B | The empty `Board` object |
+
 ## Using Claude Code
 
 - Each step in the plans is written so you can paste it to Claude as the task.
 - Point Claude at `Docs/DESIGN-DECISIONS.md` and your plan file at the start of each session.
 - The `unity-game-dev` skill covers compiling, entering Play mode, running tests and taking
   screenshots from the command line.
+- Claude edits prefabs and the scene only through the open Editor (`unity command prefab`,
+  `gameobject`, `component`, `scene`), and only after the file is claimed. Tell it which prefab it
+  may touch. Ask it to list the prefab changes it made so you can check them in the Editor.
