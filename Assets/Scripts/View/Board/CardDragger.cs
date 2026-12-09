@@ -25,7 +25,8 @@ namespace Jam.View
         private void Update()
         {
             var mouse = Mouse.current;
-            if (mouse == null || board.State == null || !board.State.CanInteract)
+            if (mouse == null || board.State == null || !board.State.CanInteract
+                || (DraggedCard != null && DraggedCard.IsTexting))
             {
                 EndDrag();
                 return;
@@ -74,7 +75,7 @@ namespace Jam.View
             float bestArea = 0f;
             foreach (var card in board.Cards)
             {
-                if (card == DraggedCard) continue;
+                if (card == DraggedCard || card.IsTexting) continue;
                 float area;
                 if (card.Hitbox.OverlapPoint(pointer)) area = float.PositiveInfinity;
                 else if (IsDragging)

@@ -12,6 +12,7 @@ namespace Jam.View
     [RequireComponent(typeof(BoxCollider2D), typeof(SortingGroup))]
     public sealed class CardView : MonoBehaviour
     {
+        internal bool IsTexting { get; set; }
         [SerializeField] private BoardConfig config;
         [SerializeField] private Transform artwork;
         [SerializeField] private SpriteRenderer portrait;
@@ -102,7 +103,7 @@ namespace Jam.View
         private void LateUpdate()
         {
             // The held card on top, then the card it would match with, so its whole outline shows.
-            sorting.sortingOrder = TutorialSpotlight ? 31000 : lifted ? short.MaxValue : targetOutline.enabled ? short.MaxValue - 1 : transform.GetSiblingIndex();
+            sorting.sortingOrder = TutorialSpotlight ? 31000 : IsTexting ? 29000 : lifted ? short.MaxValue : targetOutline.enabled ? short.MaxValue - 1 : transform.GetSiblingIndex();
             if (User != null) Refresh();
             if (targetOutline.enabled)
             {

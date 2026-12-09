@@ -61,7 +61,8 @@ namespace Jam.View
         /// <summary>The area the camera shows for a board this size: the surround, or the table without one.</summary>
         public Vector2 FramedSize(Vector2 boardSize)
         {
-            var art = surround != null && surround.sprite != null ? surround : tableTop;
+            var art = surround != null && surround.enabled && surround.gameObject.activeInHierarchy
+                && surround.sprite != null ? surround : tableTop;
             if (art == null || art.sprite == null) return boardSize;
             return Vector2.Scale(LocalSize(art), Vector2.one * TableScale(boardSize));
         }

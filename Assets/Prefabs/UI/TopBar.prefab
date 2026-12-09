@@ -353,6 +353,8 @@ MonoBehaviour:
   moneyPill: {fileID: 3208115282688867128}
   money: {fileID: 1929702716396722470}
   starsFill: {fileID: 3369939397082140722}
+  filledStar: {fileID: 21300000, guid: 46019992ca4765548b3922403ce70075, type: 3}
+  emptyStar: {fileID: 21300000, guid: c7fa530376442fa4a8226bdd1a1f08d3, type: 3}
   starCount: 5
   starWidth: 0.1907
   pulseScale: {x: 1.02, y: 1.15}

@@ -12,6 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 51a2fe655ad180f4b9c1aa4d28f224a6, type: 3}
   m_Name: BoardConfig
   m_EditorClassIdentifier: Assembly-CSharp::Jam.View.BoardConfig
+  reputationStar: {fileID: 21300000, guid: 46019992ca4765548b3922403ce70075, type: 3}
+  dollarIcons:
+  - {fileID: 21300000, guid: 3bf6aa27b6c7e9c40ae11e98ff28339b, type: 3}
+  - {fileID: 21300000, guid: 379915f15b5967249944fe885af40b8a, type: 3}
+  - {fileID: 21300000, guid: 5ba8dce14a7308a47b0c0390e51d43e4, type: 3}
+  textingHeartFull: {fileID: 2800000, guid: 38f77029c4450bd4fb3ac4a540b7c2bb, type: 3}
+  textingHeartEmpty: {fileID: 2800000, guid: 375066edc9b425c46a85d812254b181b, type: 3}
+  textingBubbleLeft: {fileID: 2800000, guid: a69bab3a1dbe48642893114f457581d8, type: 3}
+  textingBubbleRight: {fileID: 2800000, guid: a62da3badd26f154c942215c8840dbea, type: 3}
   cardSize: {x: 1.4257, y: 2}
   traitIcons:
   - name: Circle
@@ -38,10 +47,17 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 243017b116f43b84aa72513e5df88d5b, type: 3}
   - {fileID: 21300000, guid: c993504573c0687488e74b4d7047888c, type: 3}
   warningBelow: 0.2
+  textingSeconds: 5
+  textingMessageInterval: {x: 1.6, y: 2}
+  textingMessageLifetime: 1
+  textingDepartureDistance: 1
+  textingDepartureHeight: 0.35
+  textingDepartureSeconds: 0.28
+  textingEmojis: []
   separationPadding: 0.1
-  separationSpeed: 6
+  separationSpeed: 9
   boardStartSize: {x: 10, y: 5.625}
-  boardGrowAtOccupancy: 0.2
+  boardGrowAtOccupancy: 0.3
   boardGrowAreaFactor: 1.25
   boardShrinkAtOccupancy: 0.3
   boardShrinkDelaySeconds: 4

@@ -141,7 +141,7 @@ namespace Jam.Core
         /// </summary>
         public MatchOutcome? TryMatch(User a, User b)
         {
-            if (!CanInteract || a == null || b == null || a == b || !users.Contains(a) || !users.Contains(b))
+            if (!CanInteract || a == null || b == null || a == b || a.IsDating || b.IsDating || !users.Contains(a) || !users.Contains(b))
                 return null;
 
             var result = Preview(a, b);
@@ -229,6 +229,7 @@ namespace Jam.Core
             for (var i = users.Count - 1; i >= 0; i--)
             {
                 var user = users[i];
+                if (user.IsDating) continue;
                 user.PatienceRemaining -= deltaTime * DrainSpeed(user);
                 if (user.PatienceRemaining > 0f)
                     continue;
@@ -250,6 +251,11 @@ namespace Jam.Core
                 IsOver = true;
                 GameOver?.Invoke();
             }
+        }
+
+        public void SetDating(User user, bool dating)
+        {
+            if (user != null && users.Contains(user)) user.IsDating = dating;
         }
 
         void Refill(User user)

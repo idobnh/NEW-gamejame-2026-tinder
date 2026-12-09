@@ -8,6 +8,13 @@ namespace Jam.View
     [CreateAssetMenu(menuName = "Jam/Board Config")]
     public sealed class BoardConfig : ScriptableObject
     {
+        [Header("Effect artwork")]
+        public Sprite reputationStar;
+        public Sprite[] dollarIcons = new Sprite[3];
+        public Texture2D textingHeartFull;
+        public Texture2D textingHeartEmpty;
+        public Texture2D textingBubbleLeft;
+        public Texture2D textingBubbleRight;
         /// <summary>The artists' icons for one shape, one per colour.</summary>
         [Serializable]
         public sealed class TraitIconRow
@@ -44,6 +51,15 @@ namespace Jam.View
         [Range(0, 1)] public float warningBelow = 0.2f;
 
         [Header("Card separation after release")]
+        [Tooltip("How long a partially matched pair exchanges messages before separating.")]
+        [Min(0)] public float textingSeconds = 5f;
+        [Tooltip("Random delay between emoji messages, in seconds.")]
+        public Vector2 textingMessageInterval = new Vector2(1.6f, 2f);
+        [Min(0.1f)] public float textingMessageLifetime = 1f;
+        [Min(0)] public float textingDepartureDistance = 1f;
+        [Min(0)] public float textingDepartureHeight = 0.35f;
+        [Min(0.05f)] public float textingDepartureSeconds = 0.28f;
+        public Texture2D[] textingEmojis;
         [Min(0)] public float separationPadding = 0.1f;
         [Min(0)] public float separationSpeed = 6f;
 

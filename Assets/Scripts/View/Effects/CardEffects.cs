@@ -57,6 +57,7 @@ namespace Jam.View
                 Debug.LogError("CardEffects found no BoardView.", this);
                 enabled = false;
             }
+            else if (!board.TryGetComponent<CardConversation>(out _)) board.gameObject.AddComponent<CardConversation>();
         }
 
         private void OnEnable()
@@ -106,8 +107,13 @@ namespace Jam.View
                     SlideAndVanish(b, middle);
                     break;
                 case MatchResult.Partial:
-                    Bounce(a);
-                    Bounce(b);
+                    var icons = board.Config.dollarIcons;
+                    if (textPrefab != null && icons != null && icons.Length > 0)
+                    {
+                        var dollar = icons[Random.Range(0, icons.Length)];
+                        if (dollar != null)
+                            Instantiate(textPrefab, transform).PlayIcon((a.transform.position + b.transform.position) * 0.5f + textOffset, dollar);
+                    }
                     break;
                 case MatchResult.Bad:
                     Shake(a);
@@ -177,9 +183,9 @@ namespace Jam.View
 
         private void ShowReputationChange(Vector3 position, bool gain)
         {
-            if (textPrefab == null) return;
+            if (textPrefab == null || board.Config.reputationStar == null) return;
             Instantiate(textPrefab, transform).PlayReputation(position + textOffset, gain,
-                gain ? gainColour : lossColour);
+                gain ? gainColour : lossColour, board.Config.reputationStar);
         }
         /// <summary>Fades and greys every sprite on a card, from the colours it had when the effect began.</summary>
         private readonly struct CardTint

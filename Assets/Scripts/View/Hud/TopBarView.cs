@@ -6,24 +6,23 @@ using UnityEngine.UI;
 namespace Jam.View
 {
     /// <summary>
-    /// The HUD in the table's notches: reputation as stars in the top pill, money in the bottom pill.
-    /// On the TopBar prefab; the HudView calls Bind on every new run and Show every frame. Each pill
-    /// follows its anchor on the table (BoardBounds), so it sits in its notch at every board size and
-    /// window shape. Needs a Screen Space - Overlay canvas.
+    /// Reputation and money share a safe top row independent of the board camera.
+    /// On the TopBar prefab; HudView binds each run. Needs a Screen Space - Overlay canvas.
     /// </summary>
     public sealed class TopBarView : MonoBehaviour
     {
-        [Tooltip("Falls back to the BoardBounds in the scene when empty.")]
-        [SerializeField] BoardBounds board;
-        [Tooltip("Placed over the table's top pill anchor and scaled to its width.")]
+        [Tooltip("Reputation pill on the left of the top HUD row.")]
         [SerializeField] RectTransform starsPill;
-        [Tooltip("Placed over the table's bottom pill anchor and scaled to its width.")]
+        [Tooltip("Money pill on the right of the top HUD row.")]
         [SerializeField] RectTransform moneyPill;
         [SerializeField] TMP_Text money;
 
         [Header("Reputation stars")]
         [Tooltip("The filled stars over the empty ones: an Image of Filled type, Horizontal, from the left.")]
         [SerializeField] Image starsFill;
+        [SerializeField] Sprite filledStar;
+        [SerializeField] Sprite emptyStar;
+        Image[] individualStars;
         [SerializeField, Min(1)] int starCount = 5;
         [Tooltip("One star's width as a share of the stars sprite's width, with even gaps between stars " +
                  "(0.1907 for the artists' stars). Each star is an equal share of reputation and fills smoothly.")]
@@ -36,7 +35,6 @@ namespace Jam.View
         [Tooltip("Seconds the stars take to fill or empty completely.")]
         [SerializeField, Min(0.01f)] float fillSeconds = 0.25f;
 
-        Camera view;
         float lastReputation;
         float shownFraction;
         float pulse;
@@ -46,6 +44,41 @@ namespace Jam.View
         {
             starsGroup = GroupFor(starsPill);
             moneyGroup = GroupFor(moneyPill);
+            if (filledStar != null && emptyStar != null)
+            {
+                individualStars = new Image[starCount];
+                starsFill.enabled = false;
+                var oldEmpty = starsPill.Find("Stars Empty");
+                if (oldEmpty != null) oldEmpty.gameObject.SetActive(false);
+                for (int i = 0; i < starCount; i++)
+                {
+                    var root = new GameObject("Star " + (i + 1), typeof(RectTransform), typeof(Image));
+                    root.transform.SetParent(starsFill.transform.parent, false);
+                    var rect = (RectTransform)root.transform;
+                    var area = starsFill.rectTransform.rect;
+                    float width = Mathf.Min(area.width / starCount * 0.92f, area.height * filledStar.rect.width / filledStar.rect.height);
+                    rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one * 0.5f;
+                    rect.sizeDelta = new Vector2(width, width * filledStar.rect.height / filledStar.rect.width);
+                    rect.anchoredPosition = starsFill.rectTransform.anchoredPosition
+                        + Vector2.right * ((i - (starCount - 1) * 0.5f) * area.width / starCount);
+                    var background = root.GetComponent<Image>();
+                    background.sprite = emptyStar;
+                    background.raycastTarget = false;
+                    var fill = new GameObject("Fill", typeof(RectTransform), typeof(Image));
+                    fill.transform.SetParent(root.transform, false);
+                    var fillRect = (RectTransform)fill.transform;
+                    fillRect.anchorMin = Vector2.zero;
+                    fillRect.anchorMax = Vector2.one;
+                    fillRect.sizeDelta = Vector2.zero;
+                    var image = fill.GetComponent<Image>();
+                    image.sprite = filledStar;
+                    image.type = Image.Type.Filled;
+                    image.fillMethod = Image.FillMethod.Horizontal;
+                    image.fillOrigin = 0;
+                    image.raycastTarget = false;
+                    individualStars[i] = image;
+                }
+            }
         }
 
         static CanvasGroup GroupFor(RectTransform pill) => pill.TryGetComponent<CanvasGroup>(out var group)
@@ -74,6 +107,9 @@ namespace Jam.View
             var delta = Time.unscaledDeltaTime;
             shownFraction = Mathf.MoveTowards(shownFraction, reputation / state.MaxReputation, delta / fillSeconds);
             starsFill.fillAmount = StarsFill(shownFraction);
+            if (individualStars != null)
+                for (int i = 0; i < individualStars.Length; i++)
+                    individualStars[i].fillAmount = Mathf.Clamp01(shownFraction * starCount - i);
             pulse = Mathf.MoveTowards(pulse, 0f, delta / pulseSeconds);
         }
 
@@ -92,25 +128,27 @@ namespace Jam.View
 
         void LateUpdate()
         {
-            if (board == null) board = FindAnyObjectByType<BoardBounds>();
-            if (view == null) view = Camera.main;
-            if (board == null || view == null) return;
-
+            var safe = Screen.safeArea;
+            float margin = Mathf.Max(8f, Mathf.Min(safe.width, safe.height) * 0.02f);
+            float gap = margin;
+            float maxSwellX = Mathf.Max(1f, pulseScale.x);
+            float maxSwellY = Mathf.Max(1f, pulseScale.y);
+            float width = Mathf.Min((safe.width - margin * 2 - gap) / (2 * maxSwellX), safe.height * 0.4f);
+            float height = Mathf.Max(starsPill.rect.height / starsPill.rect.width,
+                moneyPill.rect.height / moneyPill.rect.width) * width;
+            float top = safe.yMax - margin - height * maxSwellY * 0.5f;
+            float offset = (width * maxSwellX + gap) * 0.5f;
             var swell = Vector2.Lerp(Vector2.one, pulseScale, pulse);
-            Place(starsPill, board.TopPillAnchor, swell);
-            Place(moneyPill, board.BottomPillAnchor, Vector2.one);
+            Place(starsPill, new Vector2(safe.center.x - offset, top), width, swell);
+            Place(moneyPill, new Vector2(safe.center.x + offset, top), width, Vector2.one);
         }
 
-        /// <summary>Puts a pill over its anchor on the table, as wide on screen as the anchor.</summary>
-        void Place(RectTransform pill, Transform anchor, Vector2 swell)
+        /// <summary>Positions HUD pills in screen space, independent of the board camera's zoom.</summary>
+        void Place(RectTransform pill, Vector2 centre, float pixels, Vector2 swell)
         {
-            if (pill == null || anchor == null) return;
-            var centre = view.WorldToScreenPoint(anchor.position);
-            var edge = view.WorldToScreenPoint(anchor.position + anchor.right * (anchor.lossyScale.x * 0.5f));
-            float pixels = 2f * Vector2.Distance(centre, edge);
             float parentScale = pill.parent != null ? pill.parent.lossyScale.x : 1f;
             float scale = pixels / Mathf.Max(pill.rect.width * parentScale, 0.01f);
-
+            pill.pivot = Vector2.one * 0.5f;
             pill.position = new Vector3(centre.x, centre.y, pill.position.z);
             pill.localScale = new Vector3(scale * swell.x, scale * swell.y, 1f);
         }

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: GameConfig
   m_EditorClassIdentifier: Jam.Core::Jam.Core.GameConfig
   startingUsers: 2
-  startingReputation: 100
+  startingReputation: 50
   maxReputation: 100
   revenuePerUserPerSecond: 1
   patienceMinSeconds: 30

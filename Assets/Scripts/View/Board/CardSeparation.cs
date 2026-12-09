@@ -47,8 +47,10 @@ namespace Jam.View
 
         private void OnMatched(MatchOutcome outcome, CardView a, CardView b)
         {
-            if (outcome.Result == MatchResult.Partial) PushApart(a, b);
+            // The conversation releases the pair after its message timer.
         }
+
+        internal void FinishConversation(CardView a, CardView b) => PushApart(a, b);
 
         private void Update()
         {
@@ -65,6 +67,7 @@ namespace Jam.View
             {
                 for (int j = i + 1; j < cards.Count; j++)
                 {
+                    if (cards[i].IsTexting && cards[j].IsTexting) continue;
                     var a = cards[i].transform;
                     var b = cards[j].transform;
                     Vector2 delta = b.localPosition - a.localPosition;
@@ -74,13 +77,14 @@ namespace Jam.View
                     var direction = Direction(delta, cards[i], cards[j]);
                     // Never more than the overlap in one frame, so a slow frame can't overshoot.
                     float step = Mathf.Min(overlap * Mathf.Min(stiffness * Time.deltaTime, 1f), maxStep) * 0.5f;
-                    a.localPosition -= (Vector3)(direction * step);
-                    b.localPosition += (Vector3)(direction * step);
+                    if (cards[i].IsTexting || cards[j].IsTexting) step *= 2f;
+                    if (!cards[i].IsTexting) a.localPosition -= (Vector3)(direction * step);
+                    if (!cards[j].IsTexting) b.localPosition += (Vector3)(direction * step);
                 }
             }
 
             foreach (var card in cards)
-                card.transform.localPosition = bounds.Clamp(card.transform.localPosition, card.transform.localScale.x);
+                if (!card.IsTexting) card.transform.localPosition = bounds.Clamp(card.transform.localPosition, card.transform.localScale.x);
         }
 
         /// <summary>After a partial match the pair is pushed clear of each other within pushApartSeconds.</summary>

@@ -26,6 +26,7 @@ namespace Jam.Core
         }
 
         public int Id { get; }
+        public bool IsDating { get; internal set; }
         public IReadOnlyList<Trait> Traits => traits;
 
         /// <summary>Seconds of patience when full. Rolled once at spawn.</summary>
