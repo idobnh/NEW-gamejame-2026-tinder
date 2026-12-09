@@ -22,14 +22,22 @@ namespace Jam.View
         [Tooltip("How much a spot right under the pointer is penalised, in card sizes of distance.")]
         [Min(0)] [SerializeField] private float pointerPenalty = 1.5f;
         private readonly Dictionary<int, CardView> cards = new();
+        private readonly List<CardView> leaving = new();
         private GameState state;
         private BoardBounds bounds;
         internal GameState State => state;
         internal BoardConfig Config => config;
         internal Dictionary<int, CardView>.ValueCollection Cards => cards.Values;
 
-        /// <summary>Two cards on the board had a partial match.</summary>
-        internal event Action<CardView, CardView> PartialMatched;
+        /// <summary>Two cards on the board were matched. Raised before perfectly matched cards leave.</summary>
+        internal event Action<MatchOutcome, CardView, CardView> CardsMatched;
+
+        /// <summary>
+        /// A card left the board (perfect match or churn). It is no longer in Cards, can't be
+        /// dragged and no longer updates itself. A handler plays its exit and calls Retire at the
+        /// end; with no handler the card is destroyed at once.
+        /// </summary>
+        internal event Action<CardView> CardLeaving;
 
         private void Awake() => bounds = GetComponent<BoardBounds>();
 
@@ -73,6 +81,7 @@ namespace Jam.View
             state = null;
             foreach (var card in cards.Values) Retire(card);
             cards.Clear();
+            foreach (var card in leaving.ToArray()) Retire(card);
         }
 
         private void Spawn(User user)
@@ -135,9 +144,8 @@ namespace Jam.View
 
         private void OnMatched(MatchOutcome outcome)
         {
-            if (outcome.Result == MatchResult.Partial
-                && cards.TryGetValue(outcome.A.Id, out var a) && cards.TryGetValue(outcome.B.Id, out var b))
-                PartialMatched?.Invoke(a, b);
+            if (cards.TryGetValue(outcome.A.Id, out var a) && cards.TryGetValue(outcome.B.Id, out var b))
+                CardsMatched?.Invoke(outcome, a, b);
             if (outcome.Result != MatchResult.Perfect) return;
             Remove(outcome.A);
             Remove(outcome.B);
@@ -145,11 +153,25 @@ namespace Jam.View
 
         private void Remove(User user)
         {
-            if (cards.Remove(user.Id, out var card)) Retire(card);
+            if (!cards.Remove(user.Id, out var card)) return;
+            card.HideTarget();
+            card.Hitbox.enabled = false;
+            card.enabled = false;
+            if (CardLeaving == null)
+            {
+                Retire(card);
+                return;
+            }
+
+            leaving.Add(card);
+            CardLeaving(card);
         }
 
-        private static void Retire(CardView card)
+        /// <summary>Destroys a card. Effects call this when a leaving card's exit ends.</summary>
+        internal void Retire(CardView card)
         {
+            leaving.Remove(card);
+            if (card == null) return;
             card.gameObject.SetActive(false);
             Destroy(card.gameObject);
         }

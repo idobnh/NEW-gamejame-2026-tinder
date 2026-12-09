@@ -1,3 +1,4 @@
+using Jam.Core;
 using UnityEngine;
 
 namespace Jam.View
@@ -14,6 +15,10 @@ namespace Jam.View
             new Color32(245, 158, 11, 255),
             new Color32(139, 92, 246, 255)
         };
+
+        [Tooltip("Trait icon sprites in Circle, Square, Triangle order. Jam > Generate Shape Sprites draws " +
+                 "the defaults into Assets/Art/Generated; replace those PNGs or these sprites to restyle every card.")]
+        public Sprite[] traitSprites = new Sprite[3];
 
         [Tooltip("Match preview colours in Perfect, Partial, Bad order.")]
         public Color[] previewColors = { Color.green, Color.yellow, Color.red };
@@ -42,6 +47,8 @@ namespace Jam.View
         [Min(0)] public float cameraMargin = 0.4f;
         [Tooltip("Share of the screen height kept free at the top for the HUD bar.")]
         [Range(0, 0.5f)] public float hudTopFraction = 0.1f;
+
+        public Sprite TraitSprite(Shape shape) => traitSprites[(int)shape];
 
         /// <summary>The orthographic size that fits a board of this size, plus the margin, below the HUD.</summary>
         public float OrthoSizeToFit(Vector2 boardSize, float aspect)

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Jam.Core;
 using UnityEngine;
 
 namespace Jam.View
@@ -41,8 +42,13 @@ namespace Jam.View
             dragger = GetComponent<CardDragger>();
         }
 
-        private void OnEnable() => board.PartialMatched += PushApart;
-        private void OnDisable() => board.PartialMatched -= PushApart;
+        private void OnEnable() => board.CardsMatched += OnMatched;
+        private void OnDisable() => board.CardsMatched -= OnMatched;
+
+        private void OnMatched(MatchOutcome outcome, CardView a, CardView b)
+        {
+            if (outcome.Result == MatchResult.Partial) PushApart(a, b);
+        }
 
         private void Update()
         {
