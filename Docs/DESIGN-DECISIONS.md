@@ -97,6 +97,13 @@ team wants to tweak the game by hand in Unity, not only through code.
    (Unity Smart Merge) can resolve simple cases.
 6. Serialized field renames break prefab wiring. Use `[FormerlySerializedAs]` when renaming a
    serialized field.
+7. **UI in the scene: anchors, not screen-wide layout groups.** Unity writes values a layout group
+   controls into the scene as overrides whenever they differ from the prefab, so a layout group
+   whose result depends on the screen size (a full-width bar laying out its children) adds
+   overrides on every scene save. Place screen-wide pieces with anchors; keep layout groups for
+   fixed-size or content-sized boxes (a stat, a panel). After editing a UI prefab, save it from
+   Prefab Mode, save the scene, and check `git diff Assets/Scenes/Game.unity` shows no new
+   overrides.
 
 ### Claude and the Editor
 
