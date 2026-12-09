@@ -12,11 +12,27 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 51a2fe655ad180f4b9c1aa4d28f224a6, type: 3}
   m_Name: BoardConfig
   m_EditorClassIdentifier: Assembly-CSharp::Jam.View.BoardConfig
-  cardSize: {x: 1.5, y: 2}
+  cardSize: {x: 1.4257, y: 2}
+  traitIcons:
+  - name: Circle
+    byColor:
+    - {fileID: 21300000, guid: b062c0bf0445aac7dbdad43276b7bee0, type: 3}
+    - {fileID: 21300000, guid: 7e53d3283da972affa926a611c34f7ab, type: 3}
+    - {fileID: 21300000, guid: e8ba6e3d09e04c304ac50b49b39355f6, type: 3}
+  - name: Square
+    byColor:
+    - {fileID: 21300000, guid: fc83d4492567b6ab7a00104f3cd6461a, type: 3}
+    - {fileID: 21300000, guid: 46bc681d58221b71d8c9b7038c0ba507, type: 3}
+    - {fileID: 21300000, guid: 48559098bba7a9aa0b44bdcb13e218a7, type: 3}
+  - name: Triangle
+    byColor:
+    - {fileID: 21300000, guid: 062b21c56568a2dbcaba4d1402cdc53c, type: 3}
+    - {fileID: 21300000, guid: c4880679f253b590db95e25e02967504, type: 3}
+    - {fileID: 21300000, guid: 091f7e9b5bb01d0cb9f2f46a54d6cc5d, type: 3}
   traitColors:
-  - {r: 0.23137255, g: 0.50980395, b: 0.9647059, a: 1}
-  - {r: 0.9607843, g: 0.61960787, b: 0.043137256, a: 1}
-  - {r: 0.76862746, g: 0.70980394, b: 0.99215686, a: 1}
+  - {r: 0.11372549, g: 0.36078432, b: 0.627451, a: 1}
+  - {r: 0.15294118, g: 0.3647059, b: 0.2784314, a: 1}
+  - {r: 0.9098039, g: 0.39607844, b: 0.654902, a: 1}
   traitSprites:
   - {fileID: 21300000, guid: 0897602f43821d5408103c6e0a961ebd, type: 3}
   - {fileID: 21300000, guid: 243017b116f43b84aa72513e5df88d5b, type: 3}
@@ -31,7 +47,5 @@ MonoBehaviour:
   boardShrinkDelaySeconds: 4
   cameraEaseSeconds: 1.5
   minTraitIconPixels: 28
-  smallestTraitIconSize: 0.35
+  smallestTraitIconSize: 0.309
   referenceResolution: {x: 1920, y: 1080}
-  cameraMargin: 0.4
-  hudTopFraction: 0.1

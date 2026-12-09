@@ -16,10 +16,17 @@ namespace Jam.Editor
     {
         const string DropHelp =
             "Drop sound files or folders here. Each file goes to the sound its name mentions, e.g. " +
-            "perfect_match_2.wav → Perfect Match, card-pickup.ogg → Card Pickup. Files with \"music\" in " +
-            "the name go to the music tracks.";
+            "perfect_match_2.wav → Perfect Match, card-pickup.ogg → Card Pickup. Music goes by its name too: " +
+            "opening / intro, speedup / transition, intense / fast, and main / chill / music / theme / bgm.";
 
-        static readonly string[] MusicWords = { "music", "theme", "bgm", "soundtrack" };
+        // Checked in this order; the first slot whose words the file name contains gets the clip.
+        static readonly (string field, string label, string[] words)[] MusicSlots =
+        {
+            ("openingMusic", "Opening Music", new[] { "opening", "intro" }),
+            ("speedupMusic", "Speedup Music", new[] { "speedup", "transition" }),
+            ("intenseMusic", "Intense Music", new[] { "intense", "fast" }),
+            ("mainMusic", "Main Music", new[] { "main", "chill", "music", "theme", "bgm", "soundtrack", "loop" }),
+        };
         static AudioSource preview;
 
         readonly HashSet<int> expanded = new();
@@ -28,8 +35,14 @@ namespace Jam.Editor
         {
             serializedObject.Update();
 
-            Field("musicTracks");
-            Field("shuffleMusic");
+            Field("openingMusic");
+            Field("mainMusic");
+            Field("speedupMusic");
+            Field("intenseMusic");
+            Field("intenseAtUsers");
+            Field("calmBelowUsers");
+            Field("speedupFadeSeconds");
+            Field("calmFadeSeconds");
             Field("musicVolume");
             Field("quietMusicShare");
             Field("musicFadeSeconds");
@@ -41,6 +54,7 @@ namespace Jam.Editor
             Field("arrivalCooldownSeconds");
 
             Field("musicSource");
+            Field("secondMusicSource");
             Field("effectSources");
 
             serializedObject.ApplyModifiedProperties();
@@ -127,10 +141,11 @@ namespace Jam.Editor
             foreach (var clip in clips)
             {
                 string file = Letters(clip.name);
-                if (MusicWords.Any(file.Contains))
+                var slot = MusicSlots.FirstOrDefault(m => m.words.Any(file.Contains));
+                if (slot.field != null)
                 {
-                    if (Add(serializedObject.FindProperty("musicTracks"), new[] { clip }))
-                        log.AppendLine($"  {clip.name} → Music");
+                    serializedObject.FindProperty(slot.field).objectReferenceValue = clip;
+                    log.AppendLine($"  {clip.name} → {slot.label}");
                     continue;
                 }
 

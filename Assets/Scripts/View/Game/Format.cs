@@ -6,13 +6,9 @@ namespace Jam.View
     /// <summary>How numbers are written on screen and in logs.</summary>
     public static class Format
     {
-        /// <summary>$12,345</summary>
+        /// <summary>12,345$ (the sign after the number, as in the artists' HUD)</summary>
         public static string Money(double amount) =>
-            "$" + Math.Floor(amount).ToString("N0", CultureInfo.InvariantCulture);
-
-        /// <summary>+$14/s</summary>
-        public static string Income(float perSecond) =>
-            "+$" + Math.Round(perSecond).ToString("N0", CultureInfo.InvariantCulture) + "/s";
+            Math.Floor(amount).ToString("N0", CultureInfo.InvariantCulture) + "$";
 
         /// <summary>m:ss</summary>
         public static string Duration(float seconds)
