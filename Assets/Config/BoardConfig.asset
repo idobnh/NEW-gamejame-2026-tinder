@@ -31,3 +31,7 @@ MonoBehaviour:
   boardGrowAreaFactor: 1.25
   cameraEaseSeconds: 1.5
   minTraitIconPixels: 28
+  smallestTraitIconSize: 0.35
+  referenceResolution: {x: 1920, y: 1080}
+  cameraMargin: 0.4
+  hudTopFraction: 0.1

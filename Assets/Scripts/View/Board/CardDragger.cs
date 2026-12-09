@@ -3,13 +3,14 @@ using UnityEngine.InputSystem;
 
 namespace Jam.View
 {
-    [RequireComponent(typeof(BoardView))]
+    [RequireComponent(typeof(BoardView), typeof(BoardBounds))]
     public sealed class CardDragger : MonoBehaviour
     {
         public CardView DraggedCard { get; private set; }
         public bool IsDragging => DraggedCard != null && DraggedCard.isActiveAndEnabled;
 
         private BoardView board;
+        private BoardBounds bounds;
         private Camera boardCamera;
         private CardView target;
         private Vector3 grabOffset;
@@ -17,6 +18,7 @@ namespace Jam.View
         private void Awake()
         {
             board = GetComponent<BoardView>();
+            bounds = GetComponent<BoardBounds>();
             boardCamera = Camera.main;
         }
 
@@ -47,10 +49,7 @@ namespace Jam.View
             }
 
             var local = transform.InverseTransformPoint(pointer + grabOffset);
-            var extent = Vector2.Max(Vector2.zero,
-                (board.Config.boardStartSize - board.Config.cardSize * DraggedCard.transform.localScale.x) * 0.5f);
-            DraggedCard.transform.localPosition = new Vector3(
-                Mathf.Clamp(local.x, -extent.x, extent.x), Mathf.Clamp(local.y, -extent.y, extent.y));
+            DraggedCard.transform.localPosition = bounds.Clamp(new Vector3(local.x, local.y), DraggedCard.transform.localScale.x);
             Physics2D.SyncTransforms();
             var next = Pick(pointer);
             if (target != next && target != null) target.HideTarget();
@@ -61,7 +60,8 @@ namespace Jam.View
                 target.ShowTarget(board.Config.previewColors[(int)preview]);
             }
 
-            if (mouse.leftButton.wasReleasedThisFrame)
+            // A release can be missed (for example when focus changes), so a button that is up also drops.
+            if (mouse.leftButton.wasReleasedThisFrame || !mouse.leftButton.isPressed)
             {
                 var source = DraggedCard.User;
                 var partner = target != null ? target.User : null;
