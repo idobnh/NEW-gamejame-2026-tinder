@@ -54,11 +54,8 @@ namespace Jam.View
             var next = Pick(pointer);
             if (target != next && target != null) target.HideTarget();
             target = next;
-            if (target != null)
-            {
-                var preview = board.State.Preview(DraggedCard.User, target.User);
-                target.ShowTarget(board.Config.previewColors[(int)preview]);
-            }
+            // One colour whatever the outcome: the player reads the traits, not a hint.
+            if (target != null) target.ShowTarget();
 
             // A release can be missed (for example when focus changes), so a button that is up also drops.
             if (mouse.leftButton.wasReleasedThisFrame || !mouse.leftButton.isPressed)

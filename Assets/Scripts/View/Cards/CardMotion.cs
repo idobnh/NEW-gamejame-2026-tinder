@@ -4,8 +4,8 @@ namespace Jam.View
 {
     /// <summary>
     /// How a card moves and reacts: its visual trails the card's real position, leans into drags,
-    /// sways while idle, grows and wobbles when hovered or picked up, pops in on spawn, and lifts its
-    /// shadow while held. Only the visual child moves; the card's position and hitbox stay exact.
+    /// sways while idle, grows and wobbles when hovered or picked up, pops in on spawn, lifts its
+    /// shadow while held, and tilts back and forth while its user is about to leave. Only the visual child moves; the card's position and hitbox stay exact.
     /// On the Card prefab; CardView tells it when the card is hovered or lifted.
     /// </summary>
     public sealed class CardMotion : MonoBehaviour
@@ -46,6 +46,16 @@ namespace Jam.View
         [SerializeField, Min(1)] float wobbleStiffness = 700f;
         [SerializeField, Min(0)] float wobbleDamping = 14f;
 
+        [Header("About to leave")]
+        [Tooltip("Degrees the card tilts each way while its user is about to leave.")]
+        [SerializeField, Min(0)] float expiringTiltDegrees = 7f;
+        [Tooltip("Back-and-forth tilts per second just below BoardConfig.warningBelow.")]
+        [SerializeField, Min(0)] float expiringSlowHz = 1.2f;
+        [Tooltip("Back-and-forth tilts per second at zero patience.")]
+        [SerializeField, Min(0)] float expiringFastHz = 3f;
+        [Tooltip("Seconds the tilt takes to grow in, or to die away after a refill.")]
+        [SerializeField, Min(0.01f)] float expiringFadeSeconds = 0.3f;
+
         [Header("Shadow")]
         [SerializeField] Vector2 shadowRestOffset = new Vector2(0.03f, -0.05f);
         [SerializeField] Vector2 shadowLiftedOffset = new Vector2(0.12f, -0.22f);
@@ -57,6 +67,8 @@ namespace Jam.View
         float scale = 1f, scaleVelocity;
         float wobble, wobbleVelocity;
         bool hovered, lifted;
+        float expiringUrgency = -1f;
+        float tiltPhase, tiltWeight;
 
         /// <summary>Called when the card is placed: snaps the visual onto it.</summary>
         public void Snap(int seed)
@@ -66,6 +78,8 @@ namespace Jam.View
             scale = popInOnSpawn ? 0f : 1f;
             swayPhase = seed * 1.7f;
             hovered = lifted = false;
+            expiringUrgency = -1f;
+            tiltPhase = tiltWeight = 0f;
             Apply();
         }
 
@@ -82,6 +96,12 @@ namespace Jam.View
             lifted = value;
             Kick(value ? pickupWobbleDegrees : dropWobbleDegrees);
         }
+
+        /// <summary>
+        /// How close the user is to leaving: 0 just below the warning threshold, 1 at zero patience.
+        /// Negative stops the tilt.
+        /// </summary>
+        public void SetExpiring(float urgency) => expiringUrgency = urgency;
 
         void Awake() => Snap(0);
 
@@ -101,6 +121,14 @@ namespace Jam.View
             Spring(ref scale, ref scaleVelocity, goal, scaleStiffness, scaleDamping, dt);
             Spring(ref wobble, ref wobbleVelocity, 0f, wobbleStiffness, wobbleDamping, dt);
 
+            // The tilt fades in and out, and its phase carries on, so speed changes don't jump.
+            bool expiring = expiringUrgency >= 0f;
+            tiltWeight = Mathf.MoveTowards(tiltWeight, expiring ? 1f : 0f, dt / expiringFadeSeconds);
+            if (tiltWeight > 0f)
+                tiltPhase += Mathf.Lerp(expiringSlowHz, expiringFastHz, Mathf.Clamp01(expiringUrgency)) * dt;
+            else
+                tiltPhase = 0f;
+
             if (shadow != null)
             {
                 var offset = lifted ? shadowLiftedOffset : shadowRestOffset;
@@ -114,7 +142,8 @@ namespace Jam.View
             visual.position = new Vector3(visualPosition.x, visualPosition.y, transform.position.z);
             var sway = Mathf.Sin(Time.unscaledTime * swaySpeed + swayPhase) * swayDegrees
                        * (hovered || lifted ? swayWhileActive : 1f);
-            visual.localRotation = Quaternion.Euler(0f, 0f, lean + sway + wobble);
+            var tilt = Mathf.Sin(tiltPhase * 2f * Mathf.PI) * expiringTiltDegrees * tiltWeight;
+            visual.localRotation = Quaternion.Euler(0f, 0f, lean + sway + wobble + tilt);
             visual.localScale = Vector3.one * Mathf.Max(0f, scale);
         }
 

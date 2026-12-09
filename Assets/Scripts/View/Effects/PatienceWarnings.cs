@@ -6,7 +6,7 @@ namespace Jam.View
 {
     /// <summary>
     /// Plays the "about to leave" sound the first time a user's patience drops below
-    /// BoardConfig.warningFlashBelow. It can play again for that user only after they are refilled
+    /// BoardConfig.warningBelow. It can play again for that user only after they are refilled
     /// above the threshold.
     /// </summary>
     public sealed class PatienceWarnings : MonoBehaviour
@@ -36,7 +36,7 @@ namespace Jam.View
             }
             if (state == null || state.IsOver) return;
 
-            float threshold = board.Config.warningFlashBelow;
+            float threshold = board.Config.warningBelow;
             foreach (var card in board.Cards)
             {
                 var user = card.User;

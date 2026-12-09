@@ -121,22 +121,32 @@ team wants to tweak the game by hand in Unity, not only through code.
 Checked in this order:
 
 1. **Perfect:** both users have exactly the same set of traits.
-2. Trait counts differ by 2 or more → **Bad**.
-3. Counts differ by 1 → **Partial** if every trait of the smaller set is in the larger one,
-   otherwise **Bad**. The extra trait is unrestricted.
-4. Counts equal → **Partial** if all traits but one are shared and the two leftover traits share a
+2. Counts differ (by any amount) → **Partial** if the two share at least one identical trait (same
+   shape and colour), otherwise **Bad**.
+3. Counts equal → **Partial** if all traits but one are shared and the two leftover traits share a
    shape or a colour, otherwise **Bad**. (With one trait each, this is "share a shape or colour".)
+
+Changed on 2026-12-09: counts 2 or more apart used to be Bad, and counts 1 apart needed the smaller
+set inside the larger, so cards with different trait counts could rarely interact.
+
+**A partial match** refills both users and **they keep their traits**. Each partial match makes
+that user's patience drain 25% faster (`drainIncreasePerPartialMatch`, capped at 3×), which their
+patience bar's colour shows. Changed on 2026-12-09: a partial match used to add a trait to each
+user.
 
 ### Traits
 
-- A random trait is picked evenly from the traits the user does not already have. New users pick
-  from all 9.
-- Trait colours are **blue, orange and purple**, not red, green and blue. Green, yellow and red are
-  reserved for feedback (match preview, patience bar).
-- The purple is a light purple and the "perfect" preview is teal rather than pure green, so the
-  colours stay apart for colour-blind players. In a protanopia and deuteranopia simulation, a
-  saturated purple next to the blue, and pure green next to yellow, were indistinguishable. Check
-  any new colour the same way (B11 in `PLAN-DEV-B.md`).
+- Users keep the traits they arrive with. Traits are picked evenly from all 9, without repeats.
+- The starting board and early arrivals have 1 trait. Once 16 users have arrived in the run
+  (`multiTraitAfterArrivals`, the starting board counts), each arrival has a 30% chance of 2 traits
+  and a 10% chance of 3 (`twoTraitChance`, `threeTraitChance`).
+- Trait colours are **blue, orange and purple**, not red, green and blue. Green and red are
+  reserved for the patience bar.
+- The purple is a light purple, so the colours stay apart for colour-blind players. In a
+  protanopia and deuteranopia simulation, a saturated purple next to the blue was
+  indistinguishable. Check any new colour the same way (B11 in `PLAN-DEV-B.md`).
+- **The drag target outline is one light grey**, whatever the match would be: the player reads the
+  traits, not a coloured hint. (It used to be teal, yellow or red by result.)
 
 ### Starting board
 
@@ -161,14 +171,14 @@ Checked in this order:
 | Setting | Default (doc) | Alternative |
 |---|---|---|
 | Partial-match refill | Full | Add a fixed number of seconds |
-| New trait on partial match | Random | Taken from the partner's traits |
 | Repeat matches between the same pair | Allowed | Banned (the pair previews and plays as Bad) |
 | Spawn ramp | Interval shrinks 0.5 s every 30 s | Arrival rate rises linearly |
 | Starting reputation | 100 | Any value below the maximum |
 | Matching while paused | Off | On |
 | Adaptive spawn | Off | Gap stretches on a crowded board, shrinks on a sparse one (target 10) |
 | Patience drain speed | 1 (real time) | Any multiplier |
-| Drain increase per partial/bad match | 0 | e.g. 0.25: each imperfect match drains that card 25% faster, capped at 3× |
+| Drain increase per partial match | 0.25: each partial match drains that card 25% faster, capped at 3× | 0 turns it off |
+| Multi-trait arrivals | After 16 arrivals: 30% two traits, 10% three | Any threshold and chances |
 
 ## Board and camera (doc 3, 10)
 
@@ -195,8 +205,11 @@ Checked in this order:
   patience bar.
 - Portraits: square PNGs, at least 512×512, in `Assets/Art/Portraits/`. A portrait is never shown
   on two cards at once. Generated placeholder silhouettes until the art arrives.
-- Patience bar: green above 50%, yellow above 25%, red below. The card flashes when close to
-  leaving.
+- Patience bar: its colour shows how worn out the user is, not how much time is left. Green with no
+  partial matches, orange after 1, red after 2 or more (each makes their patience drain faster).
+  The colour stays the same as the bar drains.
+- A card about to leave (below 20% patience) tilts gently back and forth, faster as it runs out. No
+  colour: the red pulsing frame it used to have gave too much away.
 
 ## Audio
 
@@ -216,17 +229,19 @@ Checked in this order:
 ## Playtest support
 
 - The game-over screen adds a run breakdown: perfect, partial and bad matches, users churned, peak
-  users, users who reached 3 traits.
+  users.
 - Development builds only: **F1** stats overlay, **+ / −** game speed, **N** spawns a user.
 
 ## Risks to watch in playtests
 
-1. **Perfect matches only happen between newcomers.** Identical 2- and 3-trait sets almost never
-   form with random traits, so complex users can only leave by churning. Try "trait from partner".
-2. **3-trait pairs keep each other alive forever.** They partial-match, never change, and refill
-   each other. Try "ban repeat pairs" or the fixed-seconds refill.
-3. **Bad matches only happen by accident.** The drag preview shows the result, and a bad match has
-   no upside.
+1. **Multi-trait users rarely find a perfect partner.** Identical 2- and 3-trait sets are rare with
+   random traits, so they mostly leave by churning. Watch whether that feels unfair; lower the
+   multi-trait chances if so.
+2. **Partial-match pairs refill each other.** The faster drain after each partial match limits
+   this; if not enough, raise `drainIncreasePerPartialMatch`, ban repeat pairs, or use the
+   fixed-seconds refill.
+3. **Bad matches only happen by accident.** A bad match has no upside. The drag outline no longer
+   shows the result, so they may happen more often now.
 4. **Perfect matches are pointless while reputation is full.** Try a starting reputation of 60–70.
 5. **The spawn curve hits a wall around minute 4–5** (2 arrivals per second). Try the rate ramp.
 6. **Drag speed caps the population** at roughly 30 users, which turns the late game into a speed
