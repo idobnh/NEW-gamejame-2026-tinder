@@ -1,0 +1,265 @@
+/* Sizes are for the 1920x1080 reference resolution; PanelSettings scales them to the window. */
+
+.hud {
+    flex-grow: 1;
+}
+
+.hidden {
+    display: none;
+}
+
+/* ---- Top bar ---- */
+
+.top-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 88px;
+    flex-direction: row;
+    align-items: center;
+    padding-left: 36px;
+    padding-right: 36px;
+    background-color: rgba(12, 14, 24, 0.82);
+    border-bottom-width: 2px;
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.stat {
+    flex-direction: column;
+    justify-content: center;
+    min-width: 150px;
+}
+
+.stat-right {
+    align-items: flex-end;
+    margin-left: 40px;
+}
+
+.stat-row {
+    flex-direction: row;
+    align-items: flex-end;
+}
+
+.stat-caption {
+    font-size: 15px;
+    letter-spacing: 2px;
+    -unity-font-style: bold;
+    color: rgba(255, 255, 255, 0.55);
+    padding: 0;
+    margin: 0;
+}
+
+.stat-value {
+    font-size: 36px;
+    -unity-font-style: bold;
+    color: rgb(255, 255, 255);
+    padding: 0;
+    margin: 0;
+}
+
+.money {
+    color: rgb(245, 196, 81);
+    min-width: 170px;
+}
+
+.income {
+    font-size: 20px;
+    color: rgba(255, 255, 255, 0.7);
+    margin-left: 10px;
+    margin-bottom: 5px;
+    padding: 0;
+}
+
+/* ---- Reputation bar ---- */
+
+.reputation {
+    flex-grow: 1;
+    margin-left: 48px;
+    margin-right: 8px;
+}
+
+.reputation-bar {
+    height: 32px;
+    margin-top: 4px;
+    border-radius: 16px;
+    border-width: 3px;
+    border-color: rgba(255, 255, 255, 0.12);
+    background-color: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+    transition-property: border-color, scale;
+    transition-duration: 0.3s, 0.3s;
+}
+
+.reputation-bar.reputation-up {
+    border-color: rgb(80, 220, 120);
+    scale: 1.02 1.15;
+    transition-duration: 0.05s, 0.05s;
+}
+
+.reputation-bar.reputation-down {
+    border-color: rgb(240, 70, 70);
+    scale: 1.02 1.15;
+    transition-duration: 0.05s, 0.05s;
+}
+
+.reputation-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 100%;
+    background-color: rgb(232, 87, 122);
+    transition-property: width;
+    transition-duration: 0.25s;
+}
+
+.reputation-value {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    padding: 0;
+    margin: 0;
+    font-size: 18px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: rgb(255, 255, 255);
+}
+
+/* ---- Overlays ---- */
+
+.overlay {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.pause-overlay {
+    background-color: rgba(6, 8, 16, 0.6);
+}
+
+.pause-title {
+    font-size: 104px;
+    letter-spacing: 14px;
+    -unity-font-style: bold;
+    color: rgb(255, 255, 255);
+}
+
+.pause-hint {
+    font-size: 30px;
+    color: rgba(255, 255, 255, 0.75);
+}
+
+/* ---- Game over ---- */
+
+.game-over {
+    background-color: rgba(6, 8, 16, 0.82);
+}
+
+.panel {
+    width: 660px;
+    padding: 40px 56px 44px 56px;
+    align-items: center;
+    background-color: rgb(27, 31, 46);
+    border-radius: 24px;
+    border-width: 2px;
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.panel-title {
+    font-size: 64px;
+    letter-spacing: 6px;
+    -unity-font-style: bold;
+    color: rgb(255, 255, 255);
+}
+
+.panel-subtitle {
+    font-size: 22px;
+    color: rgba(255, 255, 255, 0.6);
+    margin-bottom: 18px;
+}
+
+.final-money {
+    font-size: 80px;
+    -unity-font-style: bold;
+    color: rgb(245, 196, 81);
+}
+
+.new-best {
+    font-size: 26px;
+    -unity-font-style: bold;
+    color: rgb(245, 196, 81);
+}
+
+.panel-line {
+    font-size: 24px;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.breakdown {
+    width: 100%;
+    margin-top: 24px;
+    margin-bottom: 30px;
+}
+
+.breakdown-row {
+    flex-direction: row;
+    justify-content: space-between;
+    padding-top: 6px;
+    padding-bottom: 6px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(255, 255, 255, 0.07);
+}
+
+.breakdown-label {
+    font-size: 22px;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.breakdown-value {
+    font-size: 22px;
+    -unity-font-style: bold;
+    color: rgb(255, 255, 255);
+}
+
+.unity-button.restart {
+    font-size: 30px;
+    -unity-font-style: bold;
+    color: rgb(255, 255, 255);
+    padding: 14px 56px;
+    border-width: 0;
+    border-radius: 14px;
+    background-color: rgb(232, 87, 122);
+}
+
+.unity-button.restart:hover {
+    background-color: rgb(242, 108, 140);
+}
+
+.unity-button.restart:active {
+    background-color: rgb(200, 64, 95);
+}
+
+/* ---- Debug overlay (F1) ---- */
+
+.debug-overlay {
+    position: absolute;
+    left: 24px;
+    bottom: 24px;
+    padding: 14px 18px;
+    background-color: rgba(0, 0, 0, 0.78);
+    border-radius: 8px;
+}
+
+.debug-text {
+    font-size: 18px;
+    color: rgb(207, 227, 255);
+    padding: 0;
+    margin: 0;
+}

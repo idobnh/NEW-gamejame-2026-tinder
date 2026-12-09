@@ -3,6 +3,7 @@ using System.Globalization;
 using Jam.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
 
 namespace Jam.View
 {
@@ -16,6 +17,10 @@ namespace Jam.View
         const string HighScoreKey = "HighScore";
 
         [SerializeField] GameConfig config;
+
+        [Header("HUD")]
+        [SerializeField] VisualTreeAsset hudLayout;
+        [SerializeField] PanelSettings hudPanelSettings;
 
         public static GameManager Instance { get; private set; }
 
@@ -53,6 +58,7 @@ namespace Jam.View
             }
 
             HighScore = LoadHighScore();
+            CreateHud();
             if (Debug.isDebugBuild)
                 gameObject.AddComponent<DebugControls>();
         }
@@ -72,6 +78,25 @@ namespace Jam.View
         {
             if (Instance == this)
                 Instance = null;
+        }
+
+        void CreateHud()
+        {
+            if (hudLayout == null || hudPanelSettings == null)
+            {
+                Debug.LogWarning("GameManager has no HUD layout or panel settings assigned; there is no HUD.", this);
+                return;
+            }
+
+            // Built inactive, so the document has its assets before it first enables.
+            var hud = new GameObject("HUD");
+            hud.SetActive(false);
+            hud.transform.SetParent(transform, false);
+            var document = hud.AddComponent<UIDocument>();
+            document.panelSettings = hudPanelSettings;
+            document.visualTreeAsset = hudLayout;
+            hud.AddComponent<HudView>();
+            hud.SetActive(true);
         }
 
         void StartNewGame()
