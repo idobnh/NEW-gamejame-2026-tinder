@@ -194,8 +194,14 @@ Checked in this order:
 
 ## Audio
 
-- Background music (one loop for now) and sound effects, on separate Music and SFX mixer groups.
-  **M** mutes the music.
+- Background music (a playlist: tracks play in turn and the list repeats; one track loops) and
+  sound effects, on separate Music and SFX mixer groups. **M** mutes the music; it plays at half
+  volume while paused and on the game over screen.
+- **Adding sounds:** select the `Audio` object in `Game.unity` (prefab:
+  `Assets/Prefabs/Systems/Audio.prefab`; edit the prefab so the change isn't a scene override)
+  and drop files onto it. The drop box sorts files into sounds by file name (`perfect_match_2.wav`
+  goes to Perfect Match; a name with "music" goes to the music tracks); dropping on a sound's row
+  adds to that sound. Each sound has a ▶ button to hear it, and picks one of its clips at random.
 - Sounds: card pickup, drop on empty space, perfect match, partial match, bad match, user about to
   leave, user left, user arrived, board grew, game over, button click. A missing clip plays
   nothing.
