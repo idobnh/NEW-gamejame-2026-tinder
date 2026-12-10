@@ -50,7 +50,7 @@ MonoBehaviour:
   menuLoopMusic: {fileID: 8300000, guid: 1b47a81d01a9d0c41b79eb0afae0b463, type: 3}
   openingMusic: {fileID: 8300000, guid: d808799594c4ccde19602c9a18df8ba4, type: 3}
   mainMusic: {fileID: 8300000, guid: c4284e2aed8d92afcbdf5ab6fdf87efd, type: 3}
-  speedupMusic: {fileID: 8300000, guid: 3bf8ecfa7003fe0258844a995cafd741, type: 3}
+  speedupMusic: {fileID: 8300000, guid: 714511dd358b6c044a1e7ddff4592e63, type: 3}
   intenseMusic: {fileID: 8300000, guid: 984bda8b5137d0330872728aed978377, type: 3}
   intenseAtUsers: 12
   calmBelowUsers: 6
