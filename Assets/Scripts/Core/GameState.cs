@@ -125,11 +125,13 @@ namespace Jam.Core
 
         /// <summary>
         /// Matches a with b. Returns null if interaction isn't allowed, a and b are the same user,
-        /// or either user is no longer on the board.
+        /// either user is no longer on the board, or either is still chatting after a partial match.
         /// </summary>
         public MatchOutcome? TryMatch(User a, User b)
         {
             if (!CanInteract || a == null || b == null || a == b || !users.Contains(a) || !users.Contains(b))
+                return null;
+            if (a.IsChatting || b.IsChatting)
                 return null;
 
             var result = Preview(a, b);
@@ -150,6 +152,8 @@ namespace Jam.Core
                     partialPairs.Add(PairKey(a, b));
                     CountPartialMatch(a);
                     CountPartialMatch(b);
+                    StartChat(a);
+                    StartChat(b);
                     Money += config.moneyPerPartialMatch;
                     Stats.PartialMatches++;
                     break;
@@ -193,6 +197,12 @@ namespace Jam.Core
             for (var i = users.Count - 1; i >= 0; i--)
             {
                 var user = users[i];
+                // A chatting user waits, without draining, until the chat is over.
+                if (user.IsChatting)
+                {
+                    user.ChatRemaining = Math.Max(0f, user.ChatRemaining - deltaTime);
+                    continue;
+                }
                 user.PatienceRemaining -= deltaTime * DrainSpeed(user);
                 if (user.PatienceRemaining > 0f)
                     continue;
@@ -221,6 +231,12 @@ namespace Jam.Core
             user.PatienceRemaining = config.partialRefill == PartialRefillMode.Full
                 ? user.PatienceDuration
                 : Math.Min(user.PatienceDuration, user.PatienceRemaining + config.partialRefillSeconds);
+        }
+
+        void StartChat(User user)
+        {
+            user.ChatDuration = config.partialMatchChatSeconds;
+            user.ChatRemaining = config.partialMatchChatSeconds;
         }
 
         void CountPartialMatch(User user)

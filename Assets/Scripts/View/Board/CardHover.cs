@@ -44,7 +44,7 @@ namespace Jam.View
             CardView top = null;
             foreach (var card in board.Cards)
             {
-                if (!card.Hitbox.OverlapPoint(pointer)) continue;
+                if (card.IsLocked || !card.Hitbox.OverlapPoint(pointer)) continue;
                 if (top == null || card.transform.GetSiblingIndex() > top.transform.GetSiblingIndex()) top = card;
             }
             return top;

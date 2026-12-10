@@ -141,7 +141,24 @@ partial match used to add a trait to each user.
 are worth making. Perfect matches give reputation, not money, and users earn nothing by waiting on
 the board. Changed on 2026-12-10: each user on the board used to earn 1$ a second.
 
-**A bad match** shakes both cards and pops a small red cross between them.
+**After a partial match the two users chat for 3 seconds** (`partialMatchChatSeconds`). The two
+cards slide side by side with a gap between them, and speech bubbles with emoji appear one under
+another in the gap, like a message thread: the dropped card speaks first, each card's bubbles lean
+toward it and point at it (white on the left, green on the right). Until the chat ends both cards
+are greyed, can't be picked up or dropped on, and don't lose patience; the pair holds still and
+other cards are pushed out of its space. Then the bubbles go and the cards are back on the board as
+usual. Set it to 0 to turn chatting off. Added on 2026-12-10. Tuning: the gap is on the Board
+(`CardSeparation` → Chat Gap), the thread layout on the Effects prefab (`CardEffects` → Partial: chat),
+the grey on the Card prefab (`Locked Tint`, and `CardView` → Locked).
+
+**What each event shows** (the `Effects` prefab, art from the artists' second drop):
+
+| Event | On screen |
+|---|---|
+| Perfect match | The cards slide together and shrink away; a **+star** pops up where they meet (it used to be a heart and a "+5") |
+| Partial match | Both cards bounce and slide side by side, greyed; a **+money** popup (a dollar bill) rises between them, then the chat thread |
+| Bad match | Unchanged: both cards shake and a small red cross pops up between them |
+| A user runs out of patience | A **−star** (an empty star) pops up over the card as it greys out and shrinks away (it used to be "−10") |
 
 ### Traits
 
@@ -188,6 +205,7 @@ the board. Changed on 2026-12-10: each user on the board used to earn 1$ a secon
 |---|---|---|
 | Partial-match refill | Full | Add a fixed number of seconds |
 | Money per partial match | 25$ | Any amount |
+| Chat after a partial match | 3 s | Any length; 0 turns it off |
 | Repeat matches between the same pair | Allowed | Banned (the pair previews and plays as Bad) |
 | Spawn ramp | Interval shrinks 0.5 s every 30 s | Arrival rate rises linearly |
 | Starting reputation | 100 | Any value below the maximum |

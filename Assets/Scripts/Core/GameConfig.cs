@@ -59,6 +59,10 @@ namespace Jam.Core
         [Tooltip("Seconds added by a partial match when partialRefill is FixedSeconds.")]
         [Min(0)] public float partialRefillSeconds = 10f;
 
+        [Tooltip("Seconds two users chat after a partial match. Until it ends neither can be dragged or matched, " +
+                 "and their patience doesn't drain. 0 turns chatting off.")]
+        [Min(0)] public float partialMatchChatSeconds = 3f;
+
         [Header("Reputation")]
         [Tooltip("Reputation gained for each perfect match.")]
         [Min(0)] public float perfectMatchReputationGain = 5f;

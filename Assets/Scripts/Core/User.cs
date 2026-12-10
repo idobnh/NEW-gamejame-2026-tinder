@@ -44,6 +44,18 @@ namespace Jam.Core
 
         public float Patience01 => Math.Clamp(PatienceRemaining / PatienceDuration, 0f, 1f);
 
+        /// <summary>Seconds left of the chat a partial match starts. 0 when not chatting.</summary>
+        public float ChatRemaining { get; internal set; }
+
+        /// <summary>Length of the current or last chat, in seconds.</summary>
+        public float ChatDuration { get; internal set; }
+
+        /// <summary>Chatting after a partial match: can't be dragged or matched, and patience doesn't drain.</summary>
+        public bool IsChatting => ChatRemaining > 0f;
+
+        /// <summary>How far through the chat: 0 as it starts, 1 once it is over.</summary>
+        public float Chat01 => ChatDuration > 0f ? 1f - Math.Clamp(ChatRemaining / ChatDuration, 0f, 1f) : 1f;
+
         public override string ToString() => $"User {Id} [{string.Join(", ", traits)}]";
     }
 }

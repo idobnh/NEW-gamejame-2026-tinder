@@ -5,10 +5,13 @@ using UnityEngine;
 namespace Jam.View
 {
     /// <summary>
-    /// Match and churn effects on the board. Perfect: both cards slide together, a heart pops up and
-    /// they shrink away. Partial: both bounce. Bad: both shake and a small cross pops up between them. Churn: the card greys out and shrinks
-    /// away. Reputation changes float up as text. Moves the card root only; the card's own motion
-    /// (CardMotion) works on its visual child, so the two don't fight.
+    /// Match and churn effects on the board. Perfect: both cards slide together, a +star pops up and
+    /// they shrink away. Partial: both bounce, a +money popup rises, and while their users are locked
+    /// (GameConfig.partialMatchChatSeconds) the two cards, side by side (CardSeparation), chat: speech
+    /// bubbles appear one under another in the gap between them, like a message thread. Bad: both
+    /// shake and a small cross pops up between them. Churn: a −star pops up and the card greys out
+    /// and shrinks away. Moves the card root only; the card's own motion (CardMotion) works on its
+    /// visual child, so the two don't fight.
     /// </summary>
     public sealed class CardEffects : MonoBehaviour
     {
@@ -16,14 +19,16 @@ namespace Jam.View
         [SerializeField] private BoardView board;
 
         [Header("Popups")]
-        [SerializeField] private Popup heartPrefab;
+        [Tooltip("Pops up where the two cards meet on a perfect match.")]
+        [SerializeField] private Popup starGainPrefab;
+        [Tooltip("Pops up over a card whose user runs out of patience.")]
+        [SerializeField] private Popup starLossPrefab;
+        [Tooltip("Pops up between the two cards on a partial match.")]
+        [SerializeField] private Popup moneyGainPrefab;
         [Tooltip("Pops up between the two cards on a bad match.")]
         [SerializeField] private Popup crossPrefab;
-        [SerializeField] private Popup textPrefab;
-        [SerializeField] private Color gainColour = new Color(0.30f, 0.85f, 0.45f);
-        [SerializeField] private Color lossColour = new Color(0.95f, 0.35f, 0.35f);
-        [Tooltip("Where the reputation text starts, relative to the card or pair.")]
-        [SerializeField] private Vector3 textOffset = new Vector3(0f, 0.8f, 0f);
+        [Tooltip("Where the star and money popups start, relative to the card or pair.")]
+        [SerializeField] private Vector3 popupOffset = new Vector3(0f, 0.4f, 0f);
 
         [Header("Perfect")]
         [Min(0)] [SerializeField] private float slideSeconds = 0.18f;
@@ -34,6 +39,22 @@ namespace Jam.View
         [Header("Partial")]
         [Min(0.01f)] [SerializeField] private float bounceSeconds = 0.25f;
         [SerializeField] private float bounceScale = 1.12f;
+
+        [Header("Partial: chat")]
+        [Tooltip("Said by the card on the left of the pair: its tail points down-left, at the speaker.")]
+        [SerializeField] private ChatBubble leftSpeakerBubble;
+        [Tooltip("Said by the card on the right of the pair: its tail points down-right, at the speaker.")]
+        [SerializeField] private ChatBubble rightSpeakerBubble;
+        [Tooltip("Bubbles in one chat, taking turns; the card that was dropped speaks first. They stay until the chat ends.")]
+        [Min(1)] [SerializeField] private int chatLines = 3;
+        [Tooltip("Share of the chat before the first bubble, while the cards slide side by side and the money popup rises.")]
+        [Range(0f, 0.5f)] [SerializeField] private float chatLeadIn = 0.25f;
+        [Tooltip("Height of the first bubble's centre above the middle of the pair, in world units.")]
+        [SerializeField] private float threadTop = 0.62f;
+        [Tooltip("How much lower each next bubble sits, in world units.")]
+        [Min(0)] [SerializeField] private float lineSpacing = 0.62f;
+        [Tooltip("How far each bubble sits from the middle toward its speaker's side, in world units.")]
+        [SerializeField] private float bubbleStagger = 0.08f;
 
         [Header("Bad")]
         [Min(0.01f)] [SerializeField] private float shakeSeconds = 0.25f;
@@ -48,8 +69,8 @@ namespace Jam.View
 
         private readonly Tweener tweener = new();
         private readonly HashSet<CardView> pairedExits = new();
+        private readonly List<Chat> chats = new();
         private GameState state;
-        private float lastReputation;
 
         private void Awake()
         {
@@ -78,10 +99,8 @@ namespace Jam.View
         private void Update()
         {
             TrackRun();
-            // Reputation only changes inside the events handled below, so the value seen each
-            // frame is the baseline for the next change.
-            if (state != null) lastReputation = state.Reputation;
             tweener.Update(Time.deltaTime);
+            UpdateChats();
         }
 
         /// <summary>A new run destroys every card, so forget what was playing.</summary>
@@ -91,7 +110,10 @@ namespace Jam.View
             state = board.State;
             tweener.Clear();
             pairedExits.Clear();
-            if (state != null) lastReputation = state.Reputation;
+            foreach (var chat in chats)
+                foreach (var bubble in chat.Bubbles)
+                    if (bubble != null) Destroy(bubble.gameObject);
+            chats.Clear();
         }
 
         private void OnMatched(MatchOutcome outcome, CardView a, CardView b)
@@ -104,13 +126,14 @@ namespace Jam.View
                     pairedExits.Add(a);
                     pairedExits.Add(b);
                     var middle = (a.transform.position + b.transform.position) * 0.5f;
-                    ShowReputationChange(middle);
-                    SlideAndVanish(a, middle, heart: true);
-                    SlideAndVanish(b, middle, heart: false);
+                    SlideAndVanish(a, middle, star: true);
+                    SlideAndVanish(b, middle, star: false);
                     break;
                 case MatchResult.Partial:
                     Bounce(a);
                     Bounce(b);
+                    Pop(moneyGainPrefab, (a.transform.position + b.transform.position) * 0.5f + popupOffset);
+                    if (a.IsLocked) chats.Add(new Chat(a, b));
                     break;
                 case MatchResult.Bad:
                     Shake(a);
@@ -128,7 +151,7 @@ namespace Jam.View
 
             // Churned.
             tweener.CancelAll(card);
-            ShowReputationChange(card.transform.position);
+            Pop(starLossPrefab, card.transform.position + popupOffset);
             var tint = new CardTint(card);
             tweener.Add(card, Tweener.Channel.Colour, greySeconds, t => tint.Apply(1f, churnGrey, Ease.OutQuad(t)));
             var startScale = card.transform.localScale;
@@ -140,7 +163,7 @@ namespace Jam.View
             }, () => board.Retire(card), greySeconds);
         }
 
-        private void SlideAndVanish(CardView card, Vector3 middle, bool heart)
+        private void SlideAndVanish(CardView card, Vector3 middle, bool star)
         {
             tweener.CancelAll(card);
             var from = card.transform.position;
@@ -148,7 +171,7 @@ namespace Jam.View
             tweener.Add(card, Tweener.Channel.Position, slideSeconds, t =>
                 card.transform.position = Vector3.Lerp(from, to, Ease.OutQuad(t)), () =>
             {
-                if (heart && heartPrefab != null) Instantiate(heartPrefab, transform).Play(middle);
+                if (star) Pop(starGainPrefab, middle + popupOffset);
             });
 
             var tint = new CardTint(card);
@@ -181,15 +204,63 @@ namespace Jam.View
             });
         }
 
-        private void ShowReputationChange(Vector3 position)
+        private void Pop(Popup prefab, Vector3 position)
         {
-            if (state == null) return;
-            float change = state.Reputation - lastReputation;
-            lastReputation = state.Reputation;
-            int rounded = Mathf.RoundToInt(change);
-            if (rounded == 0 || textPrefab == null) return;
-            var label = rounded > 0 ? $"+{rounded}" : $"−{-rounded}";
-            Instantiate(textPrefab, transform).Play(position + textOffset, label, rounded > 0 ? gainColour : lossColour);
+            if (prefab != null) Instantiate(prefab, transform).Play(position);
+        }
+
+        /// <summary>
+        /// Adds each chat's bubbles in turn, timed by the users' own chat (so pause and game speed
+        /// apply), and clears them when the users are free again.
+        /// </summary>
+        private void UpdateChats()
+        {
+            for (int i = chats.Count - 1; i >= 0; i--)
+            {
+                var chat = chats[i];
+                if (chat.A == null || chat.B == null || !chat.A.IsLocked)
+                {
+                    foreach (var bubble in chat.Bubbles)
+                        if (bubble != null) bubble.Hide();
+                    chats.RemoveAt(i);
+                    continue;
+                }
+
+                float talked = (chat.A.User.Chat01 - chatLeadIn) / (1f - chatLeadIn);
+                int lines = talked < 0f ? 0 : Mathf.Min(chatLines, (int)(talked * chatLines) + 1);
+                while (chat.Bubbles.Count < lines) AddLine(chat);
+            }
+        }
+
+        private void AddLine(Chat chat)
+        {
+            int line = chat.Bubbles.Count;
+            var speaker = line % 2 == 0 ? chat.A : chat.B;
+            var listener = line % 2 == 0 ? chat.B : chat.A;
+            bool onLeft = speaker.transform.position.x <= listener.transform.position.x;
+            var prefab = onLeft ? leftSpeakerBubble : rightSpeakerBubble;
+            ChatBubble bubble = null;
+            if (prefab != null)
+            {
+                bubble = Instantiate(prefab, transform);
+                var offset = new Vector3(onLeft ? -bubbleStagger : bubbleStagger, threadTop - line * lineSpacing, 0f);
+                bubble.Show(chat.A.transform, chat.B.transform, offset);
+            }
+            chat.Bubbles.Add(bubble);
+        }
+
+        /// <summary>Two cards chatting after a partial match. A is the card that was dropped.</summary>
+        private sealed class Chat
+        {
+            public readonly CardView A;
+            public readonly CardView B;
+            public readonly List<ChatBubble> Bubbles = new();
+
+            public Chat(CardView a, CardView b)
+            {
+                A = a;
+                B = b;
+            }
         }
 
         /// <summary>Fades and greys every sprite on a card, from the colours it had when the effect began.</summary>

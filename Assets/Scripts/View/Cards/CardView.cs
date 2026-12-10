@@ -5,8 +5,8 @@ using UnityEngine.Rendering;
 namespace Jam.View
 {
     /// <summary>
-    /// Shows one user: portrait, trait icons, patience bar and the match-target outline, and tilts
-    /// the card back and forth when the user is about to leave. Reads its user every frame. Layout numbers and colours are fields, so the
+    /// Shows one user: portrait, trait icons, patience bar and the match-target outline, tilts
+    /// the card back and forth when the user is about to leave, and greys it while it is locked. Reads its user every frame. Layout numbers and colours are fields, so the
     /// card can be tuned in the Inspector.
     /// </summary>
     [RequireComponent(typeof(BoxCollider2D), typeof(SortingGroup))]
@@ -42,6 +42,15 @@ namespace Jam.View
         [Tooltip("Multiplies every portrait. Darken or grey it if players read faces before traits.")]
         [SerializeField] private Color portraitTint = Color.white;
 
+        [Header("Locked")]
+        [Tooltip("A grey film over the whole card, faded in while the user chats after a partial match " +
+                 "and can't be used. Its colour is set here; its alpha is driven by Locked Tint Alpha.")]
+        [SerializeField] private SpriteRenderer lockedTint;
+        [Tooltip("How strong the grey film is while the card is locked.")]
+        [SerializeField, Range(0, 1)] private float lockedTintAlpha = 0.35f;
+        [Tooltip("Seconds the film takes to fade in or out.")]
+        [SerializeField, Min(0.01f)] private float lockedTintSeconds = 0.2f;
+
         [Header("Target outline pulse")]
         [SerializeField, Min(0)] private float targetPulseAmount = 0.03f;
         [SerializeField, Min(0)] private float targetPulseSpeed = 7f;
@@ -64,6 +73,9 @@ namespace Jam.View
         [SerializeField, Range(0, 1)] private float jumpThreshold = 0.02f;
 
         public User User { get; private set; }
+
+        /// <summary>The user is chatting after a partial match, so the card can't be dragged or matched.</summary>
+        internal bool IsLocked => User != null && User.IsChatting;
         private int displayedTraitCount;
         private SortingGroup sorting;
         private bool lifted;
@@ -75,6 +87,7 @@ namespace Jam.View
         private float lossTime = float.PositiveInfinity;
         // The full bar, for fills drawn in Sliced mode (they change size instead of scale).
         private Vector2 patienceFullSize;
+        private float lockedAmount;
         internal BoxCollider2D Hitbox { get; private set; }
 
         public void Bind(User user)
@@ -83,6 +96,8 @@ namespace Jam.View
             displayedTraitCount = -1;
             shownPatience = user.Patience01;
             refillTime = lossTime = float.PositiveInfinity;
+            lockedAmount = 0f;
+            UpdateLockedTint(0f);
             motion.Snap(user.Id);
             if (portraitBackdrop != null && user.Traits.Count > 0)
                 portraitBackdrop.color = config.traitColors[(int)user.Color];
@@ -97,6 +112,7 @@ namespace Jam.View
             sorting = GetComponent<SortingGroup>();
             targetOutlineScale = targetOutline.transform.localScale;
             if (patienceLoss != null) patienceLoss.enabled = false;
+            if (lockedTint != null) lockedTint.enabled = false;
             patienceFullSize = patienceFill.drawMode == SpriteDrawMode.Simple ? Vector2.one : patienceFill.size;
         }
 
@@ -118,6 +134,7 @@ namespace Jam.View
             patienceFill.color = User.PatienceLevel == PatienceLevel.Low ? patienceLow
                 : User.PatienceLevel == PatienceLevel.Mid ? patienceMid : patienceHigh;
             UpdateWarning(User.Patience01);
+            UpdateLockedTint(Time.deltaTime);
             if (displayedTraitCount == User.Traits.Count) return;
 
             displayedTraitCount = User.Traits.Count;
@@ -178,6 +195,16 @@ namespace Jam.View
             colour.a = fade;
             patienceLoss.color = colour;
             patienceLoss.enabled = true;
+        }
+
+        private void UpdateLockedTint(float deltaTime)
+        {
+            if (lockedTint == null) return;
+            lockedAmount = Mathf.MoveTowards(lockedAmount, IsLocked ? 1f : 0f, deltaTime / lockedTintSeconds);
+            lockedTint.enabled = lockedAmount > 0f;
+            var colour = lockedTint.color;
+            colour.a = lockedTintAlpha * lockedAmount;
+            lockedTint.color = colour;
         }
 
         /// <summary>Below BoardConfig.warningBelow the card tilts, faster as patience runs out.</summary>

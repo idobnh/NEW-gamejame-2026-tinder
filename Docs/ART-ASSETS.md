@@ -67,10 +67,21 @@ that the fonts may be shipped in a public build before they go into one.
 the main loop, a transition and a faster loop for the late game. All four are on the Audio prefab;
 see the Audio section of `DESIGN-DECISIONS.md` for when each plays.
 
-## Second drop (2026-12-10), not used yet
+## Second drop (2026-12-10)
 
-Only the six transparent portraits from the "עידו 1" folder are in the game. The rest stays in
-`Assets/Incoming/` (not committed), probably for the start screen and the tutorial in
+Copied unchanged from `Assets/Incoming/` (which stays as the artists sent it, not committed):
+
+| Artists' file | What it is | In the project | Used by |
+|---|---|---|---|
+| "עידו 1" Asset 30 | Gold star | `Assets/Art/Effects/Star.png` | `Star Gain` prefab (perfect match) |
+| "עידו 1" Asset 43 | Empty (white) star | `Assets/Art/Effects/Star Empty.png` | `Star Loss` prefab (a user leaves) |
+| "דולרים" Asset 26 | Dollar bill | `Assets/Art/Effects/Money.png` | `Money Gain` prefab (partial match) |
+| "עידו 1" Asset 47 | White speech bubble, tail bottom-left | `Assets/Art/Chat/Bubble White.png` | `Chat Bubble Left` prefab |
+| "עידו 1" Asset 46 | Green speech bubble, tail bottom-right | `Assets/Art/Chat/Bubble Green.png` | `Chat Bubble Right` prefab |
+| "אימוגים" Asset 29–38, 40 | 11 emoji: skull, rainbow, flower, unimpressed, poop, blank stare, angry, hands over face, thumbs up, tongue out, heart eyes | `Assets/Art/Chat/Emoji/` | Both chat bubbles pick one at random (the list is on each prefab) |
+
+The effect prefabs are in `Assets/Prefabs/Effects/`; the "+" and "−" signs are Kartiv Black with
+the money material. Not used yet, probably for the start screen and the tutorial in
 `start screen tutorial.txt`: black trait icons (ball, cocktail, and the diamond in a triangle
-instead of a hexagon), stars, hearts, speech bubbles, Cupid, a pink panel, a long bar, emoji,
-dollar bills, and a title-screen reference ("MISMATCH").
+instead of a hexagon), hearts, the other bubbles and bars, Cupid, a pink panel, the other dollar
+bills, and a title-screen reference ("MISMATCH").
