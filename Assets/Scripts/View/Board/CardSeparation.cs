@@ -8,7 +8,8 @@ namespace Jam.View
     /// Spreads overlapping cards apart and keeps every card on the board. The whole board holds
     /// still while a card is dragged, so the highlighted target stays under the pointer. After a
     /// partial match the two cards slide side by side, with a gap between them for their chat, and
-    /// hold still there until the chat ends; other cards are pushed out of the pair's space.
+    /// hold still there until the chat ends; other cards are pushed out of the pair's space, and two
+    /// chatting pairs push each other apart, each moving as one block. No card is left on another.
     /// </summary>
     [RequireComponent(typeof(BoardView), typeof(BoardBounds), typeof(CardDragger))]
     public sealed class CardSeparation : MonoBehaviour
@@ -58,6 +59,7 @@ namespace Jam.View
         private void Update()
         {
             ApplyNudges(Time.deltaTime);
+            chattingPairs.RemoveAll(pair => pair.Left == null || pair.Right == null || !pair.Left.IsLocked);
             if (dragger.IsDragging) return;
 
             cards.Clear();
@@ -67,11 +69,11 @@ namespace Jam.View
 
             for (int i = 0; i < cards.Count; i++)
             {
-                // Chatting cards hold still; PushOutOfChats keeps the others clear of them.
-                if (cards[i].IsLocked) continue;
+                // Chatting cards move only as a pair (SeparateChats); PushOutOfChats keeps the others clear of them.
+                if (InChat(cards[i])) continue;
                 for (int j = i + 1; j < cards.Count; j++)
                 {
-                    if (cards[j].IsLocked) continue;
+                    if (InChat(cards[j])) continue;
                     var a = cards[i].transform;
                     var b = cards[j].transform;
                     Vector2 delta = b.localPosition - a.localPosition;
@@ -86,10 +88,76 @@ namespace Jam.View
                 }
             }
 
+            SeparateChats(maxStep);
             PushOutOfChats(maxStep);
 
             foreach (var card in cards)
-                card.transform.localPosition = bounds.Clamp(card.transform.localPosition, card.transform.localScale.x);
+                if (!InChat(card))
+                    card.transform.localPosition = bounds.Clamp(card.transform.localPosition, card.transform.localScale.x);
+            foreach (var (left, right) in chattingPairs)
+                ClampPair(left, right);
+        }
+
+        private bool InChat(CardView card)
+        {
+            foreach (var (left, right) in chattingPairs)
+                if (card == left || card == right) return true;
+            return false;
+        }
+
+        /// <summary>A chatting pair's space: both cards and the gap between them, padded like a card.</summary>
+        private (Vector2 Centre, Vector2 Half) PairBox(CardView left, CardView right)
+        {
+            Vector2 pl = left.transform.localPosition;
+            Vector2 pr = right.transform.localPosition;
+            var card = PaddedCardSize;
+            return ((pl + pr) * 0.5f, new Vector2(Mathf.Abs(pr.x - pl.x) + card.x, Mathf.Abs(pr.y - pl.y) + card.y) * 0.5f);
+        }
+
+        /// <summary>
+        /// Two chatting pairs that overlap move apart, each as one block (its cards keep their places
+        /// in it), along whichever way is shorter.
+        /// </summary>
+        private void SeparateChats(float maxStep)
+        {
+            for (int i = 0; i < chattingPairs.Count; i++)
+            for (int j = i + 1; j < chattingPairs.Count; j++)
+            {
+                var (ci, hi) = PairBox(chattingPairs[i].Left, chattingPairs[i].Right);
+                var (cj, hj) = PairBox(chattingPairs[j].Left, chattingPairs[j].Right);
+                var delta = cj - ci;
+                float overlapX = hi.x + hj.x - Mathf.Abs(delta.x);
+                float overlapY = hi.y + hj.y - Mathf.Abs(delta.y);
+                if (overlapX <= 0f || overlapY <= 0f) continue;
+
+                bool sideways = overlapX < overlapY;
+                float overlap = sideways ? overlapX : overlapY;
+                float along = sideways ? delta.x : delta.y;
+                float sign = Mathf.Abs(along) > 1e-4f ? Mathf.Sign(along)
+                    : chattingPairs[i].Left.User.Id < chattingPairs[j].Left.User.Id ? 1f : -1f;
+                float step = Mathf.Min(overlap * Mathf.Min(stiffness * Time.deltaTime, 1f), maxStep) * 0.5f;
+                var move = sideways ? new Vector3(sign * step, 0f) : new Vector3(0f, sign * step);
+                MovePair(chattingPairs[i], -move);
+                MovePair(chattingPairs[j], move);
+            }
+        }
+
+        private static void MovePair((CardView Left, CardView Right) pair, Vector3 move)
+        {
+            pair.Left.transform.localPosition += move;
+            pair.Right.transform.localPosition += move;
+        }
+
+        /// <summary>Keeps a chatting pair on the board as one block, so its two cards are never pushed into each other.</summary>
+        private void ClampPair(CardView left, CardView right)
+        {
+            Vector3 pl = left.transform.localPosition, pr = right.transform.localPosition;
+            var fixLeft = bounds.Clamp(pl, left.transform.localScale.x) - pl;
+            var fixRight = bounds.Clamp(pr, right.transform.localScale.x) - pr;
+            var fix = new Vector3(Mathf.Abs(fixLeft.x) > Mathf.Abs(fixRight.x) ? fixLeft.x : fixRight.x,
+                Mathf.Abs(fixLeft.y) > Mathf.Abs(fixRight.y) ? fixLeft.y : fixRight.y, 0f);
+            left.transform.localPosition = pl + fix;
+            right.transform.localPosition = pr + fix;
         }
 
         /// <summary>
@@ -129,29 +197,42 @@ namespace Jam.View
         /// <summary>Pushes every free card out of the space a chatting pair and its chat take up.</summary>
         private void PushOutOfChats(float maxStep)
         {
-            chattingPairs.RemoveAll(pair => pair.Left == null || pair.Right == null || !pair.Left.IsLocked);
             var card = PaddedCardSize;
             foreach (var (left, right) in chattingPairs)
             {
-                Vector2 pl = left.transform.localPosition;
-                Vector2 pr = right.transform.localPosition;
-                var centre = (pl + pr) * 0.5f;
-                // The pair's box plus one free card's size: a card centred outside it doesn't overlap.
-                var reach = new Vector2(Mathf.Abs(pr.x - pl.x) + card.x * 2f, Mathf.Abs(pr.y - pl.y) + card.y * 2f) * 0.5f;
+                var (centre, half) = PairBox(left, right);
+                // The pair's box plus half a free card: a card centred outside it doesn't overlap.
+                var reach = half + card * 0.5f;
                 foreach (var other in cards)
                 {
-                    if (other.IsLocked) continue;
-                    Vector2 delta = (Vector2)other.transform.localPosition - centre;
+                    if (InChat(other)) continue;
+                    Vector3 position = other.transform.localPosition;
+                    Vector2 delta = (Vector2)position - centre;
                     float overlapX = reach.x - Mathf.Abs(delta.x);
                     float overlapY = reach.y - Mathf.Abs(delta.y);
                     if (overlapX <= 0f || overlapY <= 0f) continue;
 
-                    // Out the nearest side.
-                    bool sideways = overlapX < overlapY;
-                    float overlap = sideways ? overlapX : overlapY;
-                    float sign = sideways ? (delta.x >= 0f ? 1f : -1f) : (delta.y >= 0f ? 1f : -1f);
-                    float step = Mathf.Min(overlap * Mathf.Min(stiffness * Time.deltaTime, 1f), maxStep);
-                    other.transform.localPosition += sideways ? new Vector3(sign * step, 0f) : new Vector3(0f, sign * step);
+                    // Out the nearest side the board's edge doesn't block (a card pinned there against
+                    // the pair goes round it instead).
+                    float signX = delta.x >= 0f ? 1f : -1f, signY = delta.y >= 0f ? 1f : -1f;
+                    var exits = new[]
+                    {
+                        (new Vector3(signX, 0f), overlapX), (new Vector3(0f, signY), overlapY),
+                        (new Vector3(-signX, 0f), 2f * reach.x - overlapX), (new Vector3(0f, -signY), 2f * reach.y - overlapY),
+                    };
+                    System.Array.Sort(exits, (a, b) => a.Item2.CompareTo(b.Item2));
+                    var (direction, distance) = exits[0];
+                    foreach (var exit in exits)
+                    {
+                        var outside = position + exit.Item1 * exit.Item2;
+                        if ((bounds.Clamp(outside, other.transform.localScale.x) - outside).sqrMagnitude < 1e-6f)
+                        {
+                            (direction, distance) = exit;
+                            break;
+                        }
+                    }
+                    float step = Mathf.Min(distance * Mathf.Min(stiffness * Time.deltaTime, 1f), maxStep);
+                    other.transform.localPosition = position + direction * step;
                 }
             }
         }

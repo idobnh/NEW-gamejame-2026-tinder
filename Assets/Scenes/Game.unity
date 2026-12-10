@@ -483,15 +483,19 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2041251764152613460, guid: 0b82f0c4d0c5fa127a3b9d680c4aa765, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 796
+      value: -4
       objectReference: {fileID: 0}
     - target: {fileID: 2041251764152613460, guid: 0b82f0c4d0c5fa127a3b9d680c4aa765, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -1008
+      value: -42
       objectReference: {fileID: 0}
     - target: {fileID: 3532315706558734354, guid: 0b82f0c4d0c5fa127a3b9d680c4aa765, type: 3}
       propertyPath: m_Name
       value: StartScreen
+      objectReference: {fileID: 0}
+    - target: {fileID: 3532315706558734354, guid: 0b82f0c4d0c5fa127a3b9d680c4aa765, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5571219544485667509, guid: 0b82f0c4d0c5fa127a3b9d680c4aa765, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -1671,6 +1675,10 @@ PrefabInstance:
     - target: {fileID: 6844892933159033908, guid: 94470e9fdd0345bc3baf463f745043c4, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7795207476322665859, guid: 94470e9fdd0345bc3baf463f745043c4, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -5.3
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

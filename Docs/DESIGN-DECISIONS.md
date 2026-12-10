@@ -150,6 +150,17 @@ other cards are pushed out of its space. Then the bubbles go and the cards are b
 usual. Set it to 0 to turn chatting off. Added on 2026-12-10. Tuning: the gap is on the Board
 (`CardSeparation` → Chat Gap), the thread layout on the Effects prefab (`CardEffects` → Partial: chat),
 the tint on the Card prefab (`Locked Tint`, and `CardView` → Locked).
+Made compact on 2026-12-10: the bubbles are 60% of their art and the emoji about 60% of theirs; the
+thread is one straight column (no stagger) **between** the two cards, never over them, and the gap
+between the cards is the bubbles' width plus 0.03 a side (0.63, was 1.2). The thread stays within
+the cards' height. `AgentScripts/ShrinkChat.cs` sets all of it from the bubble size.
+
+**No card ever sits on another.** Free cards push each other apart; a chatting pair moves only as
+one block: two pairs that overlap push each other apart, a pair is kept on the board as a block (so
+its two cards are never squeezed together at an edge), and a free card is pushed out of a pair's
+space through the nearest side the board's edge doesn't block (`CardSeparation`). Overlaps close at
+`BoardConfig` → Separation Speed, so a crowded drop takes a moment to settle. (Before 2026-12-10 two
+chatting pairs could stay on top of each other until their chats ended.)
 
 **What each event shows** (the `Effects` prefab, art from the artists' second drop):
 
@@ -249,6 +260,14 @@ the tint on the Card prefab (`Locked Tint`, and `CardView` → Locked).
   notch at the top and the bottom.)
 - Cards are kept out of the notch (`BoardBounds` → Keep Out: `Top Notch`, shown as a red gizmo), so
   the HUD pills never hide a card.
+- **Parallax (2026-12-10):** the table's scratches are their own layer (`Table` → `Scratches`, drawn
+  only inside the table by `Table Mask`, under the frame). As the board grows and the camera pulls
+  back, they zoom out less than the cards (on the largest board the cards are 57% of their starting
+  size on screen, the scratches 76%), so they seem to sit deeper; shrinking reverses it.
+  `ParallaxLayer` → Depth (0 = painted on the table, 1 = far away) and Start Scale (room to zoom
+  out); it never lets the layer get smaller than the table. Purely visual: the table top (now plain
+  pink, `Table Plain.png`, the same size and pivot as before) still sizes the board.
+  `AgentScripts/BuildParallax.cs`.
 
 ## Cards (doc 4)
 
@@ -267,9 +286,10 @@ the tint on the Card prefab (`Locked Tint`, and `CardView` → Locked).
   (Curly, Giraffe — his head is out of frame on purpose —, Beanie, Covered Ears, Glasses). Only
   portraits directly in the folder are used: the older white- and coloured-background sets in
   `Portraits/White Background/` and `Portraits/Colored Background/` are kept but unused.
-- Patience bar: the patience left is the coloured part at the **right** end, shrinking toward it
-  over a dark green track (`#006143`), with a dark line at its edge (`CardView` → Patience From
-  Right, Patience Divider). Its colour is the user's patience level, not how much time is left:
+- Patience bar: the patience left is the coloured part at the **left** end, so the bar drains from
+  right to left, over a dark green track (`#006143`), with a dark line at its edge (`CardView` →
+  Patience From Right, off; Patience Divider). The artists' mockup has it at the right end; the
+  team chose right to left (2026-12-10). Its colour is the user's patience level, not how much time is left:
   green `#00bc78` (High), orange `#ff9d00` (Mid), red `#ff0046` (Low), from the artists' palette.
   The colour stays the same as the bar drains.
 - A card about to leave (below 20% patience) wiggles slightly back and forth, about 3° each way,
@@ -315,8 +335,9 @@ we play it.
 
 - **Scene 0, Cupid introduces himself** on the dimmed, empty board, centred on the screen (with no
   cards on show there's nothing for the right half): "Welcome! I'm Cupid, the boss
-  around here. And in this dating app, there's only one thing we care about..." A click reveals
-  "MONEY!" on its own (bigger, green, with the bill) and Cupid hops; the next click deals scene 1.
+  around here. And in this dating app, there are only two things we care about..." A click reveals
+  "RATING AND MONEY!" on its own line (bigger; "RATING" gold with the star, "MONEY" green with the
+  bill) and Cupid hops; the next click deals scene 1. (Was "MONEY!" alone, changed 2026-12-10.)
 - **Three scripted scenes**, each a small board the player acts on before Cupid explains it. Nobody
   arrives and the run's clock (time survived, spawn ramp) doesn't run until they're over.
   1. **Perfect match:** two identical cards, no patience bars, no draining, and no money counter
@@ -339,8 +360,11 @@ we play it.
   icon sits above them: +star for a perfect match, +money for a partial one, −star for a churn,
   the cross for a bad match. The effect popups caught mid-air are hidden, and dropped when he's
   done. Cupid slides in on the **left half**, centred, with his line written under him (no bubble,
-  a column kept clear of the table's edge), in Chewy
-  (cream, with a plum outline and a soft shadow so it reads on the dimmed board). Nothing pulses: the HUD
+  a column kept clear of the table's edge), in Helvetica's design, TeX Gyre Heros Bold
+  (cream, with a plum outline and a soft shadow so it reads on the dimmed board). The team asked for
+  Helvetica (2026-12-10; before, the goofy Chewy); Helvetica itself is commercial, and Heros is a
+  free font of the same design that the game can ship. A licensed Helvetica can replace it in
+  `AgentScripts/BuildTutorial.cs` (`FontSource`). Nothing pulses: the HUD
   pill he isn't talking about dims instead (the stars while he explains money, the money while he
   explains stars, both for patience). Nothing on the board moves while he talks, and dragging and
   Space are off.

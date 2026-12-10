@@ -53,7 +53,8 @@ board art is capped at 2048 px and the card frame at 1024 for the Web build.
 |---|---|
 | `Kartiv-Black.otf` | Hebrew, Latin letters, digits, `$` |
 | `Kartiv-Kerah.otf` | Hebrew, digits, `$`, punctuation. **No Latin letters**: English text in it shows missing glyphs. Probably the money font in the board reference (`400$`). |
-| `Chewy-Regular.ttf` | Latin only. Not from the artists: a playful font from Google Fonts (Font Diner), Apache License 2.0 (`Chewy-LICENSE.txt`), so it may ship. Used for Cupid's lines in the tutorial (`Chewy SDF.asset`, with the `Chewy SDF Cupid` material for the outline and shadow). |
+| `TeXGyreHeros-Bold.otf` | Not from the artists: TeX Gyre Heros, a free font of Helvetica's design (GUST e-foundry, from CTAN), under the GUST Font License, a LaTeX Project Public License variant (`TeXGyreHeros-LICENSE.txt`), so it may ship. Used for Cupid's lines in the tutorial (`TeX Gyre Heros Bold SDF.asset`, with the `TeX Gyre Heros Bold SDF Cupid` material for the outline and shadow). |
+| `Chewy-Regular.ttf` | Latin only. Not from the artists: a playful font from Google Fonts (Font Diner), Apache License 2.0 (`Chewy-LICENSE.txt`). Used for Cupid's lines until 2026-12-10; no longer used. |
 
 Kartiv Black is used for the money (`Kartiv-Black SDF.asset`, with the `Kartiv-Black SDF Money`
 material for the outline and shadow). Kerah is not used.
@@ -80,7 +81,7 @@ Copied unchanged from `Assets/Incoming/` (which stays as the artists sent it, no
 | "עידו 1" Asset 47 | White speech bubble, tail bottom-left | `Assets/Art/Chat/Bubble White.png` | `Chat Bubble Left` prefab |
 | "עידו 1" Asset 46 | Green speech bubble, tail bottom-right | `Assets/Art/Chat/Bubble Green.png` | `Chat Bubble Right` prefab |
 | "עידו 1" Asset 45 | Cupid: a frog in a pink suit with a bow, and flying dollar bills | `Assets/Art/Tutorial/Cupid.png` | Tutorial prefab → Cupid; StartScreen prefab → Cupid (flying across) |
-| "דולרים" Asset 27@3x | Horizontal dollar bill | `Assets/Art/Tutorial/Dollar Bill.png` | Packed with `Effects/Star.png` into `Tutorial/Line Icons.png` / `Line Icons.asset` (TMP sprite asset): the icons after "money" and "rating" in Cupid's lines |
+| play screen/Asset 62 (was "דולרים" Asset 27@3x) | The new plain dollar bill, scaled to 149 px tall | `Assets/Art/Tutorial/Dollar Bill.png` | Packed with `Effects/Star.png` into `Tutorial/Line Icons.png` / `Line Icons.asset` (TMP sprite asset): the icons after "money" and "rating" in Cupid's lines |
 | "אימוגים" Asset 29–38, 40 | 11 emoji: skull, rainbow, flower, unimpressed, poop, blank stare, angry, hands over face, thumbs up, tongue out, heart eyes | `Assets/Art/Chat/Emoji/` | Both chat bubbles pick one at random (the list is on each prefab) |
 
 The effect prefabs are in `Assets/Prefabs/Effects/`; the "+" and "−" signs are Kartiv Black with
@@ -111,7 +112,7 @@ and `ref 2 icon.png` for the card, the second added by hand from the team; set u
 | Artists' file | What it is | In the project |
 |---|---|---|
 | play screen/Asset 56 | Red frame with an open middle and one top notch | `Board/Surround.png` |
-| play screen/Asset 10 | Pink scratched table | `Board/Table Scratched.png` (cut to the frame's opening) |
+| play screen/Asset 10 | Pink scratched table | Split for the parallax: `Board/Table Plain.png` (its pink, cut to the frame's opening) and `Board/Table Scratches.png` (the scratches alone, white on transparent, uncropped). `Board/Table Scratched.png` (the cut-out whole) is no longer used. |
 | play screen/Asset 24 | White card | `Cards/Card Frame.png` |
 | play screen/Asset 23 | Patience bar | `Cards/Patience Bar.png`, and its outline alone in `Patience Bar Outline.png` |
 | play screen/Asset 26–28 | Diamond, rectangle and circle, black | `Cards/Traits/Diamond, Rectangle, Circle.png`, made white to take the card's colour |
@@ -131,8 +132,8 @@ Not used yet:
 - **win/:** the "AWESOME / YOU'VE MADE ME RICH" panel with Cupids, stars and the "MAIN MENU" and
   "MAKE ME EVEN RICHER" buttons.
 - **play screen/:** the framed portraits (Asset 12–17; the frame is drawn in the game instead, so
-  all eleven characters match), the composed board (Asset 11), the star rows (Asset 7, 8), the
-  −money popup (Asset 57: money is never lost) and the plain bill (Asset 62).
+  all eleven characters match), the composed board (Asset 11), the star rows (Asset 7, 8) and the
+  −money popup (Asset 57: money is never lost).
 - **colors/:** the new palette: green `#00bc78`, dark green `#006143`, light blue `#5cc9ff`,
   yellow `#fcce08`, pink `#ff49a9`, orange `#ff9d00` and red `#ff0046`, an overlay of `#60001b`
   at 50%, and light green `#83ff9a`.

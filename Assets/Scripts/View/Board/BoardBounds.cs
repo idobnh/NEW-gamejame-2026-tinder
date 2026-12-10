@@ -49,6 +49,8 @@ namespace Jam.View
         /// <summary>The size on screen and the space cards are kept inside, easing toward TargetSize.</summary>
         public Vector2 Size { get; private set; }
 
+        /// <summary>The board's size at the start of a run, before any growth.</summary>
+        public Vector2 StartSize => SizeAt(0);
         /// <summary>Growth steps taken from the starting size.</summary>
         public int Step => step;
 
