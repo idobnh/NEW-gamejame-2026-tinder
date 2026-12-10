@@ -16,7 +16,8 @@ namespace Jam.Core
 
         /// <summary>
         /// Some trait on one card has the same shape or the same colour as some trait on the other,
-        /// whatever the trait counts. With one trait each, this is "share a shape or colour".
+        /// whatever the trait counts. Every card has one colour, so this is "same colour, or a
+        /// symbol in common".
         /// </summary>
         static bool ShareAShapeOrColour(IReadOnlyList<Trait> a, IReadOnlyList<Trait> b)
         {

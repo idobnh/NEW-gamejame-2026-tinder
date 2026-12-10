@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 513ae7d8b2fd1acf2aafb91ebd24a502
+guid: c8ea452d3a1450359ba3ba84ecc35dc4
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 7320591226543093059
-    second: Asset 29_0
+      213: -3624490688678364646
+    second: Ostrich_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -115,13 +115,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Asset 29_0
+      name: Ostrich_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
         width: 845
-        height: 846
+        height: 845
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 34531f33fe6f79560800000000000000
-      internalID: 7320591226543093059
+      spriteID: a1a7d990ce833bdc0800000000000000
+      internalID: -3624490688678364646
       vertices: []
       indices: 
       edges: []

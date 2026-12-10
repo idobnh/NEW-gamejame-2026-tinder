@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: c638496f2535433d08d1bc54e64d3afd
+guid: 7f3969d4c337c969cad6f710d0e8a7cd
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -8907113622360800896
-    second: Asset 28_0
+      213: 1094812419298378482
+    second: Bull_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -115,7 +115,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Asset 28_0
+      name: Bull_0
       rect:
         serializedVersion: 2
         x: 0
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 08144253a53936480800000000000000
-      internalID: -8907113622360800896
+      spriteID: 2f247f3481e813f00800000000000000
+      internalID: 1094812419298378482
       vertices: []
       indices: 
       edges: []

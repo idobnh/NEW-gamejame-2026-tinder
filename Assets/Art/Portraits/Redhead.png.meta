@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: b99de67e5da6a8e5cbaf0cafce88871a
+guid: c0d5b3b9a9cba754bb31916caf825531
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 3409720864748114984
-    second: Asset 32_0
+      213: -8764637683019418661
+    second: Redhead_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -115,13 +115,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Asset 32_0
+      name: Redhead_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
         width: 845
-        height: 846
+        height: 845
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 8249c8e9f03c15f20800000000000000
-      internalID: 3409720864748114984
+      spriteID: bd3ff9ed670cd5680800000000000000
+      internalID: -8764637683019418661
       vertices: []
       indices: 
       edges: []

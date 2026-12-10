@@ -26,8 +26,8 @@ namespace Jam.View
                  "restyle every card. An empty entry falls back to the shape sprite below, tinted with the colour.")]
         public TraitIconRow[] traitIcons = new TraitIconRow[3];
 
-        [Tooltip("Fallback tints in First, Second, Third order, for trait icons that have no sprite above. " +
-                 "Taken from the artists' icons.")]
+        [Tooltip("The card colours, in First, Second, Third order: each card has one, filling its portrait " +
+                 "window, and it tints any trait icon that has no sprite above. Taken from the artists' icons.")]
         public Color[] traitColors =
         {
             new Color32(29, 92, 160, 255),

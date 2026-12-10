@@ -121,13 +121,14 @@ team wants to tweak the game by hand in Unity, not only through code.
 Checked in this order:
 
 1. **Perfect:** both users have exactly the same set of traits.
-2. **Partial:** otherwise, if any trait on one card has the same shape or the same colour as any
-   trait on the other, whatever the trait counts. This is how single traits have always matched.
-3. **Bad:** no shape and no colour in common.
+2. **Partial:** otherwise, if the two cards are the same colour or have a symbol in common,
+   whatever the symbol counts. (In code: some trait on one card shares a shape or a colour with
+   some trait on the other.)
+3. **Bad:** different colours and no symbol in common.
 
 Changed on 2026-12-09, twice: first, different counts needed an identical trait in common; then
 every card was given the single-trait rule. Bad matches between multi-trait cards are now rare (a
-card with all three shapes, or all three colours, can never be a bad match).
+card with all three shapes can never be a bad match).
 
 **A partial match** refills both users and **they keep their traits**. It also moves each user
 down a **patience level**: High (green bar), Mid (orange) after 1 partial match, Low (red) after
@@ -144,7 +145,12 @@ the board. Changed on 2026-12-10: each user on the board used to earn 1$ a secon
 
 ### Traits
 
-- Users keep the traits they arrive with. Traits are picked evenly from all 9, without repeats.
+- **Each card has one colour**, picked evenly; all its symbols are in that colour, with no symbol
+  twice. So a 1-symbol card is any of the 9 traits, equally likely, and a 3-symbol card has all three
+  symbols. Changed on 2026-12-10: each symbol used to have its own colour. Watch in playtests:
+  multi-symbol cards match perfectly far more often now (any two 3-symbol cards of the same colour
+  are identical) and are almost never a bad match.
+- Users keep the traits they arrive with.
 - The starting board and early arrivals have 1 trait. Once 16 users have arrived in the run
   (`multiTraitAfterArrivals`, the starting board counts), each arrival has a 30% chance of 2 traits
   and a 10% chance of 3 (`twoTraitChance`, `threeTraitChance`).
@@ -152,6 +158,8 @@ the board. Changed on 2026-12-10: each user on the board used to earn 1$ a secon
   diamond**, each in **blue `#1d5ca0`, dark green `#275d47` and pink `#e865a7`** (First, Second,
   Third). Each of the 9 is its own sprite, set in `BoardConfig` → Trait Icons; an empty entry falls
   back to the generated shape tinted with Trait Colors. (Before the art: blue, orange, light purple.)
+- The card's colour also fills the window behind its portrait (`Card` → `Portrait Backdrop`, coloured
+  with `BoardConfig` → Trait Colors). The pink is the same pink as the board's surround.
 - The game is not adapted for colour blindness (decided 2026-12-09).
 - **The drag target outline is one light grey**, whatever the match would be: the player reads the
   traits, not a coloured hint. (It used to be teal, yellow or red by result.)
@@ -225,9 +233,10 @@ the board. Changed on 2026-12-10: each user on the board used to earn 1$ a secon
   their edges; a lone icon is 15% bigger.
 - Portraits: square PNGs in `Assets/Art/Portraits/`, with their own rounded frame. Dropping one in
   is enough (imported automatically and added to the portrait library). A portrait is never shown
-  on two cards at once. Six from the artists so far, on white backgrounds; only portraits directly
-  in the folder are used, so the coloured-background set in `Portraits/Colored Background/` is kept
-  but unused.
+  on two cards at once. Six from the artists so far, **with a transparent background** so the card's
+  colour shows behind them. Only portraits directly in the folder are used: the older white- and
+  coloured-background sets in `Portraits/White Background/` and `Portraits/Colored Background/` are
+  kept but unused.
 - Patience bar: its colour is the user's patience level, not how much time is left: green `#49c17a`
   (High), orange `#d15729` (Mid), red `#cc3932` (Low), the artists' colours. The colour stays the
   same as the bar drains.

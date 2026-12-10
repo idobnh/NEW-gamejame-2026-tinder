@@ -15,6 +15,9 @@ namespace Jam.View
         [SerializeField] private BoardConfig config;
         [SerializeField] private Transform artwork;
         [SerializeField] private SpriteRenderer portrait;
+        [Tooltip("Fills the portrait window behind the (transparent) portrait with the card's colour, " +
+                 "BoardConfig.traitColors. Hidden while a card shows a placeholder.")]
+        [SerializeField] private SpriteRenderer portraitBackdrop;
         [SerializeField] private GameObject placeholder;
         [SerializeField] private SpriteRenderer[] traitSlots;
         [SerializeField] private SpriteRenderer patienceFill;
@@ -81,6 +84,8 @@ namespace Jam.View
             shownPatience = user.Patience01;
             refillTime = lossTime = float.PositiveInfinity;
             motion.Snap(user.Id);
+            if (portraitBackdrop != null && user.Traits.Count > 0)
+                portraitBackdrop.color = config.traitColors[(int)user.Color];
             Refresh();
         }
 
@@ -198,6 +203,7 @@ namespace Jam.View
             portrait.sprite = sprite;
             portrait.color = portraitTint;
             placeholder.SetActive(sprite == null);
+            if (portraitBackdrop != null) portraitBackdrop.enabled = sprite != null;
             if (sprite == null) return;
 
             // Fill the window without stretching the artist's portrait.

@@ -28,6 +28,9 @@ namespace Jam.Core
         public int Id { get; }
         public IReadOnlyList<Trait> Traits => traits;
 
+        /// <summary>The card's colour: every trait on a card has the same one.</summary>
+        public TraitColor Color => traits[0].Color;
+
         /// <summary>Seconds of patience when full. Rolled once at spawn.</summary>
         public float PatienceDuration { get; }
 

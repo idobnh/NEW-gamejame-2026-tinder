@@ -13,7 +13,8 @@ notches are see-through. The art is pixel-identical to the first upload.
 
 | Artists' file | Size (px) | What it is | In the project | Used by |
 |---|---|---|---|---|
-| Asset 1–6 | 845×845 | Portraits with a rounded frame and a coloured background: red-haired person, turtle, monkey with a pipe, ostrich, rabbit, bull | `Assets/Art/Portraits/Colored Background/` | Not used (kept as an alternative). In use: the white-background versions with the same names directly in `Assets/Art/Portraits/`, which fill the portrait library automatically |
+| Asset 1–6 | 845×845 | Portraits with a rounded frame and a coloured background: red-haired person, turtle, monkey with a pipe, ostrich, rabbit, bull | `Assets/Art/Portraits/Colored Background/` | Not used (kept as an alternative) |
+| "עידו 1" Asset 3–8 | 845×845 | The same portraits with a **transparent background** (second drop, 2026-12-10): 3 rabbit, 4 turtle, 5 red-haired person (now in a green hoodie), 6 ostrich, 7 bull, 8 monkey | `Assets/Art/Portraits/Rabbit, Turtle, Redhead, Ostrich, Bull, Monkey.png` | **In use**: the portrait library (automatic). A white-background set in between is kept in `Portraits/White Background/`, unused |
 | Asset 7, 10, 13 | ~201×205 | Trait icon: ball, in blue, dark green, pink | `Assets/Art/Cards/Traits/Ball Blue, Ball Green, Ball Pink.png` | BoardConfig → Trait Icons → Circle |
 | Asset 8, 11, 14 | ~168×202 | Trait icon: cocktail glass, in blue, dark green, pink | `…/Cocktail Blue, Green, Pink.png` | Trait Icons → Square |
 | Asset 9, 12, 15 | ~233×202 | Trait icon: diamond in a hexagon, in blue, dark green, pink | `…/Diamond Blue, Green, Pink.png` | Trait Icons → Triangle |
@@ -26,7 +27,9 @@ notches are see-through. The art is pixel-identical to the first upload.
 | Asset 24 | 1143×209 | Five stars, off-white with a dark outline | `Assets/Art/Hud/Stars.png` | TopBar → Stars Empty (light green tint), Stars Fill (dark green tint) |
 | Asset 25 | 7746×4208 | Board table like Asset 21, with scratches (7 empty rows on top; its pivot is set so it lines up) | `Assets/Art/Board/Table Scratched.png` | Board → Table → Table Top |
 
-Also added: `Assets/Art/Generated/Patience Bar Fill.png`, a white rounded strip the size of the bar
+Also added: `Assets/Art/Generated/Portrait Backdrop.png`, the shape of the portraits' window (the
+part all six white-background portraits share, 3 px inside the frame line), tinted with the card's
+colour behind the portrait. And `Assets/Art/Generated/Patience Bar Fill.png`, a white rounded strip the size of the bar
 frame's inside, tinted with the patience colour. Not from the artists.
 
 Import settings: card pieces share 653 pixels per unit and board pieces 724, so each set lines up as
@@ -63,3 +66,11 @@ that the fonts may be shipped in a public build before they go into one.
 `Dating Start speedup` (3.2 s), `Dating Start Intense (fast)` (11.6 s). By their names: an intro,
 the main loop, a transition and a faster loop for the late game. All four are on the Audio prefab;
 see the Audio section of `DESIGN-DECISIONS.md` for when each plays.
+
+## Second drop (2026-12-10), not used yet
+
+Only the six transparent portraits from the "עידו 1" folder are in the game. The rest stays in
+`Assets/Incoming/` (not committed), probably for the start screen and the tutorial in
+`start screen tutorial.txt`: black trait icons (ball, cocktail, and the diamond in a triangle
+instead of a hexagon), stars, hearts, speech bubbles, Cupid, a pink panel, a long bar, emoji,
+dollar bills, and a title-screen reference ("MISMATCH").

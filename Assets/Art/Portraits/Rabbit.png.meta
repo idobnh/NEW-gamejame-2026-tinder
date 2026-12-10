@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 613e1cb27a37816e98575cdb4631962d
+guid: 61bd28b3c9d83f2498f0a9358ba7c46b
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -7081954927038844286
-    second: Asset 27_0
+      213: 5110612511535974256
+    second: Rabbit_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -115,7 +115,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Asset 27_0
+      name: Rabbit_0
       rect:
         serializedVersion: 2
         x: 0
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 282b5820487d7bd90800000000000000
-      internalID: -7081954927038844286
+      spriteID: 077c4c6800b8ce640800000000000000
+      internalID: 5110612511535974256
       vertices: []
       indices: 
       edges: []
