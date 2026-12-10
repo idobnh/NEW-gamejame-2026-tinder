@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace Jam.View
 {
     /// <summary>
-    /// The HUD in the table's notches: reputation as stars in the top pill, money in the bottom pill.
+    /// The HUD in the table's top notch: reputation as stars in the left pill, money in the right pill.
     /// On the TopBar prefab; the HudView calls Bind on every new run and Show every frame. Each pill
     /// follows its anchor on the table (BoardBounds), so it sits in its notch at every board size and
     /// window shape. Needs a Screen Space - Overlay canvas.
@@ -15,9 +15,9 @@ namespace Jam.View
     {
         [Tooltip("Falls back to the BoardBounds in the scene when empty.")]
         [SerializeField] BoardBounds board;
-        [Tooltip("Placed over the table's top pill anchor and scaled to its width.")]
+        [Tooltip("Placed over the table's stars pill anchor and scaled to its width.")]
         [SerializeField] RectTransform starsPill;
-        [Tooltip("Placed over the table's bottom pill anchor and scaled to its width.")]
+        [Tooltip("Placed over the table's money pill anchor and scaled to its width.")]
         [SerializeField] RectTransform moneyPill;
         [SerializeField] TMP_Text money;
 
@@ -108,8 +108,8 @@ namespace Jam.View
             if (view == null) view = Camera.main;
             if (board == null || view == null) return;
 
-            Place(starsPill, board.TopPillAnchor, Vector2.Lerp(Vector2.one, pulseScale, pulse));
-            Place(moneyPill, board.BottomPillAnchor, Vector2.one);
+            Place(starsPill, board.StarsPillAnchor, Vector2.Lerp(Vector2.one, pulseScale, pulse));
+            Place(moneyPill, board.MoneyPillAnchor, Vector2.one);
 
             if (starsGroup == null && starsPill != null) starsGroup = starsPill.GetComponent<CanvasGroup>();
             if (moneyGroup == null && moneyPill != null) moneyGroup = moneyPill.GetComponent<CanvasGroup>();

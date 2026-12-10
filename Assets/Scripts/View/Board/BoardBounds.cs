@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Jam.View
 {
@@ -28,10 +29,12 @@ namespace Jam.View
         [Tooltip("Areas cards are pushed out of, such as the notches the HUD pills sit in: children of the table, " +
                  "positioned at the area's centre and scaled to its size. Shown as gizmos.")]
         [SerializeField] private Transform[] keepOut = System.Array.Empty<Transform>();
-        [Tooltip("Where the reputation pill sits: a child of the table, scaled to the pill's width and height.")]
-        [SerializeField] private Transform topPillAnchor;
-        [Tooltip("Where the money pill sits: a child of the table, scaled to the pill's width and height.")]
-        [SerializeField] private Transform bottomPillAnchor;
+        [Tooltip("Where the reputation pill sits (the left of the top notch): a child of the table, scaled to the pill's width and height.")]
+        [FormerlySerializedAs("topPillAnchor")]
+        [SerializeField] private Transform starsPillAnchor;
+        [Tooltip("Where the money pill sits (the right of the top notch): a child of the table, scaled to the pill's width and height.")]
+        [FormerlySerializedAs("bottomPillAnchor")]
+        [SerializeField] private Transform moneyPillAnchor;
 
         private BoardView board;
         private CardDragger dragger;
@@ -55,8 +58,8 @@ namespace Jam.View
         /// <summary>Whether one more growth step would keep trait icons readable.</summary>
         public bool CanGrow => Config.TraitIconPixels(FramedSize(SizeAt(step + 1))) >= Config.minTraitIconPixels;
 
-        public Transform TopPillAnchor => topPillAnchor;
-        public Transform BottomPillAnchor => bottomPillAnchor;
+        public Transform StarsPillAnchor => starsPillAnchor;
+        public Transform MoneyPillAnchor => moneyPillAnchor;
 
         /// <summary>The area the camera shows for a board this size: the surround, or the table without one.</summary>
         public Vector2 FramedSize(Vector2 boardSize)
@@ -220,7 +223,7 @@ namespace Jam.View
             foreach (var area in keepOut)
                 if (area != null) Gizmos.DrawWireCube(area.position, area.lossyScale);
             Gizmos.color = Color.green;
-            foreach (var anchor in new[] { topPillAnchor, bottomPillAnchor })
+            foreach (var anchor in new[] { starsPillAnchor, moneyPillAnchor })
                 if (anchor != null) Gizmos.DrawWireCube(anchor.position, anchor.lossyScale);
         }
     }

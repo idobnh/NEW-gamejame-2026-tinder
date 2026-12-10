@@ -62,13 +62,19 @@ namespace Jam.View
         [SerializeField] private int spotlightSortingOrder = 31000;
 
         [Header("Patience bar")]
-        [Tooltip("Bar colour at the High patience level. The colour shows the user's level, not the time left: " +
+        [Tooltip("Colour of the patience left at the High patience level. The colour shows the user's level, not the time left: " +
                  "partial matches move a user down a level, and each level drains at its own speed (GameConfig).")]
         [SerializeField] private Color patienceHigh = new Color32(0x49, 0xC1, 0x7A, 255);
         [Tooltip("Bar colour at the Mid patience level.")]
         [SerializeField] private Color patienceMid = new Color32(0xD1, 0x57, 0x29, 255);
         [Tooltip("Bar colour at the Low patience level.")]
         [SerializeField] private Color patienceLow = new Color32(0xCC, 0x39, 0x32, 255);
+        [Tooltip("The patience left sits at the bar's right end and shrinks toward it (the artists' card); " +
+                 "off, it sits at the left end.")]
+        [SerializeField] private bool patienceFromRight = true;
+        [Tooltip("A thin line at the edge between the patience left and the part used up. Optional; a sibling " +
+                 "of the fill, so it moves with it.")]
+        [SerializeField] private Transform patienceDivider;
         [Tooltip("Shows the part of the bar a bad match just took away.")]
         [SerializeField] private SpriteRenderer patienceLoss;
         [Tooltip("Seconds a refill takes to fill the bar.")]
@@ -301,11 +307,26 @@ namespace Jam.View
             return height * size.x / size.y;
         }
 
-        public void SetPatience(float fraction) => PlaceSegment(patienceFill, 0f, Mathf.Clamp01(fraction));
+        public void SetPatience(float fraction)
+        {
+            fraction = Mathf.Clamp01(fraction);
+            PlaceSegment(patienceFill, 0f, fraction);
+            if (patienceDivider == null) return;
+            bool show = fraction > 0f && fraction < 1f;
+            if (patienceDivider.gameObject.activeSelf != show) patienceDivider.gameObject.SetActive(show);
+            float edge = (patienceFromRight ? 1f - fraction : fraction) - 0.5f;
+            float length = patienceFill.drawMode == SpriteDrawMode.Simple ? 1f : patienceFullSize.x;
+            var position = patienceDivider.localPosition;
+            patienceDivider.localPosition = new Vector3(edge * length, position.y, position.z);
+        }
 
-        /// <summary>Stretches a bar piece over [from, to] of the bar's length, anchored to the bar's left end.</summary>
+        /// <summary>
+        /// Stretches a bar piece over [from, to] of the patience (0 = none, 1 = full): measured from the
+        /// bar's right end with Patience From Right, else from its left end.
+        /// </summary>
         private void PlaceSegment(SpriteRenderer piece, float from, float to)
         {
+            if (patienceFromRight) (from, to) = (1f - to, 1f - from);
             float length = to - from, middle = (from + to) * 0.5f - 0.5f;
             if (piece.drawMode == SpriteDrawMode.Simple)
             {

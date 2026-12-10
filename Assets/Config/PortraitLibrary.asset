@@ -13,7 +13,12 @@ MonoBehaviour:
   m_Name: PortraitLibrary
   m_EditorClassIdentifier: Jam.View::Jam.View.PortraitLibrary
   portraits:
+  - {fileID: 21300000, guid: a3e95fa865d93e4ed8f48408766f19ed, type: 3}
   - {fileID: 21300000, guid: 7f3969d4c337c969cad6f710d0e8a7cd, type: 3}
+  - {fileID: 21300000, guid: 1c7a3b8fcac92400e8d86b2c1b975c39, type: 3}
+  - {fileID: 21300000, guid: 7a94d26f23c0e92e2913434941ad48c2, type: 3}
+  - {fileID: 21300000, guid: 25ec870b3fbb592a294ba179f58844d9, type: 3}
+  - {fileID: 21300000, guid: bffc83bec4bbd74e5bf3386aacd5c3f1, type: 3}
   - {fileID: 21300000, guid: e57ba8520452af05eb4361aa7ddc412a, type: 3}
   - {fileID: 21300000, guid: c8ea452d3a1450359ba3ba84ecc35dc4, type: 3}
   - {fileID: 21300000, guid: 61bd28b3c9d83f2498f0a9358ba7c46b, type: 3}

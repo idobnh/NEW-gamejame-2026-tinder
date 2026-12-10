@@ -18,25 +18,25 @@ namespace Jam.View
         }
 
         [Header("Cards")]
-        [Tooltip("Matches the card frame art (931 x 1306 px). The Card prefab's artwork is laid out for this size.")]
-        public Vector2 cardSize = new Vector2(1.4257f, 2f);
+        [Tooltip("The card with its patience bar below it (931 x 1241 px of the artists' card at 653 px per unit). " +
+                 "The Card prefab's artwork is laid out for this size.")]
+        public Vector2 cardSize = new Vector2(1.4257f, 1.9005f);
 
-        [Tooltip("The artists' trait icons: a row per shape (Circle = ball, Square = cocktail, Triangle = diamond) " +
-                 "and a sprite per colour (First = blue, Second = green, Third = pink). Drop a new sprite here to " +
-                 "restyle every card. An empty entry falls back to the shape sprite below, tinted with the colour.")]
+        [Tooltip("Optional finished icons: a row per shape and a sprite per colour. Empty (the current art), every " +
+                 "card uses the white shape sprites below, tinted with its colour.")]
         public TraitIconRow[] traitIcons = new TraitIconRow[3];
 
-        [Tooltip("The card colours, in First, Second, Third order: each card has one, filling its portrait " +
-                 "window, and it tints any trait icon that has no sprite above. Taken from the artists' icons.")]
+        [Tooltip("The card colours, in First, Second, Third order (blue, yellow, pink, from the artists' palette): " +
+                 "each card has one, filling its portrait window and tinting its shapes.")]
         public Color[] traitColors =
         {
-            new Color32(29, 92, 160, 255),
-            new Color32(39, 93, 71, 255),
-            new Color32(232, 101, 167, 255)
+            new Color32(0x5C, 0xC9, 0xFF, 255),
+            new Color32(0xFC, 0xCE, 0x08, 255),
+            new Color32(0xFF, 0x49, 0xA9, 255)
         };
 
-        [Tooltip("Fallback shape sprites in Circle, Square, Triangle order, tinted with the colours above. " +
-                 "Jam > Generate Shape Sprites draws them into Assets/Art/Generated.")]
+        [Tooltip("White shape sprites in Circle, Square, Triangle order (the artists' circle, rectangle and " +
+                 "diamond, Assets/Art/Cards/Traits), tinted with the card's colour.")]
         public Sprite[] traitSprites = new Sprite[3];
 
         [Tooltip("Below this share of its patience a card tilts back and forth and the about-to-leave sound plays.")]

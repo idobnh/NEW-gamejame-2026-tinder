@@ -145,11 +145,11 @@ the board. Changed on 2026-12-10: each user on the board used to earn 1$ a secon
 cards slide side by side with a gap between them, and speech bubbles with emoji appear one under
 another in the gap, like a message thread: the dropped card speaks first, each card's bubbles lean
 toward it and point at it (white on the left, green on the right). Until the chat ends both cards
-are greyed, can't be picked up or dropped on, and don't lose patience; the pair holds still and
+are tinted dark wine (`#60001b` at 50%, from the artists' palette), can't be picked up or dropped on, and don't lose patience; the pair holds still and
 other cards are pushed out of its space. Then the bubbles go and the cards are back on the board as
 usual. Set it to 0 to turn chatting off. Added on 2026-12-10. Tuning: the gap is on the Board
 (`CardSeparation` → Chat Gap), the thread layout on the Effects prefab (`CardEffects` → Partial: chat),
-the grey on the Card prefab (`Locked Tint`, and `CardView` → Locked).
+the tint on the Card prefab (`Locked Tint`, and `CardView` → Locked).
 
 **What each event shows** (the `Effects` prefab, art from the artists' second drop):
 
@@ -171,12 +171,16 @@ the grey on the Card prefab (`Locked Tint`, and `CardView` → Locked).
 - The starting board and early arrivals have 1 trait. Once 16 users have arrived in the run
   (`multiTraitAfterArrivals`, the starting board counts), each arrival has a 30% chance of 2 traits
   and a 10% chance of 3 (`twoTraitChance`, `threeTraitChance`).
-- Traits are drawn with the artists' icons: **Circle = ball, Square = cocktail glass, Triangle =
-  diamond**, each in **blue `#1d5ca0`, dark green `#275d47` and pink `#e865a7`** (First, Second,
-  Third). Each of the 9 is its own sprite, set in `BoardConfig` → Trait Icons; an empty entry falls
-  back to the generated shape tinted with Trait Colors. (Before the art: blue, orange, light purple.)
+- Traits are flat shapes in the card's colour (the artists' restyled card, 2026-12-10): **Circle =
+  circle, Square = tall rectangle, Triangle = diamond**, in **blue `#5cc9ff`, yellow `#fcce08` and
+  pink `#ff49a9`** (First, Second, Third, from the artists' palette). The shapes are white sprites in
+  `Assets/Art/Cards/Traits/` (`BoardConfig` → Trait Sprites) tinted with `BoardConfig` → Trait
+  Colors; Trait Icons is left empty (it takes finished per-colour icons, if the art ever has them).
+  The diamond is drawn a little shorter than the others, as in the reference. (Before: ball,
+  cocktail glass and diamond icons in blue, dark green and pink; before the art: blue, orange,
+  light purple.)
 - The card's colour also fills the window behind its portrait (`Card` → `Portrait Backdrop`, coloured
-  with `BoardConfig` → Trait Colors). The pink is the same pink as the board's surround.
+  with `BoardConfig` → Trait Colors).
 - The game is not adapted for colour blindness (decided 2026-12-09).
 - **The drag target outline is one light grey**, whatever the match would be: the player reads the
   traits, not a coloured hint. (It used to be teal, yellow or red by result.)
@@ -231,50 +235,61 @@ the grey on the Card prefab (`Locked Tint`, and `CardView` → Locked).
 - Cards are kept inside the size the table has eased to, not the size it is heading for, so a card
   is never off the visible table while it grows or shrinks.
 - **The player cannot zoom or pan.**
-- Zoom-out stops before trait icons drop below 28 px at 1080p. After that the board stops growing
+- Zoom-out stops before trait icons drop below 19 px at 1080p (`minTraitIconPixels`; it was 28 with
+  the bigger icons, lowered with the flat shapes so the board's largest size stays the same). After that the board stops growing
   and new cards go to the least crowded spot.
 - New cards appear at a random free spot, away from the mouse pointer.
-- **Look (the artists' board reference, `Assets/Art/Reference/Board layout.png`):** a light pink
-  table (the scratched version, `Table Scratched.png`) inside a dark pink surround, with a notch at
-  the top and bottom centre for the HUD pills. The table art is one object (`Board` → `Table`)
-  scaled evenly to cover the board, so it keeps its proportions as the board grows; the camera fits
-  the surround to the window and its background is the surround's pink, so other window shapes blend
-  in. Swap any sprite on `Table`'s children to restyle it.
-- Cards are kept out of the notches (`BoardBounds` → Keep Out: `Top Notch`, `Bottom Notch`, shown as
-  red gizmos), so the HUD pills never hide a card.
+- **Look (the artists' restyled board, `Incoming/assets new/play screen/ref 2.png`, 2026-12-10):** a
+  pink scratched table (`Table Scratched.png`, `#ffadef`) inside a red frame (`Surround.png`,
+  `#ff0046`) with one notch at the top centre holding both HUD pills. The frame's middle is open and
+  it is drawn over the table (the table is cut to the opening). The table art is one object (`Board`
+  → `Table`) scaled evenly to cover the board, so it keeps its proportions as the board grows; the
+  camera fits the frame to the window and its background is the frame's red, so other window shapes
+  blend in. Swap any sprite on `Table`'s children to restyle it. (Before: a dark pink surround with a
+  notch at the top and the bottom.)
+- Cards are kept out of the notch (`BoardBounds` → Keep Out: `Top Notch`, shown as a red gizmo), so
+  the HUD pills never hide a card.
 
 ## Cards (doc 4)
 
-- Laid out as in the artists' card reference (`Assets/Art/Reference/Card layout.png`): the card frame
-  (931×1306 px, so `cardSize` is 1.4257 × 2), a square portrait at the top, a row of 1–3 trait icons
-  and the patience bar. The artists drew every card piece at one scale, so the prefab places them as
-  drawn. Icons in the row are all one height, keep their own widths and have even gaps between
-  their edges; a lone icon is 15% bigger.
-- Portraits: square PNGs in `Assets/Art/Portraits/`, with their own rounded frame. Dropping one in
-  is enough (imported automatically and added to the portrait library). A portrait is never shown
-  on two cards at once. Six from the artists so far, **with a transparent background** so the card's
-  colour shows behind them. Only portraits directly in the folder are used: the older white- and
-  coloured-background sets in `Portraits/White Background/` and `Portraits/Colored Background/` are
-  kept but unused.
-- Patience bar: its colour is the user's patience level, not how much time is left: green `#49c17a`
-  (High), orange `#d15729` (Mid), red `#cc3932` (Low), the artists' colours. The colour stays the
-  same as the bar drains.
+- Laid out as in the artists' restyled card (`Incoming/assets new/play screen/ref 2 icon.png`,
+  2026-12-10): a white card (931×1115 px) with a framed square portrait window on the card's colour,
+  a row of 1–3 flat shapes below it, and the patience bar **under the card**, outside it (930×109 px,
+  17 px below). Together 931×1241 px at 653 px a unit, so `cardSize` is 1.4257 × 1.9005. The prefab
+  places each piece as drawn (`AgentScripts/BuildPlayScreen.cs` holds the measurements). Shapes in
+  the row are all one height, keep their own widths and have even gaps between their edges; a lone
+  shape is 15% bigger. The dashed match-target outline goes round the card and its bar.
+- Portraits: square PNGs in `Assets/Art/Portraits/`, **with a transparent background**, shown in a
+  rounded window (`Portrait Window.png`, also the mask that clips them) with a dark outline drawn
+  over them (`Portrait Frame.png`), so every portrait looks the same whatever its own framing.
+  Dropping one in is enough (imported automatically and added to the portrait library). A portrait
+  is never shown on two cards at once. Eleven from the artists: the first six and five new ones
+  (Curly, Giraffe — his head is out of frame on purpose —, Beanie, Covered Ears, Glasses). Only
+  portraits directly in the folder are used: the older white- and coloured-background sets in
+  `Portraits/White Background/` and `Portraits/Colored Background/` are kept but unused.
+- Patience bar: the patience left is the coloured part at the **right** end, shrinking toward it
+  over a dark green track (`#006143`), with a dark line at its edge (`CardView` → Patience From
+  Right, Patience Divider). Its colour is the user's patience level, not how much time is left:
+  green `#00bc78` (High), orange `#ff9d00` (Mid), red `#ff0046` (Low), from the artists' palette.
+  The colour stays the same as the bar drains.
 - A card about to leave (below 20% patience) wiggles slightly back and forth, about 3° each way,
   faster as it runs out (sliders on the Card prefab's CardMotion). No colour: the red pulsing frame
   it used to have gave too much away.
 
 ## HUD
 
-- As in the artists' board reference: **only the reputation stars (top notch) and the money (bottom
-  notch)**. Users, time and income are no longer shown during play; the game-over screen still has
+- As in the artists' board reference: **only the reputation stars and the money, side by side in the
+  top notch** (stars on the left). Users, time and income are no longer shown during play; the game-over screen still has
   the time survived and the run breakdown.
-- Five stars, dark green filled over light green empty. Each star is a fifth of reputation and fills
+- Five stars, gold filled over white empty (the artists' stars, laid out as two matching rows:
+  `Hud/Stars Gold.png`, `Hud/Stars Empty.png`). Each star is a fifth of reputation and fills
   smoothly, so every loss shows (70 reputation is three and a half stars). The pill swells briefly
   when reputation changes.
-- Money is written with the sign after the number (`400$`), everywhere, in Kartiv Black (green, black
-  outline and drop shadow).
+- Money is written with the sign after the number (`400$`), everywhere. In the pill it is in the
+  artists' numbers font, Almoni Tzar Light (`Assets/Fonts/Almoni Tzar Light.otf`, a commercial font
+  the team may use and ship, confirmed 2026-12-10), dark ink on the white pill.
 - The pills follow anchors on the table (`Stars Pill Anchor`, `Money Pill Anchor`), so they stay in
-  the notches at every board size and window shape.
+  the notch at every board size and window shape.
 
 ## Start screen
 
@@ -285,6 +300,9 @@ the grey on the Card prefab (`Locked Tint`, and `CardView` → Locked).
   only when the player clicks anywhere, or presses Enter or Space. The click also lets the browser
   play sound, so the opening music starts with the run.
 - The tutorial and Replay Tutorial don't go through it: any new run hides it.
+- Cupid (the tutorial's art) flies back and forth in front of the guy, 600 px to each side, at
+  250 px a second on average (`StartScreenView` → Cupid Speed), slowing into each end and turning round to face the way he flies,
+  with a small bob. Fades in once the guy has risen. Settings: `StartScreenView` → Cupid.
 - Motion: the guy rises in and bobs gently, the title pops in, "CLICK TO START" blinks; on the click
   everything fades out (0.35 s) and the run starts. All on unscaled time, as the tutorial changes
   `Time.timeScale`. The timings are on the prefab's `StartScreenView`.
