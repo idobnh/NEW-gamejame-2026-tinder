@@ -286,7 +286,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
-  m_BackGroundColor: {r: 0.9098039, g: 0.39607844, b: 0.654902, a: 1}
+  m_BackGroundColor: {r: 1, g: 0, b: 0.27450982, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -481,9 +481,21 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2041251764152613460, guid: 0b82f0c4d0c5fa127a3b9d680c4aa765, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 796
+      objectReference: {fileID: 0}
+    - target: {fileID: 2041251764152613460, guid: 0b82f0c4d0c5fa127a3b9d680c4aa765, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -1008
+      objectReference: {fileID: 0}
     - target: {fileID: 3532315706558734354, guid: 0b82f0c4d0c5fa127a3b9d680c4aa765, type: 3}
       propertyPath: m_Name
       value: StartScreen
+      objectReference: {fileID: 0}
+    - target: {fileID: 5571219544485667509, guid: 0b82f0c4d0c5fa127a3b9d680c4aa765, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -13
       objectReference: {fileID: 0}
     - target: {fileID: 7115753620200703359, guid: 0b82f0c4d0c5fa127a3b9d680c4aa765, type: 3}
       propertyPath: m_AnchorMax.x
@@ -588,7 +600,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 874480370}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6636ecce57b48aa8881bfe774414c873, type: 3}
   m_Name: 
@@ -1546,7 +1558,7 @@ PrefabInstance:
       objectReference: {fileID: 2045171831}
     - target: {fileID: 2422363416592736125, guid: 94470e9fdd0345bc3baf463f745043c4, type: 3}
       propertyPath: m_fontColor32.rgba
-      value: 4286491229
+      value: 4280229663
       objectReference: {fileID: 0}
     - target: {fileID: 2422363416592736125, guid: 94470e9fdd0345bc3baf463f745043c4, type: 3}
       propertyPath: m_TextStyleHashCode

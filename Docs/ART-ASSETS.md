@@ -79,7 +79,7 @@ Copied unchanged from `Assets/Incoming/` (which stays as the artists sent it, no
 | "דולרים" Asset 26 | Dollar bill | `Assets/Art/Effects/Money.png` | `Money Gain` prefab (partial match) |
 | "עידו 1" Asset 47 | White speech bubble, tail bottom-left | `Assets/Art/Chat/Bubble White.png` | `Chat Bubble Left` prefab |
 | "עידו 1" Asset 46 | Green speech bubble, tail bottom-right | `Assets/Art/Chat/Bubble Green.png` | `Chat Bubble Right` prefab |
-| "עידו 1" Asset 45 | Cupid: a frog in a pink suit with a bow, and flying dollar bills | `Assets/Art/Tutorial/Cupid.png` | Tutorial prefab → Cupid |
+| "עידו 1" Asset 45 | Cupid: a frog in a pink suit with a bow, and flying dollar bills | `Assets/Art/Tutorial/Cupid.png` | Tutorial prefab → Cupid; StartScreen prefab → Cupid (flying across) |
 | "דולרים" Asset 27@3x | Horizontal dollar bill | `Assets/Art/Tutorial/Dollar Bill.png` | Packed with `Effects/Star.png` into `Tutorial/Line Icons.png` / `Line Icons.asset` (TMP sprite asset): the icons after "money" and "rating" in Cupid's lines |
 | "אימוגים" Asset 29–38, 40 | 11 emoji: skull, rainbow, flower, unimpressed, poop, blank stare, angry, hands over face, thumbs up, tongue out, heart eyes | `Assets/Art/Chat/Emoji/` | Both chat bubbles pick one at random (the list is on each prefab) |
 
@@ -104,14 +104,35 @@ In use so far, the start screen (`Assets/Art/Start/`, `StartScreen` prefab):
 | start/Asset 3 | A guy in a green hoodie tapping his phone, cut at the bottom | `Start Character.png` (stands on the screen's bottom edge) |
 | start/Asset 4 | "CLICK TO START", white | `Click To Start.png` |
 
+In use since 2026-12-10, the restyled play screen (references `play screen/ref 2.png` for the board
+and `ref 2 icon.png` for the card, the second added by hand from the team; set up by
+`AgentScripts/BuildPlayScreen.cs`):
+
+| Artists' file | What it is | In the project |
+|---|---|---|
+| play screen/Asset 56 | Red frame with an open middle and one top notch | `Board/Surround.png` |
+| play screen/Asset 10 | Pink scratched table | `Board/Table Scratched.png` (cut to the frame's opening) |
+| play screen/Asset 24 | White card | `Cards/Card Frame.png` |
+| play screen/Asset 23 | Patience bar | `Cards/Patience Bar.png`, and its outline alone in `Patience Bar Outline.png` |
+| play screen/Asset 26–28 | Diamond, rectangle and circle, black | `Cards/Traits/Diamond, Rectangle, Circle.png`, made white to take the card's colour |
+| play screen/Asset 9 | Pill | `Hud/Pill.png` |
+| play screen/Asset 5, 6 | Star, white and gold | `Hud/Stars Empty.png`, `Hud/Stars Gold.png` (five in a row) |
+| play screen/Asset 58–60 | −star, +money, +star | `Effects/Star Loss.png`, `Money Gain.png`, `Star Gain.png` |
+| play screen/Asset 67–71 | Five new characters | `Portraits/Curly, Giraffe, Beanie, Covered Ears, Glasses.png` |
+| fonts/מספרים.otf | Almoni Tzar AAA Light, the numbers font | `Fonts/Almoni Tzar Light.otf` |
+
+Drawn to match: `Cards/Portrait Window.png` and `Portrait Frame.png` (the portrait window and its
+outline, as in the framed portraits Asset 12–17) and `Cards/Patience Bar Inner.png` (the inside of
+the bar). The palette (`colors/`) is in use as described in DESIGN-DECISIONS (cards, patience bar,
+frame, busy tint).
+
 Not used yet:
 - **start/:** three dollar bills (Asset 20–22) and the frog Cupid, with and without bills (33, 34).
 - **win/:** the "AWESOME / YOU'VE MADE ME RICH" panel with Cupids, stars and the "MAIN MENU" and
   "MAKE ME EVEN RICHER" buttons.
-- **play screen/:**
-  - The restyled board: red surround and pink table, with both pills in the top notch.
-  - New stars, the portraits in dark-outlined frames, and a patience bar under the card.
-  - Black trait shapes and speech bubbles.
+- **play screen/:** the framed portraits (Asset 12–17; the frame is drawn in the game instead, so
+  all eleven characters match), the composed board (Asset 11), the star rows (Asset 7, 8), the
+  −money popup (Asset 57: money is never lost) and the plain bill (Asset 62).
 - **colors/:** the new palette: green `#00bc78`, dark green `#006143`, light blue `#5cc9ff`,
   yellow `#fcce08`, pink `#ff49a9`, orange `#ff9d00` and red `#ff0046`, an overlay of `#60001b`
   at 50%, and light green `#83ff9a`.
