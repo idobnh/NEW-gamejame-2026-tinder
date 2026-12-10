@@ -320,7 +320,7 @@ namespace Jam.View
 
                 TutorialStep.PartialDialogue =>
                     "It won't last. Perfect! " +
-                    "Two paying customers retained!",
+                    $"That's {Format.Money(state.PartialMatchReward)} for their date!",
 
                 TutorialStep.ChurnDialogue =>
                     "They got tired of waiting and quit!\n" +

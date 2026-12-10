@@ -36,7 +36,8 @@ namespace Jam.Core
 
         public IReadOnlyList<User> Users => users;
         public double Money { get; private set; }
-        public float IncomePerSecond => users.Count * config.revenuePerUserPerSecond;
+        public float IncomePerSecond => 0f;
+        public float PartialMatchReward => config.partialMatchReward;
         public float Reputation { get; private set; }
         public float MaxReputation => config.maxReputation;
 
@@ -103,7 +104,6 @@ namespace Jam.Core
 
             if (TickTutorial(deltaTime)) return;
             Elapsed += deltaTime;
-            Money += IncomePerSecond * (double)deltaTime;
 
             DrainPatience(deltaTime);
             if (IsOver)
@@ -168,6 +168,7 @@ namespace Jam.Core
                     break;
 
                 case MatchResult.Partial:
+                    Money += config.partialMatchReward;
                     // Both keep their traits.
                     Refill(a);
                     Refill(b);

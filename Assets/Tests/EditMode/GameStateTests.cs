@@ -248,15 +248,34 @@ namespace Jam.Core.Tests
         // ---- Economy and spawning ----
 
         [Test]
-        public void Tick_EarnsMoneyPerUserPerSecond()
+        public void Tick_DoesNotEarnPassiveMoney()
         {
             var state = StartedState();
 
             state.Tick(2f);
 
-            Assert.That(state.IncomePerSecond, Is.EqualTo(config.startingUsers * config.revenuePerUserPerSecond));
-            Assert.That(state.Money, Is.EqualTo(2d * config.startingUsers * config.revenuePerUserPerSecond).Within(1e-4));
+            Assert.That(state.IncomePerSecond, Is.Zero);
+            Assert.That(state.Money, Is.Zero);
             Assert.That(state.Elapsed, Is.EqualTo(2f));
+        }
+
+        [Test]
+        public void PartialMatch_PaysOnceAndOtherResultsDoNotPay()
+        {
+            var state = StartedState();
+            var a = state.SpawnUser(new[] { new Trait(Shape.Circle, TraitColor.First) });
+            var b = state.SpawnUser(new[] { new Trait(Shape.Triangle, TraitColor.First) });
+            var perfect = state.SpawnUser(new[] { new Trait(Shape.Circle, TraitColor.First) });
+            var bad = state.SpawnUser(new[] { new Trait(Shape.Square, TraitColor.Second) });
+            Assert.That(state.TryMatch(a, b).Value.Result, Is.EqualTo(MatchResult.Partial));
+            Assert.That(state.Money, Is.EqualTo(10d));
+            state.Tick(1);
+            Assert.That(state.Money, Is.EqualTo(10d));
+            state.TryMatch(a, bad);
+            state.TryMatch(a, perfect);
+            Assert.That(state.Money, Is.EqualTo(10d));
+            state.TryMatch(a, b);
+            Assert.That(state.Money, Is.EqualTo(10d));
         }
 
         [Test]

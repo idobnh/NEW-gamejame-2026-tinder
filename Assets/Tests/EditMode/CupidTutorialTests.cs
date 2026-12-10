@@ -56,9 +56,9 @@ namespace Jam.Core.Tests
             Assert.AreEqual(2, state.Users.Count);
             Assert.AreEqual(MatchResult.Partial, state.Preview(state.Users[0], state.Users[1]));
             Assert.AreEqual(0f, state.Elapsed);
-            Assert.AreEqual(0d, state.Money);
+            Assert.AreEqual(10d, state.Money);
             state.Tick(0.1f);
-            Assert.Greater(state.Money, 0d);
+            Assert.AreEqual(10d, state.Money);
         }
 
         [TestCase(true)]

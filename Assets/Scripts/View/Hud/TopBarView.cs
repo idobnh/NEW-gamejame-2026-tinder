@@ -93,7 +93,7 @@ namespace Jam.View
 
         public void Show(GameState state)
         {
-            money.text = $"{Format.Money(state.Money)}  <size=50%>+{Format.Money(state.IncomePerSecond)}/s</size>";
+            money.text = Format.Money(state.Money);
             starsGroup.alpha = state.Tutorial == TutorialStep.PartialDialogue || state.Tutorial == TutorialStep.BurnoutDialogue ? 0.22f : 1f;
             moneyGroup.alpha = state.Tutorial == TutorialStep.ChurnDialogue || state.Tutorial == TutorialStep.BurnoutDialogue ? 0.22f : 1f;
 
