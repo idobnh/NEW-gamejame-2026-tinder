@@ -14,6 +14,7 @@ namespace Jam.View
     public sealed class GameManager : MonoBehaviour
     {
         const string HighScoreKey = "HighScore";
+        const string BestTimeKey = "BestTime";
         const string TutorialKey = "Tutorial";
 
         [SerializeField] GameConfig config;
@@ -62,10 +63,28 @@ namespace Jam.View
         /// <summary>The run that just ended beat the previous best.</summary>
         public bool IsNewHighScore { get; private set; }
 
+        /// <summary>The longest any finished run lasted, in seconds, this one included once it ends.</summary>
+        public float BestTime { get; private set; }
+
+        /// <summary>The run that just ended lasted longer than any before it.</summary>
+        public bool IsNewBestTime { get; private set; }
+
         /// <summary>Multiplies the time the run advances each frame. Changed by the debug keys.</summary>
         public float Speed { get; set; } = 1f;
 
         public void Restart() => StartNewGame();
+
+        /// <summary>
+        /// Back to the title screen; the next run starts when the player clicks it. Starts a run at
+        /// once when there is no title screen.
+        /// </summary>
+        public void ShowMainMenu()
+        {
+            if (startScreen != null)
+                startScreen.Show(StartNewGame);
+            else
+                StartNewGame();
+        }
 
         /// <summary>Turns the tutorial on and starts a new run with it, now.</summary>
         [ContextMenu("Replay Tutorial")]
@@ -93,6 +112,7 @@ namespace Jam.View
             }
 
             HighScore = LoadHighScore();
+            BestTime = PlayerPrefs.GetFloat(BestTimeKey, 0f);
             if (Debug.isDebugBuild)
                 gameObject.AddComponent<DebugControls>();
         }
@@ -133,6 +153,7 @@ namespace Jam.View
             if (State != null)
                 State.GameOver -= OnGameOver;
             IsNewHighScore = false;
+            IsNewBestTime = false;
 
             State = new GameState(config, config.seed);
             State.GameOver += OnGameOver;
@@ -161,6 +182,13 @@ namespace Jam.View
                 IsNewHighScore = true;
                 PlayerPrefs.SetString(HighScoreKey, HighScore.ToString("R", CultureInfo.InvariantCulture));
                 // WebGL keeps PlayerPrefs only after an explicit save.
+                PlayerPrefs.Save();
+            }
+            if (State.Elapsed > BestTime)
+            {
+                BestTime = State.Elapsed;
+                IsNewBestTime = true;
+                PlayerPrefs.SetFloat(BestTimeKey, BestTime);
                 PlayerPrefs.Save();
             }
             Debug.Log(RunSummary(State));

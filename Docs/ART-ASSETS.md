@@ -53,6 +53,7 @@ board art is capped at 2048 px and the card frame at 1024 for the Web build.
 |---|---|
 | `Kartiv-Black.otf` | Hebrew, Latin letters, digits, `$` |
 | `Kartiv-Kerah.otf` | Hebrew, digits, `$`, punctuation. **No Latin letters**: English text in it shows missing glyphs. Probably the money font in the board reference (`400$`). |
+| `TeXGyreHeros-Regular.otf` | The same family, regular weight (also from CTAN, same licence). Used on the lose screen (`TeX Gyre Heros Regular SDF.asset`). |
 | `TeXGyreHeros-Bold.otf` | Not from the artists: TeX Gyre Heros, a free font of Helvetica's design (GUST e-foundry, from CTAN), under the GUST Font License, a LaTeX Project Public License variant (`TeXGyreHeros-LICENSE.txt`), so it may ship. Used for Cupid's lines in the tutorial (`TeX Gyre Heros Bold SDF.asset`, with the `TeX Gyre Heros Bold SDF Cupid` material for the outline and shadow). |
 | `Chewy-Regular.ttf` | Latin only. Not from the artists: a playful font from Google Fonts (Font Diner), Apache License 2.0 (`Chewy-LICENSE.txt`). Used for Cupid's lines until 2026-12-10; no longer used. |
 
@@ -121,8 +122,11 @@ and `ref 2 icon.png` for the card, the second added by hand from the team; set u
 | play screen/Asset 58–60 | −star, +money, +star | `Effects/Star Loss.png`, `Money Gain.png`, `Star Gain.png` |
 | play screen/Asset 67–71 | Five new characters | `Portraits/Curly, Giraffe, Beanie, Covered Ears, Glasses.png` |
 | fonts/מספרים.otf | Almoni Tzar AAA Light, the numbers font | `Fonts/Almoni Tzar Light.otf` |
+| הפסד/Asset 76 | The lose screen's white card | `Lose/Panel.png` (scaled to 2048 wide) |
+| הפסד/Asset 79 | "FIRED!" | `Lose/Fired.png` (trimmed) |
+| הפסד/screenshot | The lose screen reference | `Reference/Lose Screen.png` |
 
-Drawn to match: `Cards/Portrait Window.png` and `Portrait Frame.png` (the portrait window and its
+Drawn to match: `Lose/Button.png` (the lose screen's pill buttons, white with a black outline, tinted pink for Play Again), `Cards/Portrait Window.png` and `Portrait Frame.png` (the portrait window and its
 outline, as in the framed portraits Asset 12–17) and `Cards/Patience Bar Inner.png` (the inside of
 the bar). The palette (`colors/`) is in use as described in DESIGN-DECISIONS (cards, patience bar,
 frame, busy tint).

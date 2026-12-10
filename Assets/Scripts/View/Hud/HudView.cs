@@ -19,6 +19,8 @@ namespace Jam.View
         [SerializeField] DebugOverlayView debugOverlay;
 
         GameState state;
+        // Shown once per run: the player can leave it for the title screen before the next run.
+        bool gameOverShown;
 
         void OnEnable()
         {
@@ -47,6 +49,7 @@ namespace Jam.View
             state = newState;
             topBar.Bind(state);
             gameOver.Hide();
+            gameOverShown = false;
         }
 
         void Update()
@@ -56,8 +59,11 @@ namespace Jam.View
 
             topBar.Show(state);
             SetActive(pauseOverlay, state.IsPaused && !state.IsOver);
-            if (state.IsOver && !gameOver.IsShown)
+            if (state.IsOver && !gameOverShown)
+            {
+                gameOverShown = true;
                 gameOver.Show(state, manager);
+            }
 
             var debug = debugOverlay.gameObject;
             var keyboard = Keyboard.current;
