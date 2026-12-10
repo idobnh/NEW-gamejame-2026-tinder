@@ -88,9 +88,9 @@ MonoBehaviour:
   iconSpace: 0.12
   introLine: 'Welcome! I''m Cupid, the boss around here.
 
-    And in this dating app, there''s only one thing we care about...'
-  introPunchline: MONEY!
-  punchlineSize: 170
+    And in this dating app, there are only two things we care about...'
+  introPunchline: RATING AND MONEY!
+  punchlineSize: 130
   punchlineDelay: 0.6
   hopHeight: 40
   hopSeconds: 0.5
@@ -387,8 +387,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Same color, same shape. True love!
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 060dc51cd8a64c048bb567ef2783ceea, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 2c1d5b5dda3c69f8a98face4b608f808, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: c33126ddc829c8c6daa64bd45bd64f93, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 5d14bdf28ea039de1a096df66edb99bd, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -417,15 +417,15 @@ MonoBehaviour:
   m_fontWeight: 400
   m_enableAutoSizing: 1
   m_fontSizeMin: 28
-  m_fontSizeMax: 42
+  m_fontSizeMax: 37
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 256
   m_textAlignment: 65535
-  m_characterSpacing: 1
+  m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
-  m_lineSpacing: -4
+  m_lineSpacing: 0
   m_lineSpacingMax: 0
   m_paragraphSpacing: 18
   m_charWidthMaxAdj: 0
