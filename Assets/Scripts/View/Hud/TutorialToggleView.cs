@@ -17,6 +17,9 @@ namespace Jam.View
         [SerializeField] private TMP_Text label;
         [SerializeField] private string onText = "Tutorial: On";
         [SerializeField] private string offText = "Tutorial: Off";
+        [SerializeField] private Image checkbox;
+        [SerializeField] private Sprite checkedSprite;
+        [SerializeField] private Sprite uncheckedSprite;
 
         private void OnEnable()
         {
@@ -40,6 +43,8 @@ namespace Jam.View
         private void Refresh()
         {
             if (label != null && manager != null) label.text = manager.TutorialEnabled ? onText : offText;
+            if (checkbox != null && manager != null)
+                checkbox.sprite = manager.TutorialEnabled ? checkedSprite : uncheckedSprite;
         }
     }
 }
