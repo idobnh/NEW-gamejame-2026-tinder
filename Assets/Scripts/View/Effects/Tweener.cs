@@ -14,6 +14,9 @@ namespace Jam.View
 
         /// <summary>Pulls back slightly before moving: good for things shrinking away.</summary>
         public static float InBack(float t) => 2.70158f * t * t * t - 1.70158f * t * t;
+
+        /// <summary>Overshoots slightly, then settles: good for things popping in.</summary>
+        public static float OutBack(float t) => 1f - InBack(1f - t);
     }
 
     /// <summary>

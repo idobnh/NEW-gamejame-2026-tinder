@@ -6,15 +6,19 @@ namespace Jam.View
 {
     /// <summary>
     /// Spreads overlapping cards apart and keeps every card on the board. The whole board holds
-    /// still while a card is dragged, so the highlighted target stays under the pointer.
+    /// still while a card is dragged, so the highlighted target stays under the pointer. After a
+    /// partial match the two cards slide side by side, with a gap between them for their chat, and
+    /// hold still there until the chat ends; other cards are pushed out of the pair's space.
     /// </summary>
     [RequireComponent(typeof(BoardView), typeof(BoardBounds), typeof(CardDragger))]
     public sealed class CardSeparation : MonoBehaviour
     {
         [Tooltip("How quickly an overlap closes, per second, before BoardConfig.separationSpeed caps it.")]
         [SerializeField] private float stiffness = 20f;
-        [Tooltip("How long a partially matched pair takes to push clear of each other, in seconds.")]
+        [Tooltip("How long a partially matched pair takes to slide side by side, in seconds.")]
         [SerializeField] private float pushApartSeconds = 0.3f;
+        [Tooltip("Space between two chatting cards, for their speech bubbles (CardEffects lays them out), in world units.")]
+        [Min(0)] [SerializeField] private float chatGap = 1.2f;
         [Tooltip("Sideways lean, as a fraction of the distance, for two cards almost exactly in line. " +
                  "Without it, cards lined up against an edge push straight into each other and stay stuck.")]
         [Range(0f, 1f)]
@@ -32,6 +36,7 @@ namespace Jam.View
         private CardDragger dragger;
         private readonly List<CardView> cards = new();
         private readonly List<Nudge> nudges = new();
+        private readonly List<(CardView Left, CardView Right)> chattingPairs = new();
 
         private Vector2 PaddedCardSize => board.Config.cardSize + Vector2.one * board.Config.separationPadding;
 
@@ -47,7 +52,7 @@ namespace Jam.View
 
         private void OnMatched(MatchOutcome outcome, CardView a, CardView b)
         {
-            if (outcome.Result == MatchResult.Partial) PushApart(a, b);
+            if (outcome.Result == MatchResult.Partial) SitSideBySide(a, b);
         }
 
         private void Update()
@@ -62,8 +67,11 @@ namespace Jam.View
 
             for (int i = 0; i < cards.Count; i++)
             {
+                // Chatting cards hold still; PushOutOfChats keeps the others clear of them.
+                if (cards[i].IsLocked) continue;
                 for (int j = i + 1; j < cards.Count; j++)
                 {
+                    if (cards[j].IsLocked) continue;
                     var a = cards[i].transform;
                     var b = cards[j].transform;
                     Vector2 delta = b.localPosition - a.localPosition;
@@ -78,27 +86,74 @@ namespace Jam.View
                 }
             }
 
+            PushOutOfChats(maxStep);
+
             foreach (var card in cards)
                 card.transform.localPosition = bounds.Clamp(card.transform.localPosition, card.transform.localScale.x);
         }
 
-        /// <summary>After a partial match the pair is pushed clear of each other within pushApartSeconds.</summary>
-        private void PushApart(CardView a, CardView b)
+        /// <summary>
+        /// Slides a partially matched pair side by side within pushApartSeconds, around where they
+        /// were, keeping whichever was on the left on the left. The two stay level even when one
+        /// would be pushed out of a keep-out area.
+        /// </summary>
+        private void SitSideBySide(CardView a, CardView b)
         {
-            Vector2 delta = b.transform.localPosition - a.transform.localPosition;
-            var direction = Direction(delta, a, b);
-            var size = PaddedCardSize;
+            Vector2 pa = a.transform.localPosition;
+            Vector2 pb = b.transform.localPosition;
+            bool aOnLeft = pa.x < pb.x || (Mathf.Approximately(pa.x, pb.x) && a.User.Id < b.User.Id);
+            var left = aOnLeft ? a : b;
+            var right = aOnLeft ? b : a;
 
-            // The distance along this direction at which the two rectangles stop overlapping.
-            float clear = Mathf.Min(
-                Mathf.Abs(direction.x) > 1e-4f ? size.x / Mathf.Abs(direction.x) : float.PositiveInfinity,
-                Mathf.Abs(direction.y) > 1e-4f ? size.y / Mathf.Abs(direction.y) : float.PositiveInfinity);
-            float missing = clear - Vector2.Dot(delta, direction);
-            if (missing <= 0f) return;
+            float half = (board.Config.cardSize.x + chatGap) * 0.5f;
+            var centre = (pa + pb) * 0.5f;
+            float room = Mathf.Max(0f, bounds.CardExtent().x - half);
+            centre.x = Mathf.Clamp(centre.x, -room, room);
+            var leftTarget = bounds.Clamp(new Vector3(centre.x - half, centre.y));
+            var rightTarget = bounds.Clamp(new Vector3(centre.x + half, centre.y));
+            float y = Mathf.Abs(leftTarget.y - centre.y) > Mathf.Abs(rightTarget.y - centre.y) ? leftTarget.y : rightTarget.y;
 
-            var velocity = (Vector3)(direction * (missing * 0.5f / pushApartSeconds));
-            nudges.Add(new Nudge { Card = a, Velocity = -velocity, TimeLeft = pushApartSeconds });
-            nudges.Add(new Nudge { Card = b, Velocity = velocity, TimeLeft = pushApartSeconds });
+            Slide(left, new Vector3(centre.x - half, y));
+            Slide(right, new Vector3(centre.x + half, y));
+            if (left.IsLocked) chattingPairs.Add((left, right));
+        }
+
+        private void Slide(CardView card, Vector3 target)
+        {
+            nudges.RemoveAll(nudge => nudge.Card == card);
+            var velocity = (target - card.transform.localPosition) / pushApartSeconds;
+            velocity.z = 0f;
+            nudges.Add(new Nudge { Card = card, Velocity = velocity, TimeLeft = pushApartSeconds });
+        }
+
+        /// <summary>Pushes every free card out of the space a chatting pair and its chat take up.</summary>
+        private void PushOutOfChats(float maxStep)
+        {
+            chattingPairs.RemoveAll(pair => pair.Left == null || pair.Right == null || !pair.Left.IsLocked);
+            var card = PaddedCardSize;
+            foreach (var (left, right) in chattingPairs)
+            {
+                Vector2 pl = left.transform.localPosition;
+                Vector2 pr = right.transform.localPosition;
+                var centre = (pl + pr) * 0.5f;
+                // The pair's box plus one free card's size: a card centred outside it doesn't overlap.
+                var reach = new Vector2(Mathf.Abs(pr.x - pl.x) + card.x * 2f, Mathf.Abs(pr.y - pl.y) + card.y * 2f) * 0.5f;
+                foreach (var other in cards)
+                {
+                    if (other.IsLocked) continue;
+                    Vector2 delta = (Vector2)other.transform.localPosition - centre;
+                    float overlapX = reach.x - Mathf.Abs(delta.x);
+                    float overlapY = reach.y - Mathf.Abs(delta.y);
+                    if (overlapX <= 0f || overlapY <= 0f) continue;
+
+                    // Out the nearest side.
+                    bool sideways = overlapX < overlapY;
+                    float overlap = sideways ? overlapX : overlapY;
+                    float sign = sideways ? (delta.x >= 0f ? 1f : -1f) : (delta.y >= 0f ? 1f : -1f);
+                    float step = Mathf.Min(overlap * Mathf.Min(stiffness * Time.deltaTime, 1f), maxStep);
+                    other.transform.localPosition += sideways ? new Vector3(sign * step, 0f) : new Vector3(0f, sign * step);
+                }
+            }
         }
 
         private void ApplyNudges(float deltaTime)

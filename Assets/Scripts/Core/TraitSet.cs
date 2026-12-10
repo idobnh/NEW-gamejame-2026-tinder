@@ -52,12 +52,25 @@ namespace Jam.Core
     {
         public static T Pick<T>(this Random random, IReadOnlyList<T> items) => items[random.Next(items.Count)];
 
-        /// <summary><paramref name="count"/> different traits, picked evenly.</summary>
+        static readonly Shape[] Shapes = (Shape[])Enum.GetValues(typeof(Shape));
+        static readonly TraitColor[] Colors = (TraitColor[])Enum.GetValues(typeof(TraitColor));
+
+        /// <summary>
+        /// A card's traits: one colour, picked evenly, and <paramref name="count"/> different shapes
+        /// in it, picked evenly (at most one of each shape). With one trait, each of the 9 is equally likely.
+        /// </summary>
         public static List<Trait> RollTraits(this Random random, int count)
         {
+            count = Math.Min(count, Shapes.Length);
+            var color = random.Pick(Colors);
+            var shapes = new List<Shape>(Shapes);
             var traits = new List<Trait>(count);
             while (traits.Count < count)
-                traits.Add(random.Pick(traits.Missing()));
+            {
+                var shape = random.Pick(shapes);
+                shapes.Remove(shape);
+                traits.Add(new Trait(shape, color));
+            }
             return traits;
         }
     }

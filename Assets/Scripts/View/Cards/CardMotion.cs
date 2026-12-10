@@ -64,6 +64,11 @@ namespace Jam.View
         Vector3 visualPosition;
         float lean;
         float swayPhase;
+        // Advances with game time, so a tutorial freeze (Time.timeScale 0) holds the sway still.
+        float swayClock;
+        bool frozen;
+        Vector3 frozenOffset;
+        float frozenSize;
         float scale = 1f, scaleVelocity;
         float wobble, wobbleVelocity;
         bool hovered, lifted;
@@ -112,6 +117,21 @@ namespace Jam.View
             if (dt <= 0f) return;
 
             var target = transform.position;
+            // While the tutorial freezes time, the card holds its pose (lean, wobble, scale) and the
+            // visual sticks to the card, so it can be moved without swinging.
+            if (Time.timeScale <= 0f)
+            {
+                if (!frozen)
+                {
+                    frozen = true;
+                    frozenOffset = visualPosition - target;
+                    frozenSize = Mathf.Max(transform.lossyScale.x, 1e-4f);
+                }
+                visualPosition = target + frozenOffset * (transform.lossyScale.x / frozenSize);
+                Apply();
+                return;
+            }
+            frozen = false;
             visualPosition = Vector3.Lerp(visualPosition, target, Sharp(followSharpness, dt));
             var trail = visualPosition.x - target.x;
             var targetLean = Mathf.Clamp(trail * leanPerUnit, -maxLean, maxLean);
@@ -125,7 +145,7 @@ namespace Jam.View
             bool expiring = expiringUrgency >= 0f;
             tiltWeight = Mathf.MoveTowards(tiltWeight, expiring ? 1f : 0f, dt / expiringFadeSeconds);
             if (tiltWeight > 0f)
-                tiltPhase += Mathf.Lerp(expiringSlowHz, expiringFastHz, Mathf.Clamp01(expiringUrgency)) * dt;
+                tiltPhase += Mathf.Lerp(expiringSlowHz, expiringFastHz, Mathf.Clamp01(expiringUrgency)) * dt * Time.timeScale;
             else
                 tiltPhase = 0f;
 
@@ -140,7 +160,8 @@ namespace Jam.View
         void Apply()
         {
             visual.position = new Vector3(visualPosition.x, visualPosition.y, transform.position.z);
-            var sway = Mathf.Sin(Time.unscaledTime * swaySpeed + swayPhase) * swayDegrees
+            swayClock += Mathf.Min(Time.unscaledDeltaTime, 1f / 20f) * Time.timeScale;
+            var sway = Mathf.Sin(swayClock * swaySpeed + swayPhase) * swayDegrees
                        * (hovered || lifted ? swayWhileActive : 1f);
             var tilt = Mathf.Sin(tiltPhase * 2f * Mathf.PI) * expiringTiltDegrees * tiltWeight;
             visual.localRotation = Quaternion.Euler(0f, 0f, lean + sway + wobble + tilt);

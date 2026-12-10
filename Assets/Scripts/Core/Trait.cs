@@ -5,7 +5,7 @@ namespace Jam.Core
 {
     public enum Shape { Circle, Square, Triangle }
 
-    /// <summary>Shown as blue / orange / purple; the display colours live in BoardConfig.</summary>
+    /// <summary>A card's colour (all its traits share it): blue / green / pink, set in BoardConfig.</summary>
     public enum TraitColor { First, Second, Third }
 
     public readonly struct Trait : IEquatable<Trait>

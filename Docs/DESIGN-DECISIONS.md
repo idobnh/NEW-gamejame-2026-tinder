@@ -121,13 +121,14 @@ team wants to tweak the game by hand in Unity, not only through code.
 Checked in this order:
 
 1. **Perfect:** both users have exactly the same set of traits.
-2. **Partial:** otherwise, if any trait on one card has the same shape or the same colour as any
-   trait on the other, whatever the trait counts. This is how single traits have always matched.
-3. **Bad:** no shape and no colour in common.
+2. **Partial:** otherwise, if the two cards are the same colour or have a symbol in common,
+   whatever the symbol counts. (In code: some trait on one card shares a shape or a colour with
+   some trait on the other.)
+3. **Bad:** different colours and no symbol in common.
 
 Changed on 2026-12-09, twice: first, different counts needed an identical trait in common; then
 every card was given the single-trait rule. Bad matches between multi-trait cards are now rare (a
-card with all three shapes, or all three colours, can never be a bad match).
+card with all three shapes can never be a bad match).
 
 **A partial match** refills both users and **they keep their traits**. It also moves each user
 down a **patience level**: High (green bar), Mid (orange) after 1 partial match, Low (red) after
@@ -136,11 +137,37 @@ down a **patience level**: High (green bar), Mid (orange) after 1 partial match,
 `midPatienceAfterPartialMatches` and `lowPatienceAfterPartialMatches`). Changed on 2026-12-09: a
 partial match used to add a trait to each user.
 
-**A bad match** shakes both cards and pops a small red cross between them.
+**Money comes only from partial matches**: 25$ each (`moneyPerPartialMatch`), so partial matches
+are worth making. Perfect matches give reputation, not money, and users earn nothing by waiting on
+the board. Changed on 2026-12-10: each user on the board used to earn 1$ a second.
+
+**After a partial match the two users chat for 3 seconds** (`partialMatchChatSeconds`). The two
+cards slide side by side with a gap between them, and speech bubbles with emoji appear one under
+another in the gap, like a message thread: the dropped card speaks first, each card's bubbles lean
+toward it and point at it (white on the left, green on the right). Until the chat ends both cards
+are greyed, can't be picked up or dropped on, and don't lose patience; the pair holds still and
+other cards are pushed out of its space. Then the bubbles go and the cards are back on the board as
+usual. Set it to 0 to turn chatting off. Added on 2026-12-10. Tuning: the gap is on the Board
+(`CardSeparation` → Chat Gap), the thread layout on the Effects prefab (`CardEffects` → Partial: chat),
+the grey on the Card prefab (`Locked Tint`, and `CardView` → Locked).
+
+**What each event shows** (the `Effects` prefab, art from the artists' second drop):
+
+| Event | On screen |
+|---|---|
+| Perfect match | The cards slide together and shrink away; a **+star** pops up where they meet (it used to be a heart and a "+5") |
+| Partial match | Both cards bounce and slide side by side, greyed; a **+money** popup (a dollar bill) rises between them, then the chat thread |
+| Bad match | Unchanged: both cards shake and a small red cross pops up between them |
+| A user runs out of patience | A **−star** (an empty star) pops up over the card as it greys out and shrinks away (it used to be "−10") |
 
 ### Traits
 
-- Users keep the traits they arrive with. Traits are picked evenly from all 9, without repeats.
+- **Each card has one colour**, picked evenly; all its symbols are in that colour, with no symbol
+  twice. So a 1-symbol card is any of the 9 traits, equally likely, and a 3-symbol card has all three
+  symbols. Changed on 2026-12-10: each symbol used to have its own colour. Watch in playtests:
+  multi-symbol cards match perfectly far more often now (any two 3-symbol cards of the same colour
+  are identical) and are almost never a bad match.
+- Users keep the traits they arrive with.
 - The starting board and early arrivals have 1 trait. Once 16 users have arrived in the run
   (`multiTraitAfterArrivals`, the starting board counts), each arrival has a 30% chance of 2 traits
   and a 10% chance of 3 (`twoTraitChance`, `threeTraitChance`).
@@ -148,6 +175,8 @@ partial match used to add a trait to each user.
   diamond**, each in **blue `#1d5ca0`, dark green `#275d47` and pink `#e865a7`** (First, Second,
   Third). Each of the 9 is its own sprite, set in `BoardConfig` → Trait Icons; an empty entry falls
   back to the generated shape tinted with Trait Colors. (Before the art: blue, orange, light purple.)
+- The card's colour also fills the window behind its portrait (`Card` → `Portrait Backdrop`, coloured
+  with `BoardConfig` → Trait Colors). The pink is the same pink as the board's surround.
 - The game is not adapted for colour blindness (decided 2026-12-09).
 - **The drag target outline is one light grey**, whatever the match would be: the player reads the
   traits, not a coloured hint. (It used to be teal, yellow or red by result.)
@@ -175,6 +204,9 @@ partial match used to add a trait to each user.
 | Setting | Default (doc) | Alternative |
 |---|---|---|
 | Partial-match refill | Full | Add a fixed number of seconds |
+| Money per partial match | 25$ | Any amount |
+| Chat after a partial match | 3 s | Any length; 0 turns it off |
+| Tutorial: patience of the scene-3 customer, pause before Cupid's freeze | 8 s, 0 s | Any |
 | Repeat matches between the same pair | Allowed | Banned (the pair previews and plays as Bad) |
 | Spawn ramp | Interval shrinks 0.5 s every 30 s | Arrival rate rises linearly |
 | Starting reputation | 100 | Any value below the maximum |
@@ -220,9 +252,10 @@ partial match used to add a trait to each user.
   their edges; a lone icon is 15% bigger.
 - Portraits: square PNGs in `Assets/Art/Portraits/`, with their own rounded frame. Dropping one in
   is enough (imported automatically and added to the portrait library). A portrait is never shown
-  on two cards at once. Six from the artists so far, on white backgrounds; only portraits directly
-  in the folder are used, so the coloured-background set in `Portraits/Colored Background/` is kept
-  but unused.
+  on two cards at once. Six from the artists so far, **with a transparent background** so the card's
+  colour shows behind them. Only portraits directly in the folder are used: the older white- and
+  coloured-background sets in `Portraits/White Background/` and `Portraits/Colored Background/` are
+  kept but unused.
 - Patience bar: its colour is the user's patience level, not how much time is left: green `#49c17a`
   (High), orange `#d15729` (Mid), red `#cc3932` (Low), the artists' colours. The colour stays the
   same as the bar drains.
@@ -242,6 +275,79 @@ partial match used to add a trait to each user.
   outline and drop shadow).
 - The pills follow anchors on the table (`Stars Pill Anchor`, `Money Pill Anchor`), so they stay in
   the notches at every board size and window shape.
+
+## Start screen
+
+- From the artists' reference (`assets new/start/ref.png`): the red scribbled background, "MISMATCH",
+  and a guy in a green hoodie tapping his phone, his head in front of the title, and "CLICK TO START"
+  above it. Added 2026-12-10.
+- Shown at launch, over everything (`StartScreen` prefab, Canvas order 100). The first run starts
+  only when the player clicks anywhere, or presses Enter or Space. The click also lets the browser
+  play sound, so the opening music starts with the run.
+- The tutorial and Replay Tutorial don't go through it: any new run hides it.
+- Motion: the guy rises in and bobs gently, the title pops in, "CLICK TO START" blinks; on the click
+  everything fades out (0.35 s) and the run starts. All on unscaled time, as the tutorial changes
+  `Time.timeScale`. The timings are on the prefab's `StartScreenView`.
+- `GameManager` → Start Screen: empty it to skip the screen while working on the game.
+
+## Tutorial
+
+Baseline of the flow in `start screen tutorial.txt`, added on 2026-12-10; we expect to change it as
+we play it.
+
+- **Scene 0, Cupid introduces himself** on the dimmed, empty board, centred on the screen (with no
+  cards on show there's nothing for the right half): "Welcome! I'm Cupid, the boss
+  around here. And in this dating app, there's only one thing we care about..." A click reveals
+  "MONEY!" on its own (bigger, green, with the bill) and Cupid hops; the next click deals scene 1.
+- **Three scripted scenes**, each a small board the player acts on before Cupid explains it. Nobody
+  arrives and the run's clock (time survived, spawn ramp) doesn't run until they're over.
+  1. **Perfect match:** two identical cards, no patience bars, no draining, and no money counter
+     yet. Reputation starts one perfect match below the maximum so the gain shows.
+  2. **Partial match:** two cards sharing a colour or a shape, not both; the money counter fades
+     in. Cupid speaks the moment they match, before their chat. Once he's done the chat plays out,
+     and 0.6 s after it (`tutorialAfterChatSeconds`) the pair logs off quietly (no star lost).
+  3. **Patience:** one customer with an 8-second patience bar (`tutorialPatienceSeconds`) and no
+     one to match. They run out and a star is lost.
+  Then the normal starting board is dealt and play begins, patience bars and all.
+- **Two lessons during normal play, once each:** the first impatient customer (a partial match takes
+  a user below the High level; Cupid waits for their chat to end) and the first bad match.
+- **Cupid freezes the moment.** When something happens that he explains, time slows to a stop
+  (0.35 s) with a soft white flash and the board dims. Matches and churns freeze the instant they
+  happen, so leaving cards are caught mid-exit; only the impatient-customer lesson waits for the
+  chat to end. (`cupidDelaySeconds`, 0 by default, can put a pause before the freeze.)
+- **Layout:** the cards he talks about glide (0.5 s) to the **right half** of the screen and grow
+  to a readable size, side by side and whole (left to right as they were on the board). Every card
+  holds its pose (tilt, size) while frozen, and the busy grey tint is off while it is on show. The scene's
+  icon sits above them: +star for a perfect match, +money for a partial one, −star for a churn,
+  the cross for a bad match. The effect popups caught mid-air are hidden, and dropped when he's
+  done. Cupid slides in on the **left half**, centred, with his line written under him (no bubble,
+  a column kept clear of the table's edge), in Chewy
+  (cream, with a plum outline and a soft shadow so it reads on the dimmed board). Nothing pulses: the HUD
+  pill he isn't talking about dims instead (the stars while he explains money, the money while he
+  explains stars, both for patience). Nothing on the board moves while he talks, and dragging and
+  Space are off.
+- **His line is written letter by letter** (40 letters a second, `TutorialView` → Letters Per
+  Second; 0 shows it all at once). A click while it's being written shows the rest at once. The
+  words "money" (green) and "rating" (gold) are coloured, each followed by a small icon (a dollar
+  bill, a star); the words, colours and icons are a list on `TutorialView` → Words. The lines
+  (agreed on 2026-12-10) say "rating" for reputation so the star shows; they're on the Tutorial
+  prefab (`TutorialView` → Lines).
+- **Moving on:** clicks are ignored for 1.2 s after the whole line is written, so the player reads
+  it first. After that a click anywhere fades him out, glides the cards back to exactly where they were, and
+  eases time back up, so the frozen exits finish. There is no "click to continue" text.
+- Timings, the dim and flash strength, where the cards go and how big they get, and Cupid's lines
+  are all on the Tutorial prefab (`TutorialView`).
+- **Replaying it while working on it:** tick **Always Play Tutorial** on the GameManager (every
+  run starts with it), use **Replay Tutorial** in the GameManager's ⋮ menu, or press **T** in play
+  (Editor and development builds).
+- **On and off:** the pause screen has a **Tutorial: On / Off** button, remembered between sessions.
+  New players start with it on (`GameManager` → Tutorial By Default). It turns itself off once the
+  opening scenes are done; turning it off mid-tutorial skips the rest, and turning it on takes
+  effect from the next run.
+- Code: the rules are `Jam.Core.Tutorial` (driven by the `GameManager` beside `GameState`); the
+  look is `TutorialView` on `Assets/Prefabs/Systems/Tutorial.prefab` in `Game.unity`. Added to the
+  shared contract: `GameState.IsHeld`, `GameState.UserLoggedOff`, `GameManager.Tutorial` and
+  `GameManager.TutorialEnabled`.
 
 ## Audio
 

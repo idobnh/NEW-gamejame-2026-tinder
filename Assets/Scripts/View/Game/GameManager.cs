@@ -14,13 +14,44 @@ namespace Jam.View
     public sealed class GameManager : MonoBehaviour
     {
         const string HighScoreKey = "HighScore";
+        const string TutorialKey = "Tutorial";
 
         [SerializeField] GameConfig config;
+
+        [Tooltip("Whether a player who has never changed the setting gets the tutorial. Players turn it on " +
+                 "and off on the pause screen, and that choice is remembered.")]
+        [SerializeField] bool tutorialByDefault = true;
+        [Tooltip("Every run starts with the tutorial, whatever the saved setting: for working on it. " +
+                 "To replay it once, use Replay Tutorial in this component's menu, or press T in play.")]
+        [SerializeField] bool alwaysPlayTutorial;
+
+        [Tooltip("The title screen shown at launch: the first run starts when the player clicks it. " +
+                 "Leave empty to start the first run at once.")]
+        [SerializeField] StartScreenView startScreen;
 
         public static GameManager Instance { get; private set; }
 
         /// <summary>The current run. Replaced on every restart: never cache it across one.</summary>
         public GameState State { get; private set; }
+
+        /// <summary>The current run's tutorial, or null when the run has none.</summary>
+        public Tutorial Tutorial { get; private set; }
+
+        /// <summary>
+        /// Whether runs start with the tutorial. Remembered between sessions, and turned off once a
+        /// player has seen the opening scenes. Turning it off mid-tutorial skips the rest; turning it
+        /// on takes effect from the next run.
+        /// </summary>
+        public bool TutorialEnabled
+        {
+            get => PlayerPrefs.GetInt(TutorialKey, tutorialByDefault ? 1 : 0) != 0;
+            set
+            {
+                SaveTutorialSetting(value);
+                if (!value)
+                    Tutorial?.Skip();
+            }
+        }
 
         /// <summary>A new run was created. Fired before its starting users spawn.</summary>
         public event Action<GameState> GameStarted;
@@ -35,6 +66,15 @@ namespace Jam.View
         public float Speed { get; set; } = 1f;
 
         public void Restart() => StartNewGame();
+
+        /// <summary>Turns the tutorial on and starts a new run with it, now.</summary>
+        [ContextMenu("Replay Tutorial")]
+        public void ReplayTutorial()
+        {
+            SaveTutorialSetting(true);
+            if (Application.isPlaying)
+                StartNewGame();
+        }
 
         void Awake()
         {
@@ -57,15 +97,26 @@ namespace Jam.View
                 gameObject.AddComponent<DebugControls>();
         }
 
-        void Start() => StartNewGame();
+        void Start()
+        {
+            if (startScreen != null)
+                startScreen.Show(StartNewGame);
+            else
+                StartNewGame();
+        }
 
         void Update()
         {
+            if (State == null)
+                return;
+
             var keyboard = Keyboard.current;
             if (keyboard != null && keyboard.spaceKey.wasPressedThisFrame && !State.IsOver)
                 State.SetPaused(!State.IsPaused);
 
-            State.Tick(Time.deltaTime * Speed);
+            var deltaTime = Time.deltaTime * Speed;
+            State.Tick(deltaTime);
+            Tutorial?.Tick(deltaTime);
         }
 
         void OnDestroy()
@@ -76,14 +127,30 @@ namespace Jam.View
 
         void StartNewGame()
         {
+            // A run started some other way (Replay Tutorial) also takes the title screen away.
+            if (startScreen != null)
+                startScreen.Hide();
             if (State != null)
                 State.GameOver -= OnGameOver;
             IsNewHighScore = false;
 
             State = new GameState(config, config.seed);
             State.GameOver += OnGameOver;
+            Tutorial = TutorialEnabled || alwaysPlayTutorial ? new Tutorial(State, config) : null;
+            if (Tutorial != null)
+                Tutorial.OpeningFinished += () => SaveTutorialSetting(false);
             GameStarted?.Invoke(State);
-            State.Start();
+            if (Tutorial != null)
+                Tutorial.Begin();
+            else
+                State.Start();
+        }
+
+        static void SaveTutorialSetting(bool enabled)
+        {
+            PlayerPrefs.SetInt(TutorialKey, enabled ? 1 : 0);
+            // WebGL keeps PlayerPrefs only after an explicit save.
+            PlayerPrefs.Save();
         }
 
         void OnGameOver()

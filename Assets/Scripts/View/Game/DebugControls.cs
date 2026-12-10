@@ -5,7 +5,7 @@ namespace Jam.View
 {
     /// <summary>
     /// Playtest keys, added by the GameManager in the Editor and development builds only:
-    /// + / − change the game speed, N spawns a user.
+    /// + / − change the game speed, N spawns a user, T replays the tutorial.
     /// </summary>
     sealed class DebugControls : MonoBehaviour
     {
@@ -28,7 +28,9 @@ namespace Jam.View
             if (keyboard.minusKey.wasPressedThisFrame || keyboard.numpadMinusKey.wasPressedThisFrame)
                 SetSpeed(speedIndex - 1);
             if (keyboard.nKey.wasPressedThisFrame)
-                manager.State.DebugSpawn();
+                manager.State?.DebugSpawn();
+            if (keyboard.tKey.wasPressedThisFrame)
+                manager.ReplayTutorial();
         }
 
         void SetSpeed(int index)

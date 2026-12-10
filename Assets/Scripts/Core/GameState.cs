@@ -35,9 +35,9 @@ namespace Jam.Core
         public int Seed { get; }
 
         public IReadOnlyList<User> Users => users;
+        /// <summary>Earned only by partial matches (GameConfig.moneyPerPartialMatch).</summary>
         public double Money { get; private set; }
-        public float IncomePerSecond => users.Count * config.revenuePerUserPerSecond;
-        public float Reputation { get; private set; }
+        public float Reputation { get; internal set; }
         public float MaxReputation => config.maxReputation;
 
         /// <summary>Seconds of unpaused play.</summary>
@@ -61,8 +61,23 @@ namespace Jam.Core
         public bool IsPaused { get; private set; }
         public bool IsOver { get; private set; }
 
+        /// <summary>
+        /// The tutorial is holding the run while Cupid talks: nothing moves, the player can't drag,
+        /// and pausing is ignored.
+        /// </summary>
+        public bool IsHeld { get; internal set; }
+
+        /// <summary>
+        /// A scripted tutorial scene is running: nobody arrives on their own and the run's clock
+        /// (Elapsed) doesn't advance. The tutorial places users itself.
+        /// </summary>
+        internal bool Scripted { get; set; }
+
+        /// <summary>While false, patience doesn't drain (tutorial scenes before patience is introduced).</summary>
+        internal bool PatienceDrains { get; set; } = true;
+
         /// <summary>Whether the player may drag and match right now.</summary>
-        public bool CanInteract => !IsOver && (!IsPaused || config.allowMatchingWhilePaused);
+        public bool CanInteract => !IsHeld && !IsOver && (!IsPaused || config.allowMatchingWhilePaused);
 
         public RunStats Stats { get; } = new RunStats();
 
@@ -74,6 +89,12 @@ namespace Jam.Core
         /// <summary>A user ran out of patience. Fired after the user is removed from Users.</summary>
         public event Action<User> UserChurned;
 
+        /// <summary>
+        /// A user left the app with patience to spare (the tutorial clearing its board). Costs no
+        /// reputation. Fired after the user is removed from Users.
+        /// </summary>
+        public event Action<User> UserLoggedOff;
+
         public event Action GameOver;
 
         /// <summary>Spawns the starting users. Subscribe to the events first.</summary>
@@ -82,21 +103,42 @@ namespace Jam.Core
             if (started)
                 throw new InvalidOperationException("GameState.Start was already called.");
             started = true;
+            SpawnStartingBoard();
+        }
+
+        /// <summary>Starts the run with an empty board, in a scripted tutorial scene.</summary>
+        internal void StartScripted()
+        {
+            if (started)
+                throw new InvalidOperationException("GameState.Start was already called.");
+            started = true;
+            Scripted = true;
+        }
+
+        internal void SpawnStartingBoard()
+        {
             foreach (var traits in StartingBoard.Roll(config, random))
                 SpawnUser(traits);
+        }
+
+        /// <summary>Takes a user off the board without a churn: no reputation lost, not counted.</summary>
+        internal void LogOff(User user)
+        {
+            if (users.Remove(user))
+                UserLoggedOff?.Invoke(user);
         }
 
         /// <summary>Advances the run. Does nothing while paused or over.</summary>
         public void Tick(float deltaTime)
         {
-            if (!started || IsPaused || IsOver || deltaTime <= 0f)
+            if (!started || IsPaused || IsOver || IsHeld || deltaTime <= 0f)
                 return;
 
-            Elapsed += deltaTime;
-            Money += IncomePerSecond * (double)deltaTime;
+            if (!Scripted)
+                Elapsed += deltaTime;
 
             DrainPatience(deltaTime);
-            if (IsOver)
+            if (IsOver || Scripted)
                 return;
 
             spawnProgress += deltaTime / SpawnInterval;
@@ -109,7 +151,7 @@ namespace Jam.Core
 
         public void SetPaused(bool paused)
         {
-            if (!IsOver)
+            if (!IsOver && !IsHeld)
                 IsPaused = paused;
         }
 
@@ -126,11 +168,13 @@ namespace Jam.Core
 
         /// <summary>
         /// Matches a with b. Returns null if interaction isn't allowed, a and b are the same user,
-        /// or either user is no longer on the board.
+        /// either user is no longer on the board, or either is still chatting after a partial match.
         /// </summary>
         public MatchOutcome? TryMatch(User a, User b)
         {
             if (!CanInteract || a == null || b == null || a == b || !users.Contains(a) || !users.Contains(b))
+                return null;
+            if (a.IsChatting || b.IsChatting)
                 return null;
 
             var result = Preview(a, b);
@@ -151,6 +195,9 @@ namespace Jam.Core
                     partialPairs.Add(PairKey(a, b));
                     CountPartialMatch(a);
                     CountPartialMatch(b);
+                    StartChat(a);
+                    StartChat(b);
+                    Money += config.moneyPerPartialMatch;
                     Stats.PartialMatches++;
                     break;
 
@@ -174,10 +221,10 @@ namespace Jam.Core
                 SpawnUser(random.RollTraits(ArrivalTraitCount()));
         }
 
-        /// <summary>Adds a user with these traits and a freshly rolled patience.</summary>
-        internal User SpawnUser(IReadOnlyList<Trait> traits)
+        /// <summary>Adds a user with these traits and a freshly rolled patience, or the given one.</summary>
+        internal User SpawnUser(IReadOnlyList<Trait> traits, float? patienceSeconds = null)
         {
-            var duration = config.patienceMinSeconds
+            var duration = patienceSeconds ?? config.patienceMinSeconds
                 + (float)random.NextDouble() * (config.patienceMaxSeconds - config.patienceMinSeconds);
             var user = new User(nextUserId++, traits, duration);
             users.Add(user);
@@ -193,6 +240,14 @@ namespace Jam.Core
             for (var i = users.Count - 1; i >= 0; i--)
             {
                 var user = users[i];
+                // A chatting user waits, without draining, until the chat is over.
+                if (user.IsChatting)
+                {
+                    user.ChatRemaining = Math.Max(0f, user.ChatRemaining - deltaTime);
+                    continue;
+                }
+                if (!PatienceDrains)
+                    continue;
                 user.PatienceRemaining -= deltaTime * DrainSpeed(user);
                 if (user.PatienceRemaining > 0f)
                     continue;
@@ -221,6 +276,12 @@ namespace Jam.Core
             user.PatienceRemaining = config.partialRefill == PartialRefillMode.Full
                 ? user.PatienceDuration
                 : Math.Min(user.PatienceDuration, user.PatienceRemaining + config.partialRefillSeconds);
+        }
+
+        void StartChat(User user)
+        {
+            user.ChatDuration = config.partialMatchChatSeconds;
+            user.ChatRemaining = config.partialMatchChatSeconds;
         }
 
         void CountPartialMatch(User user)

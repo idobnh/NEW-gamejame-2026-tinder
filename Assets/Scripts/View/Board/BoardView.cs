@@ -37,7 +37,7 @@ namespace Jam.View
         internal event Action<MatchOutcome, CardView, CardView> CardsMatched;
 
         /// <summary>
-        /// A card left the board (perfect match or churn). It is no longer in Cards, can't be
+        /// A card left the board (perfect match, churn, or logged off by the tutorial). It is no longer in Cards, can't be
         /// dragged and no longer updates itself. A handler plays its exit and calls Retire at the
         /// end; with no handler the card is destroyed at once.
         /// </summary>
@@ -72,6 +72,7 @@ namespace Jam.View
             state = next;
             state.UserSpawned += Spawn;
             state.UserChurned += Remove;
+            state.UserLoggedOff += Remove;
             state.Matched += OnMatched;
             foreach (var user in state.Users) Spawn(user);
         }
@@ -81,6 +82,7 @@ namespace Jam.View
             if (state == null) return;
             state.UserSpawned -= Spawn;
             state.UserChurned -= Remove;
+            state.UserLoggedOff -= Remove;
             state.Matched -= OnMatched;
             state = null;
             foreach (var card in cards.Values) Retire(card);
@@ -179,6 +181,16 @@ namespace Jam.View
 
             leaving.Add(card);
             CardLeaving(card);
+        }
+
+        /// <summary>The card showing this user, on the board or still on its way out; null if it's gone.</summary>
+        internal CardView FindCard(User user)
+        {
+            if (user == null) return null;
+            if (cards.TryGetValue(user.Id, out var card)) return card;
+            foreach (var exiting in leaving)
+                if (exiting != null && exiting.User == user) return exiting;
+            return null;
         }
 
         /// <summary>Destroys a card. Effects call this when a leaving card's exit ends.</summary>

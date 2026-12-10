@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 1304972451618341380}
   - component: {fileID: 8816152799487343948}
   - component: {fileID: 2909817540970686792}
+  - component: {fileID: 4699193752521251599}
   m_Layer: 0
   m_Name: Stars Pill
   m_TagString: Untagged
@@ -77,6 +78,18 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!225 &4699193752521251599
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 19363816699122777}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 0
+  m_BlocksRaycasts: 0
+  m_IgnoreParentGroups: 0
 --- !u!1 &679931877546501513
 GameObject:
   m_ObjectHideFlags: 0
@@ -358,6 +371,10 @@ MonoBehaviour:
   pulseScale: {x: 1.02, y: 1.15}
   pulseSeconds: 0.3
   fillSeconds: 0.25
+  starsGroup: {fileID: 4699193752521251599}
+  moneyGroup: {fileID: 1305267336090019220}
+  dimmedAlpha: 0.3
+  fadeSeconds: 0.3
 --- !u!1 &5370851544187778374
 GameObject:
   m_ObjectHideFlags: 0
@@ -444,6 +461,7 @@ GameObject:
   - component: {fileID: 3208115282688867128}
   - component: {fileID: 6352152276403253155}
   - component: {fileID: 1886907556592188970}
+  - component: {fileID: 1305267336090019220}
   m_Layer: 0
   m_Name: Money Pill
   m_TagString: Untagged
@@ -509,3 +527,15 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!225 &1305267336090019220
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8579389653285367221}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 0
+  m_BlocksRaycasts: 0
+  m_IgnoreParentGroups: 0

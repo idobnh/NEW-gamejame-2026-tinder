@@ -10,7 +10,12 @@ namespace Jam.Core.Tests
         GameConfig config;
 
         [SetUp]
-        public void SetUp() => config = ScriptableObject.CreateInstance<GameConfig>();
+        public void SetUp()
+        {
+            config = ScriptableObject.CreateInstance<GameConfig>();
+            // Most tests chain partial matches on the same users; the chat tests turn chatting back on.
+            config.partialMatchChatSeconds = 0f;
+        }
 
         [TearDown]
         public void TearDown() => Object.DestroyImmediate(config);
@@ -248,15 +253,36 @@ namespace Jam.Core.Tests
         // ---- Economy and spawning ----
 
         [Test]
-        public void Tick_EarnsMoneyPerUserPerSecond()
+        public void Tick_EarnsNoMoney_UsersOnTheBoardPayNothing()
         {
             var state = StartedState();
 
             state.Tick(2f);
 
-            Assert.That(state.IncomePerSecond, Is.EqualTo(config.startingUsers * config.revenuePerUserPerSecond));
-            Assert.That(state.Money, Is.EqualTo(2d * config.startingUsers * config.revenuePerUserPerSecond).Within(1e-4));
+            Assert.That(state.Money, Is.EqualTo(0d));
             Assert.That(state.Elapsed, Is.EqualTo(2f));
+        }
+
+        [Test]
+        public void OnlyPartialMatches_EarnMoney()
+        {
+            config.moneyPerPartialMatch = 25f;
+            var state = StartedState();
+            var a = state.SpawnUser(new[] { BlueCircle });
+            var b = state.SpawnUser(new[] { OrangeSquare });
+            var c = state.SpawnUser(new[] { BlueCircle });
+            var d = state.SpawnUser(new[] { BlueSquare });
+
+            Assert.That(state.TryMatch(a, b)?.Result, Is.EqualTo(MatchResult.Bad));
+            Assert.That(state.Money, Is.EqualTo(0d));
+
+            Assert.That(state.TryMatch(a, d)?.Result, Is.EqualTo(MatchResult.Partial));
+            Assert.That(state.Money, Is.EqualTo(25d));
+            Assert.That(state.TryMatch(b, d)?.Result, Is.EqualTo(MatchResult.Partial));
+            Assert.That(state.Money, Is.EqualTo(50d));
+
+            Assert.That(state.TryMatch(a, c)?.Result, Is.EqualTo(MatchResult.Perfect));
+            Assert.That(state.Money, Is.EqualTo(50d));
         }
 
         [Test]
@@ -355,6 +381,63 @@ namespace Jam.Core.Tests
             state.TryMatch(a, b);
 
             Assert.That(state.Preview(a, b), Is.EqualTo(MatchResult.Partial));
+        }
+
+        // ---- Chatting after a partial match ----
+
+        [Test]
+        public void TryMatch_Partial_LocksBothUsersInAChat_UntilItEnds()
+        {
+            config.partialMatchChatSeconds = 3f;
+            var state = StartedState();
+            var a = state.SpawnUser(new[] { BlueCircle });
+            var b = state.SpawnUser(new[] { BlueSquare });
+            var c = state.SpawnUser(new[] { OrangeCircle });
+            var d = state.SpawnUser(new[] { OrangeSquare });
+
+            Assert.That(state.TryMatch(a, b)?.Result, Is.EqualTo(MatchResult.Partial));
+            Assert.That(a.IsChatting && b.IsChatting, Is.True);
+            Assert.That(c.IsChatting, Is.False);
+            Assert.That(state.TryMatch(a, c), Is.Null, "a chatting user can't be dropped on another");
+            Assert.That(state.TryMatch(d, b), Is.Null, "nor can another user be dropped on one");
+
+            state.Tick(2f);
+            Assert.That(a.IsChatting, Is.True);
+            Assert.That(a.Chat01, Is.EqualTo(2f / 3f).Within(1e-4f));
+            Assert.That(state.TryMatch(c, a), Is.Null);
+
+            state.Tick(1.5f);
+            Assert.That(a.IsChatting || b.IsChatting, Is.False);
+            Assert.That(state.TryMatch(a, c)?.Result, Is.EqualTo(MatchResult.Partial));
+        }
+
+        [Test]
+        public void ChattingUsers_DoNotLosePatience()
+        {
+            config.partialMatchChatSeconds = 3f;
+            var state = StartedState();
+            var a = state.SpawnUser(new[] { BlueCircle });
+            var b = state.SpawnUser(new[] { BlueSquare });
+            var other = state.SpawnUser(new[] { OrangeCircle });
+
+            state.TryMatch(a, b);
+            state.Tick(2f);
+
+            Assert.That(a.PatienceRemaining, Is.EqualTo(a.PatienceDuration));
+            Assert.That(b.PatienceRemaining, Is.EqualTo(b.PatienceDuration));
+            Assert.That(other.PatienceRemaining, Is.LessThan(other.PatienceDuration));
+        }
+
+        [Test]
+        public void PartialMatch_WithChattingOff_LeavesUsersFree()
+        {
+            var state = StartedState();
+            var a = state.SpawnUser(new[] { BlueCircle });
+            var b = state.SpawnUser(new[] { BlueSquare });
+
+            state.TryMatch(a, b);
+
+            Assert.That(a.IsChatting || b.IsChatting, Is.False);
         }
 
         // ---- TryMatch ----

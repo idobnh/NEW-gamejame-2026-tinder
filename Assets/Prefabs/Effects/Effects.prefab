@@ -46,17 +46,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Jam.View::Jam.View.CardEffects
   board: {fileID: 0}
-  heartPrefab: {fileID: 5685832084507210179, guid: b5de8010e689501d59530ec7c4e251fc, type: 3}
+  starGainPrefab: {fileID: 8188511519394373129, guid: d8f943b1ccda029e0b53bf28ba9b9c9c, type: 3}
+  starLossPrefab: {fileID: 3128662818815225098, guid: ff8a850d7a7e854c6a35c70bcbe443ba, type: 3}
+  moneyGainPrefab: {fileID: 3387256026551063809, guid: ef56bdf83c3db23f6a5881df1da07465, type: 3}
   crossPrefab: {fileID: 5685832084507210179, guid: 7bdc1915b2ca9524894f24595ace3013, type: 3}
-  textPrefab: {fileID: 5712462184449380812, guid: 6b2b7f1b9e56b7e7aaab759467cb29e6, type: 3}
-  gainColour: {r: 0.3, g: 0.85, b: 0.45, a: 1}
-  lossColour: {r: 0.95, g: 0.35, b: 0.35, a: 1}
-  textOffset: {x: 0, y: 0.8, z: 0}
+  popupOffset: {x: 0, y: 0.4, z: 0}
   slideSeconds: 0.18
   slideShare: 0.7
   vanishSeconds: 0.32
   bounceSeconds: 0.25
   bounceScale: 1.12
+  leftSpeakerBubble: {fileID: 8979128482850046727, guid: adcef081021fd1cbd821c5588940e4db, type: 3}
+  rightSpeakerBubble: {fileID: 8309049251142863181, guid: bbbbd4e060ea55dfa8334022080e3a92, type: 3}
+  chatLines: 3
+  chatLeadIn: 0.25
+  threadTop: 0.62
+  lineSpacing: 0.62
+  bubbleStagger: 0.08
   shakeSeconds: 0.25
   shakeDistance: 0.09
   shakeCycles: 3

@@ -75,6 +75,8 @@ namespace Jam.View
             foreach (var card in board.Cards)
             {
                 if (card == DraggedCard) continue;
+                // Chatting after a partial match: can't be picked up or matched until the chat ends.
+                if (card.IsLocked) continue;
                 float area;
                 if (card.Hitbox.OverlapPoint(pointer)) area = float.PositiveInfinity;
                 else if (IsDragging)

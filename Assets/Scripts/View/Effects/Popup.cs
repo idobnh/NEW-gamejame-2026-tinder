@@ -4,9 +4,9 @@ using UnityEngine;
 namespace Jam.View
 {
     /// <summary>
-    /// A short-lived effect that pops in, floats up and fades out, then destroys itself: the heart
-    /// after a perfect match and the floating "+5" / "−10" text. On the Heart and FloatingText
-    /// prefabs; give it a sprite or a text to tint.
+    /// A short-lived effect that pops in, floats up and fades out, then destroys itself: the +star,
+    /// −star, +money and cross popups. Give it a sprite, a text or both; each keeps the colour set on
+    /// the prefab unless Play passes a tint.
     /// </summary>
     public sealed class Popup : MonoBehaviour
     {
@@ -27,7 +27,8 @@ namespace Jam.View
         private float age;
         private Vector3 start;
         private Vector3 baseScale;
-        private Color colour = Color.white;
+        private Color spriteColour = Color.white;
+        private Color textColour = Color.white;
 
         /// <summary>Starts the popup here, with an optional label and colour.</summary>
         public void Play(Vector3 position, string label = null, Color? tint = null)
@@ -35,7 +36,8 @@ namespace Jam.View
             start = position;
             transform.position = position;
             if (label != null && text != null) text.text = label;
-            colour = tint ?? (sprite != null ? sprite.color : text != null ? text.color : Color.white);
+            if (sprite != null) spriteColour = tint ?? sprite.color;
+            if (text != null) textColour = tint ?? text.color;
             age = 0f;
             Apply();
         }
@@ -69,10 +71,14 @@ namespace Jam.View
             transform.localScale = baseScale * scale;
 
             float alpha = t < fadeFrom ? 1f : 1f - (t - fadeFrom) / Mathf.Max(1e-4f, 1f - fadeFrom);
-            var tinted = colour;
-            tinted.a *= alpha;
-            if (sprite != null) sprite.color = tinted;
-            if (text != null) text.color = tinted;
+            if (sprite != null) sprite.color = Faded(spriteColour, alpha);
+            if (text != null) text.color = Faded(textColour, alpha);
+        }
+
+        private static Color Faded(Color colour, float alpha)
+        {
+            colour.a *= alpha;
+            return colour;
         }
     }
 }

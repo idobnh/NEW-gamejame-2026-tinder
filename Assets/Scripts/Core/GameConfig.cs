@@ -20,8 +20,9 @@ namespace Jam.Core
         [Min(1)] public float maxReputation = 100f;
 
         [Header("Economy")]
-        [Tooltip("Money each user on the board earns per second.")]
-        [Min(0)] public float revenuePerUserPerSecond = 1f;
+        [Tooltip("Money a partial match earns. It is the only way to earn money: perfect matches give " +
+                 "reputation instead, and users on the board earn nothing by waiting.")]
+        [Min(0)] public float moneyPerPartialMatch = 25f;
 
         [Header("Patience")]
         [Tooltip("Shortest patience a user can roll, in seconds.")]
@@ -57,6 +58,10 @@ namespace Jam.Core
 
         [Tooltip("Seconds added by a partial match when partialRefill is FixedSeconds.")]
         [Min(0)] public float partialRefillSeconds = 10f;
+
+        [Tooltip("Seconds two users chat after a partial match. Until it ends neither can be dragged or matched, " +
+                 "and their patience doesn't drain. 0 turns chatting off.")]
+        [Min(0)] public float partialMatchChatSeconds = 3f;
 
         [Header("Reputation")]
         [Tooltip("Reputation gained for each perfect match.")]
@@ -118,6 +123,16 @@ namespace Jam.Core
 
         [Tooltip("The gap is never multiplied by more than this (slowest arrivals, on a crowded board).")]
         [Min(1)] public float adaptiveSpawnMaxMultiplier = 3f;
+
+        [Header("Tutorial")]
+        [Tooltip("Patience of the customer the tutorial's patience scene shows running out, in seconds.")]
+        [Min(1)] public float tutorialPatienceSeconds = 8f;
+
+        [Tooltip("Seconds between the moment Cupid has something to say and the freeze that brings him in. " +
+                 "0 freezes the moment itself.")]
+        [Min(0)] public float cupidDelaySeconds = 0f;
+        [Tooltip("Seconds between the end of the partial-match scene's chat and the next scene.")]
+        [Min(0)] public float tutorialAfterChatSeconds = 0.6f;
 
         [Header("Pause")]
         [Tooltip("When on, the player can drag and match while the game is paused.")]

@@ -13,7 +13,8 @@ notches are see-through. The art is pixel-identical to the first upload.
 
 | Artists' file | Size (px) | What it is | In the project | Used by |
 |---|---|---|---|---|
-| Asset 1–6 | 845×845 | Portraits with a rounded frame and a coloured background: red-haired person, turtle, monkey with a pipe, ostrich, rabbit, bull | `Assets/Art/Portraits/Colored Background/` | Not used (kept as an alternative). In use: the white-background versions with the same names directly in `Assets/Art/Portraits/`, which fill the portrait library automatically |
+| Asset 1–6 | 845×845 | Portraits with a rounded frame and a coloured background: red-haired person, turtle, monkey with a pipe, ostrich, rabbit, bull | `Assets/Art/Portraits/Colored Background/` | Not used (kept as an alternative) |
+| "עידו 1" Asset 3–8 | 845×845 | The same portraits with a **transparent background** (second drop, 2026-12-10): 3 rabbit, 4 turtle, 5 red-haired person (now in a green hoodie), 6 ostrich, 7 bull, 8 monkey | `Assets/Art/Portraits/Rabbit, Turtle, Redhead, Ostrich, Bull, Monkey.png` | **In use**: the portrait library (automatic). A white-background set in between is kept in `Portraits/White Background/`, unused |
 | Asset 7, 10, 13 | ~201×205 | Trait icon: ball, in blue, dark green, pink | `Assets/Art/Cards/Traits/Ball Blue, Ball Green, Ball Pink.png` | BoardConfig → Trait Icons → Circle |
 | Asset 8, 11, 14 | ~168×202 | Trait icon: cocktail glass, in blue, dark green, pink | `…/Cocktail Blue, Green, Pink.png` | Trait Icons → Square |
 | Asset 9, 12, 15 | ~233×202 | Trait icon: diamond in a hexagon, in blue, dark green, pink | `…/Diamond Blue, Green, Pink.png` | Trait Icons → Triangle |
@@ -26,7 +27,9 @@ notches are see-through. The art is pixel-identical to the first upload.
 | Asset 24 | 1143×209 | Five stars, off-white with a dark outline | `Assets/Art/Hud/Stars.png` | TopBar → Stars Empty (light green tint), Stars Fill (dark green tint) |
 | Asset 25 | 7746×4208 | Board table like Asset 21, with scratches (7 empty rows on top; its pivot is set so it lines up) | `Assets/Art/Board/Table Scratched.png` | Board → Table → Table Top |
 
-Also added: `Assets/Art/Generated/Patience Bar Fill.png`, a white rounded strip the size of the bar
+Also added: `Assets/Art/Generated/Portrait Backdrop.png`, the shape of the portraits' window (the
+part all six white-background portraits share, 3 px inside the frame line), tinted with the card's
+colour behind the portrait. And `Assets/Art/Generated/Patience Bar Fill.png`, a white rounded strip the size of the bar
 frame's inside, tinted with the patience colour. Not from the artists.
 
 Import settings: card pieces share 653 pixels per unit and board pieces 724, so each set lines up as
@@ -50,6 +53,7 @@ board art is capped at 2048 px and the card frame at 1024 for the Web build.
 |---|---|
 | `Kartiv-Black.otf` | Hebrew, Latin letters, digits, `$` |
 | `Kartiv-Kerah.otf` | Hebrew, digits, `$`, punctuation. **No Latin letters**: English text in it shows missing glyphs. Probably the money font in the board reference (`400$`). |
+| `Chewy-Regular.ttf` | Latin only. Not from the artists: a playful font from Google Fonts (Font Diner), Apache License 2.0 (`Chewy-LICENSE.txt`), so it may ship. Used for Cupid's lines in the tutorial (`Chewy SDF.asset`, with the `Chewy SDF Cupid` material for the outline and shadow). |
 
 Kartiv Black is used for the money (`Kartiv-Black SDF.asset`, with the `Kartiv-Black SDF Money`
 material for the outline and shadow). Kerah is not used.
@@ -63,3 +67,56 @@ that the fonts may be shipped in a public build before they go into one.
 `Dating Start speedup` (3.2 s), `Dating Start Intense (fast)` (11.6 s). By their names: an intro,
 the main loop, a transition and a faster loop for the late game. All four are on the Audio prefab;
 see the Audio section of `DESIGN-DECISIONS.md` for when each plays.
+
+## Second drop (2026-12-10)
+
+Copied unchanged from `Assets/Incoming/` (which stays as the artists sent it, not committed):
+
+| Artists' file | What it is | In the project | Used by |
+|---|---|---|---|
+| "עידו 1" Asset 30 | Gold star | `Assets/Art/Effects/Star.png` | `Star Gain` prefab (perfect match) |
+| "עידו 1" Asset 43 | Empty (white) star | `Assets/Art/Effects/Star Empty.png` | `Star Loss` prefab (a user leaves) |
+| "דולרים" Asset 26 | Dollar bill | `Assets/Art/Effects/Money.png` | `Money Gain` prefab (partial match) |
+| "עידו 1" Asset 47 | White speech bubble, tail bottom-left | `Assets/Art/Chat/Bubble White.png` | `Chat Bubble Left` prefab |
+| "עידו 1" Asset 46 | Green speech bubble, tail bottom-right | `Assets/Art/Chat/Bubble Green.png` | `Chat Bubble Right` prefab |
+| "עידו 1" Asset 45 | Cupid: a frog in a pink suit with a bow, and flying dollar bills | `Assets/Art/Tutorial/Cupid.png` | Tutorial prefab → Cupid |
+| "דולרים" Asset 27@3x | Horizontal dollar bill | `Assets/Art/Tutorial/Dollar Bill.png` | Packed with `Effects/Star.png` into `Tutorial/Line Icons.png` / `Line Icons.asset` (TMP sprite asset): the icons after "money" and "rating" in Cupid's lines |
+| "אימוגים" Asset 29–38, 40 | 11 emoji: skull, rainbow, flower, unimpressed, poop, blank stare, angry, hands over face, thumbs up, tongue out, heart eyes | `Assets/Art/Chat/Emoji/` | Both chat bubbles pick one at random (the list is on each prefab) |
+
+The effect prefabs are in `Assets/Prefabs/Effects/`; the "+" and "−" signs are Kartiv Black with
+the money material. Not used yet, probably for the start screen: black trait icons (ball, cocktail, and the diamond in a triangle
+instead of a hexagon), hearts, the other bubbles and bars, a pink panel, the other dollar
+bills, and a title-screen reference ("MISMATCH").
+
+## Third drop (2026-12-10, "assets new")
+
+The artists added references and art for a start screen, a win screen and a restyled play screen,
+plus a colour palette, a numbers font, thick-outline emoji and sound effects. Downloaded into
+`Assets/Incoming/` (not committed): `assets new/{start,win,play screen,colors,fonts}/`,
+`assets/אימוגים קו עבה/` and `SOUNDS/FX/`.
+
+In use so far, the start screen (`Assets/Art/Start/`, `StartScreen` prefab):
+
+| Artists' file | What it is | In the project |
+|---|---|---|
+| start/Asset 1 | Red background with white scribbles (8015×4538) | `Start Background.png` (covers the screen at any shape) |
+| start/Asset 2 | "MISMATCH" title, white | `Title.png` |
+| start/Asset 3 | A guy in a green hoodie tapping his phone, cut at the bottom | `Start Character.png` (stands on the screen's bottom edge) |
+| start/Asset 4 | "CLICK TO START", white | `Click To Start.png` |
+
+Not used yet:
+- **start/:** three dollar bills (Asset 20–22) and the frog Cupid, with and without bills (33, 34).
+- **win/:** the "AWESOME / YOU'VE MADE ME RICH" panel with Cupids, stars and the "MAIN MENU" and
+  "MAKE ME EVEN RICHER" buttons.
+- **play screen/:**
+  - The restyled board: red surround and pink table, with both pills in the top notch.
+  - New stars, the portraits in dark-outlined frames, and a patience bar under the card.
+  - Black trait shapes and speech bubbles.
+- **colors/:** the new palette: green `#00bc78`, dark green `#006143`, light blue `#5cc9ff`,
+  yellow `#fcce08`, pink `#ff49a9`, orange `#ff9d00` and red `#ff0046`, an overlay of `#60001b`
+  at 50%, and light green `#83ff9a`.
+- **fonts/:** the numbers font `מספרים.otf`.
+- **emoji:** 11 thick-outline emoji (Asset 41–51).
+- **SOUNDS/FX:** card click, empty click, new user, about to leave, user left, and perfect,
+  imperfect and bad match.
+

@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: PortraitLibrary
   m_EditorClassIdentifier: Jam.View::Jam.View.PortraitLibrary
   portraits:
-  - {fileID: 21300000, guid: c638496f2535433d08d1bc54e64d3afd, type: 3}
-  - {fileID: 21300000, guid: ecb24485a6ffeeaafba4a949d2e84266, type: 3}
-  - {fileID: 21300000, guid: 513ae7d8b2fd1acf2aafb91ebd24a502, type: 3}
-  - {fileID: 21300000, guid: 613e1cb27a37816e98575cdb4631962d, type: 3}
-  - {fileID: 21300000, guid: b99de67e5da6a8e5cbaf0cafce88871a, type: 3}
-  - {fileID: 21300000, guid: c73c74f115a7f82cd8d1404860eb316c, type: 3}
+  - {fileID: 21300000, guid: 7f3969d4c337c969cad6f710d0e8a7cd, type: 3}
+  - {fileID: 21300000, guid: e57ba8520452af05eb4361aa7ddc412a, type: 3}
+  - {fileID: 21300000, guid: c8ea452d3a1450359ba3ba84ecc35dc4, type: 3}
+  - {fileID: 21300000, guid: 61bd28b3c9d83f2498f0a9358ba7c46b, type: 3}
+  - {fileID: 21300000, guid: c0d5b3b9a9cba754bb31916caf825531, type: 3}
+  - {fileID: 21300000, guid: 1a4c7c25f0c39c2c6af674ccc2c9fe67, type: 3}
   placeholders:
   - {fileID: 21300000, guid: 38c4d1b3bffbbbb7081714f04a3be1b2, type: 3}
   - {fileID: 21300000, guid: 7efe32f361b89cf7295a21defa1b9a2b, type: 3}
