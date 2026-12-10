@@ -1,0 +1,652 @@
+fileFormatVersion: 2
+guid: d09f3d9d808d328de892c61199d3da09
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2635146794792090179
+    second: Table Scratches_0
+  - first:
+      213: 3205649702196795148
+    second: Table Scratches_1
+  - first:
+      213: -1739343013844776934
+    second: Table Scratches_2
+  - first:
+      213: -9129281540690658855
+    second: Table Scratches_3
+  - first:
+      213: -4777031387053154061
+    second: Table Scratches_4
+  - first:
+      213: 3605952946688594765
+    second: Table Scratches_5
+  - first:
+      213: 8456913304168572591
+    second: Table Scratches_6
+  - first:
+      213: -7115382810176311451
+    second: Table Scratches_7
+  - first:
+      213: -5393859147634294093
+    second: Table Scratches_8
+  - first:
+      213: 6633857953154864384
+    second: Table Scratches_9
+  - first:
+      213: 6440075244921915016
+    second: Table Scratches_10
+  - first:
+      213: 883677165698844133
+    second: Table Scratches_11
+  - first:
+      213: -2066770450592204748
+    second: Table Scratches_12
+  - first:
+      213: 6915260054855357937
+    second: Table Scratches_13
+  - first:
+      213: 3900658931365125327
+    second: Table Scratches_14
+  - first:
+      213: -1329683910177596216
+    second: Table Scratches_15
+  - first:
+      213: 1980871116699387534
+    second: Table Scratches_16
+  - first:
+      213: -3838685439631736484
+    second: Table Scratches_17
+  - first:
+      213: -8987251867450842881
+    second: Table Scratches_18
+  - first:
+      213: -7202025707394462068
+    second: Table Scratches_19
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 9
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 724
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Table Scratches_0
+      rect:
+        serializedVersion: 2
+        x: 3581
+        y: 4759
+        width: 202
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db58865a3f31e6bd0800000000000000
+      internalID: -2635146794792090179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Table Scratches_1
+      rect:
+        serializedVersion: 2
+        x: 7147
+        y: 4627
+        width: 459
+        height: 113
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c07d6cd7b61cc7c20800000000000000
+      internalID: 3205649702196795148
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Table Scratches_2
+      rect:
+        serializedVersion: 2
+        x: 8077
+        y: 4720
+        width: 18
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a18893d8ebc9cd7e0800000000000000
+      internalID: -1739343013844776934
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Table Scratches_3
+      rect:
+        serializedVersion: 2
+        x: 213
+        y: 4295
+        width: 279
+        height: 170
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d93a98cec64e4180800000000000000
+      internalID: -9129281540690658855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Table Scratches_4
+      rect:
+        serializedVersion: 2
+        x: 2731
+        y: 4247
+        width: 357
+        height: 168
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f02ec5634394bdb0800000000000000
+      internalID: -4777031387053154061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Table Scratches_5
+      rect:
+        serializedVersion: 2
+        x: 6908
+        y: 4127
+        width: 132
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d439520991bea0230800000000000000
+      internalID: 3605952946688594765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Table Scratches_6
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 3836
+        width: 323
+        height: 113
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa62e3fe7ddfc5570800000000000000
+      internalID: 8456913304168572591
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Table Scratches_7
+      rect:
+        serializedVersion: 2
+        x: 6786
+        y: 3475
+        width: 404
+        height: 140
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 56f25867805114d90800000000000000
+      internalID: -7115382810176311451
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Table Scratches_8
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2720
+        width: 370
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b244c0eea92525b0800000000000000
+      internalID: -5393859147634294093
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Table Scratches_9
+      rect:
+        serializedVersion: 2
+        x: 5715
+        y: 2572
+        width: 675
+        height: 334
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 005123429a2301c50800000000000000
+      internalID: 6633857953154864384
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Table Scratches_10
+      rect:
+        serializedVersion: 2
+        x: 652
+        y: 1988
+        width: 1006
+        height: 577
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8868b54705ebf5950800000000000000
+      internalID: 6440075244921915016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Table Scratches_11
+      rect:
+        serializedVersion: 2
+        x: 8438
+        y: 2484
+        width: 290
+        height: 122
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e58a9543b3734c00800000000000000
+      internalID: 883677165698844133
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Table Scratches_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1866
+        width: 108
+        height: 97
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4387d24b93b5153e0800000000000000
+      internalID: -2066770450592204748
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Table Scratches_13
+      rect:
+        serializedVersion: 2
+        x: 499
+        y: 1868
+        width: 127
+        height: 66
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f51a1b9160f7ff50800000000000000
+      internalID: 6915260054855357937
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Table Scratches_14
+      rect:
+        serializedVersion: 2
+        x: 4629
+        y: 1547
+        width: 359
+        height: 82
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fcc19f9a1ace12630800000000000000
+      internalID: 3900658931365125327
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Table Scratches_15
+      rect:
+        serializedVersion: 2
+        x: 486
+        y: 1050
+        width: 636
+        height: 390
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ccdf4657830c8de0800000000000000
+      internalID: -1329683910177596216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Table Scratches_16
+      rect:
+        serializedVersion: 2
+        x: 8458
+        y: 1045
+        width: 270
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e86c2b819c77d7b10800000000000000
+      internalID: 1980871116699387534
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Table Scratches_17
+      rect:
+        serializedVersion: 2
+        x: 986
+        y: 302
+        width: 193
+        height: 120
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c51494e4eef3abac0800000000000000
+      internalID: -3838685439631736484
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Table Scratches_18
+      rect:
+        serializedVersion: 2
+        x: 8279
+        y: 295
+        width: 449
+        height: 166
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff060a50b0ed64380800000000000000
+      internalID: -8987251867450842881
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Table Scratches_19
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 8728
+        height: 159
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c8e858fe6c34d0c90800000000000000
+      internalID: -7202025707394462068
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Table Scratches_0: -2635146794792090179
+      Table Scratches_1: 3205649702196795148
+      Table Scratches_10: 6440075244921915016
+      Table Scratches_11: 883677165698844133
+      Table Scratches_12: -2066770450592204748
+      Table Scratches_13: 6915260054855357937
+      Table Scratches_14: 3900658931365125327
+      Table Scratches_15: -1329683910177596216
+      Table Scratches_16: 1980871116699387534
+      Table Scratches_17: -3838685439631736484
+      Table Scratches_18: -8987251867450842881
+      Table Scratches_19: -7202025707394462068
+      Table Scratches_2: -1739343013844776934
+      Table Scratches_3: -9129281540690658855
+      Table Scratches_4: -4777031387053154061
+      Table Scratches_5: 3605952946688594765
+      Table Scratches_6: 8456913304168572591
+      Table Scratches_7: -7115382810176311451
+      Table Scratches_8: -5393859147634294093
+      Table Scratches_9: 6633857953154864384
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

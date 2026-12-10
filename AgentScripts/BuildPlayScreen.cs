@@ -223,7 +223,7 @@ public static class BuildPlayScreen
             view.FindProperty("patienceHigh").colorValue = new Color32(0x00, 0xBC, 0x78, 255);
             view.FindProperty("patienceMid").colorValue = new Color32(0xFF, 0x9D, 0x00, 255);
             view.FindProperty("patienceLow").colorValue = new Color32(0xFF, 0x00, 0x46, 255);
-            view.FindProperty("patienceFromRight").boolValue = true;
+            view.FindProperty("patienceFromRight").boolValue = false;
             view.FindProperty("patienceDivider").objectReferenceValue = divider;
             view.FindProperty("patienceFill").objectReferenceValue = fillRenderer;
             view.FindProperty("patienceLoss").objectReferenceValue = lossRenderer;

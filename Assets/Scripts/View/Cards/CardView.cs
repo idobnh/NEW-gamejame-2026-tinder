@@ -69,9 +69,9 @@ namespace Jam.View
         [SerializeField] private Color patienceMid = new Color32(0xD1, 0x57, 0x29, 255);
         [Tooltip("Bar colour at the Low patience level.")]
         [SerializeField] private Color patienceLow = new Color32(0xCC, 0x39, 0x32, 255);
-        [Tooltip("The patience left sits at the bar's right end and shrinks toward it (the artists' card); " +
-                 "off, it sits at the left end.")]
-        [SerializeField] private bool patienceFromRight = true;
+        [Tooltip("On, the patience left sits at the bar's right end and shrinks toward it; off (the game's " +
+                 "choice), it sits at the left end and the bar drains from right to left.")]
+        [SerializeField] private bool patienceFromRight;
         [Tooltip("A thin line at the edge between the patience left and the part used up. Optional; a sibling " +
                  "of the fill, so it moves with it.")]
         [SerializeField] private Transform patienceDivider;

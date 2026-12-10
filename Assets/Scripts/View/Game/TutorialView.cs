@@ -124,11 +124,11 @@ namespace Jam.View
         [Header("Lines")]
         [Tooltip("Cupid introduces himself before the first scene, on an empty board.")]
         [TextArea(2, 4)] [SerializeField] private string introLine =
-            "Welcome! I'm Cupid, the boss around here.\nAnd in this dating app, there's only one thing we care about...";
+            "Welcome! I'm Cupid, the boss around here.\nAnd in this dating app, there are only two things we care about...";
         [Tooltip("Revealed on its own, bigger, by the first click after the intro line.")]
-        [SerializeField] private string introPunchline = "MONEY!";
+        [SerializeField] private string introPunchline = "RATING AND MONEY!";
         [Tooltip("Size of the punchline, compared with the rest of the line, in percent.")]
-        [SerializeField, Min(10)] private float punchlineSize = 170f;
+        [SerializeField, Min(10)] private float punchlineSize = 130f;
         [Tooltip("Seconds after the punchline appears before a click moves on.")]
         [SerializeField, Min(0)] private float punchlineDelay = 0.6f;
         [Tooltip("How high Cupid hops when he delivers the punchline, in canvas units, and for how long.")]

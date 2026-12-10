@@ -60,9 +60,9 @@ MonoBehaviour:
   rightSpeakerBubble: {fileID: 8309049251142863181, guid: bbbbd4e060ea55dfa8334022080e3a92, type: 3}
   chatLines: 3
   chatLeadIn: 0.25
-  threadTop: 0.62
-  lineSpacing: 0.62
-  bubbleStagger: 0.08
+  threadTop: 0.39600003
+  lineSpacing: 0.39600003
+  bubbleStagger: 0
   shakeSeconds: 0.25
   shakeDistance: 0.09
   shakeCycles: 3

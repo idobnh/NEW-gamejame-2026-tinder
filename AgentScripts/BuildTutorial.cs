@@ -23,25 +23,29 @@ public static class BuildTutorial
         return PlaceInScene(BuildPrefab());
     }
 
-    const string FontPath = "Assets/Fonts/Chewy SDF.asset";
-    const string FontMaterialPath = "Assets/Fonts/Chewy SDF Cupid.mat";
+    // Was Chewy (the goofy font); the team asked for Helvetica. TeX Gyre Heros is a free font of
+    // Helvetica's design (GUST Font License), which the game can ship.
+    const string FontSource = "Assets/Fonts/TeXGyreHeros-Bold.otf";
+    const string FontName = "TeX Gyre Heros Bold SDF";
+    const string FontPath = "Assets/Fonts/" + FontName + ".asset";
+    const string FontMaterialPath = "Assets/Fonts/" + FontName + " Cupid.mat";
 
     /// <summary>
-    /// Chewy (Google Fonts, Apache 2.0) as a TextMesh Pro font, with Latin pre-rendered, and a
-    /// material with a plum outline and a soft drop shadow for Cupid's lines.
+    /// TeX Gyre Heros Bold as a TextMesh Pro font, with Latin pre-rendered, and a material with a
+    /// plum outline and a soft drop shadow for Cupid's lines.
     /// </summary>
     static (TMP_FontAsset, Material) CupidFont()
     {
         var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
         if (font == null)
         {
-            var source = AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/Chewy-Regular.ttf");
+            var source = AssetDatabase.LoadAssetAtPath<Font>(FontSource);
             font = TMP_FontAsset.CreateFontAsset(source, 90, 9, UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA, 1024, 1024, AtlasPopulationMode.Dynamic);
-            font.name = "Chewy SDF";
+            font.name = FontName;
             AssetDatabase.CreateAsset(font, FontPath);
-            font.atlasTextures[0].name = "Chewy SDF Atlas";
+            font.atlasTextures[0].name = FontName + " Atlas";
             AssetDatabase.AddObjectToAsset(font.atlasTextures[0], font);
-            font.material.name = "Chewy SDF Material";
+            font.material.name = FontName + " Material";
             AssetDatabase.AddObjectToAsset(font.material, font);
             var latin = "";
             for (char c = (char)0x20; c <= (char)0x7E; c++) latin += c;
@@ -53,19 +57,19 @@ public static class BuildTutorial
         var material = AssetDatabase.LoadAssetAtPath<Material>(FontMaterialPath);
         if (material == null)
         {
-            material = new Material(font.material) { name = "Chewy SDF Cupid" };
+            material = new Material(font.material) { name = FontName + " Cupid" };
             AssetDatabase.CreateAsset(material, FontMaterialPath);
         }
         material.CopyPropertiesFromMaterial(font.material);
         material.EnableKeyword("OUTLINE_ON");
-        material.SetFloat("_OutlineWidth", 0.28f);
+        material.SetFloat("_OutlineWidth", 0.2f);
         material.SetColor("_OutlineColor", new Color32(0x3A, 0x1C, 0x3A, 255));
         material.EnableKeyword("UNDERLAY_ON");
         material.SetColor("_UnderlayColor", new Color(0.1f, 0.03f, 0.1f, 0.6f));
         material.SetFloat("_UnderlayOffsetX", 0.6f);
         material.SetFloat("_UnderlayOffsetY", -0.8f);
         material.SetFloat("_UnderlaySoftness", 0.3f);
-        material.SetFloat("_FaceDilate", 0.1f);
+        material.SetFloat("_FaceDilate", 0.05f);
         EditorUtility.SetDirty(material);
         AssetDatabase.SaveAssets();
         return (font, material);
@@ -169,6 +173,52 @@ public static class BuildTutorial
             PrefabUtility.UnloadPrefabContents(root);
         }
     }
+
+    /// <summary>Rebuilds only the line icons sheet and sprite asset (in place), leaving the prefab and scene alone.</summary>
+    public static string Icons() => $"{LineIcons().spriteCharacterTable.Count} icons";
+
+    static void SetLineFont(TMP_Text text)
+    {
+        var (font, material) = CupidFont();
+        text.font = font;
+        text.fontSharedMaterial = material;
+        text.lineSpacing = 0;
+        text.paragraphSpacing = 18;
+        text.characterSpacing = 0;
+        // Heros is wider than Chewy was: a little smaller, so lines don't leave a word on its own.
+        text.fontSizeMax = 37;
+    }
+
+    /// <summary>
+    /// Updates only the Tutorial prefab's line (font) and Cupid's intro, leaving the scene alone: the
+    /// scene's instance follows the prefab.
+    /// </summary>
+    public static string Text()
+    {
+        const string path = "Assets/Prefabs/Systems/Tutorial.prefab";
+        var root = PrefabUtility.LoadPrefabContents(path);
+        try
+        {
+            var view = root.GetComponentInChildren<TutorialView>(true);
+            var so = new SerializedObject(view);
+            var line = (TMP_Text)so.FindProperty("lineText").objectReferenceValue;
+            SetLineFont(line);
+            so.FindProperty("introLine").stringValue = IntroLine;
+            so.FindProperty("introPunchline").stringValue = IntroPunchline;
+            so.FindProperty("punchlineSize").floatValue = PunchlineSize;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            PrefabUtility.SaveAsPrefabAsset(root, path);
+            return $"font {line.font.name}";
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+    }
+
+    const string IntroLine = "Welcome! I'm Cupid, the boss around here.\nAnd in this dating app, there are only two things we care about...";
+    const string IntroPunchline = "RATING AND MONEY!";
+    const float PunchlineSize = 130f;
 
     public static string All()
     {
@@ -284,14 +334,11 @@ public static class BuildTutorial
         const float column = 40f;
         var cupid = Image("Cupid", dialogue, "Assets/Art/Tutorial/Cupid.png", new Vector2(column, 175), new Vector2(440, 339));
 
-        // No bubble: the line is written straight over the dimmed board, above Cupid, in a goofy
-        // font with an outline and a shadow so it reads on anything.
+        // No bubble: the line is written straight over the dimmed board, under Cupid, in Helvetica's
+        // design with an outline and a shadow so it reads on anything.
         // Its top edge, just under Cupid, is where every line starts; it's written downwards.
         var lineRect = Rect("Line", dialogue, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), new Vector2(column, -20), new Vector2(800, 420));
         var text = lineRect.gameObject.AddComponent<TextMeshProUGUI>();
-        var (font, material) = CupidFont();
-        text.font = font;
-        text.fontSharedMaterial = material;
         text.spriteAsset = LineIcons();
         text.text = "Same color, same shape. True love!";
         text.color = new Color32(0xFF, 0xF6, 0xE8, 255);
@@ -300,9 +347,7 @@ public static class BuildTutorial
         text.enableAutoSizing = true;
         text.fontSizeMin = 28;
         text.fontSizeMax = 42;
-        text.lineSpacing = -4;
-        text.paragraphSpacing = 18;
-        text.characterSpacing = 1;
+        SetLineFont(text);
         text.textWrappingMode = TextWrappingModes.Normal;
         text.raycastTarget = false;
         dialogue.gameObject.SetActive(false);
