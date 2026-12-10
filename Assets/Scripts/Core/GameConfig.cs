@@ -124,6 +124,16 @@ namespace Jam.Core
         [Tooltip("The gap is never multiplied by more than this (slowest arrivals, on a crowded board).")]
         [Min(1)] public float adaptiveSpawnMaxMultiplier = 3f;
 
+        [Header("Tutorial")]
+        [Tooltip("Patience of the customer the tutorial's patience scene shows running out, in seconds.")]
+        [Min(1)] public float tutorialPatienceSeconds = 8f;
+
+        [Tooltip("Seconds between the moment Cupid has something to say and the freeze that brings him in. " +
+                 "0 freezes the moment itself.")]
+        [Min(0)] public float cupidDelaySeconds = 0f;
+        [Tooltip("Seconds between the end of the partial-match scene's chat and the next scene.")]
+        [Min(0)] public float tutorialAfterChatSeconds = 0.6f;
+
         [Header("Pause")]
         [Tooltip("When on, the player can drag and match while the game is paused.")]
         public bool allowMatchingWhilePaused;

@@ -55,6 +55,12 @@ namespace Jam.View
         [SerializeField, Min(0)] private float targetPulseAmount = 0.03f;
         [SerializeField, Min(0)] private float targetPulseSpeed = 7f;
 
+        [Header("Tutorial")]
+        [Tooltip("The whole patience bar, hidden until the tutorial introduces patience.")]
+        [SerializeField] private GameObject patienceBar;
+        [Tooltip("Sorting order of a card the tutorial spotlights: above the tutorial's dimmer (Tutorial prefab).")]
+        [SerializeField] private int spotlightSortingOrder = 31000;
+
         [Header("Patience bar")]
         [Tooltip("Bar colour at the High patience level. The colour shows the user's level, not the time left: " +
                  "partial matches move a user down a level, and each level drains at its own speed (GameConfig).")]
@@ -88,6 +94,7 @@ namespace Jam.View
         // The full bar, for fills drawn in Sliced mode (they change size instead of scale).
         private Vector2 patienceFullSize;
         private float lockedAmount;
+        private bool spotlit;
         internal BoxCollider2D Hitbox { get; private set; }
 
         public void Bind(User user)
@@ -119,7 +126,8 @@ namespace Jam.View
         private void LateUpdate()
         {
             // The held card on top, then the card it would match with, so its whole outline shows.
-            sorting.sortingOrder = lifted ? short.MaxValue : targetOutline.enabled ? short.MaxValue - 1 : transform.GetSiblingIndex();
+            sorting.sortingOrder = lifted ? short.MaxValue : targetOutline.enabled ? short.MaxValue - 1
+                : spotlit ? spotlightSortingOrder + transform.GetSiblingIndex() : transform.GetSiblingIndex();
             if (User != null) Refresh();
             if (targetOutline.enabled)
             {
@@ -200,7 +208,9 @@ namespace Jam.View
         private void UpdateLockedTint(float deltaTime)
         {
             if (lockedTint == null) return;
-            lockedAmount = Mathf.MoveTowards(lockedAmount, IsLocked ? 1f : 0f, deltaTime / lockedTintSeconds);
+            // Not while Cupid shows the card: it's on show, not busy. Unscaled then, as time is frozen.
+            if (spotlit) deltaTime = Time.unscaledDeltaTime;
+            lockedAmount = Mathf.MoveTowards(lockedAmount, IsLocked && !spotlit ? 1f : 0f, deltaTime / lockedTintSeconds);
             lockedTint.enabled = lockedAmount > 0f;
             var colour = lockedTint.color;
             colour.a = lockedTintAlpha * lockedAmount;
@@ -224,6 +234,23 @@ namespace Jam.View
         }
 
         internal void SetHovered(bool value) => motion.SetHovered(value);
+
+        /// <summary>Shows or hides the patience bar (the tutorial hides it at first).</summary>
+        internal void SetPatienceVisible(bool visible)
+        {
+            if (patienceBar != null && patienceBar.activeSelf != visible) patienceBar.SetActive(visible);
+        }
+
+        /// <summary>
+        /// Draws the card above the tutorial's dimmer while Cupid points at it. Applied at once, so it
+        /// also works on a card that is leaving (and no longer updates itself).
+        /// </summary>
+        internal void SetSpotlit(bool value)
+        {
+            spotlit = value;
+            if (sorting != null && !lifted)
+                sorting.sortingOrder = value ? spotlightSortingOrder + transform.GetSiblingIndex() : transform.GetSiblingIndex();
+        }
 
         public void SetPortrait(Sprite sprite)
         {

@@ -36,10 +36,34 @@ namespace Jam.View
         [Tooltip("Seconds the stars take to fill or empty completely.")]
         [SerializeField, Min(0.01f)] float fillSeconds = 0.25f;
 
+        [Header("Tutorial")]
+        [Tooltip("Fades the stars pill. Falls back to a CanvasGroup on the stars pill.")]
+        [SerializeField] CanvasGroup starsGroup;
+        [Tooltip("Fades the money pill. Falls back to a CanvasGroup on the money pill.")]
+        [SerializeField] CanvasGroup moneyGroup;
+        [Tooltip("Opacity of a pill the tutorial isn't talking about while Cupid talks.")]
+        [SerializeField, Range(0, 1)] float dimmedAlpha = 0.3f;
+        [SerializeField, Min(0.01f)] float fadeSeconds = 0.3f;
+
         Camera view;
+        bool moneyVisible = true, dimStars, dimMoney;
         float lastReputation;
         float shownFraction;
         float pulse;
+
+        /// <summary>The tutorial hides money until it introduces it; the pill fades in when shown.</summary>
+        public void SetMoneyVisible(bool visible, bool instant = false)
+        {
+            moneyVisible = visible;
+            if (instant && moneyGroup != null) moneyGroup.alpha = visible ? 1f : 0f;
+        }
+
+        /// <summary>Dims the pills Cupid isn't talking about.</summary>
+        public void SetDimmed(bool stars, bool money)
+        {
+            dimStars = stars;
+            dimMoney = money;
+        }
 
         public void Bind(GameState state)
         {
@@ -84,9 +108,19 @@ namespace Jam.View
             if (view == null) view = Camera.main;
             if (board == null || view == null) return;
 
-            var swell = Vector2.Lerp(Vector2.one, pulseScale, pulse);
-            Place(starsPill, board.TopPillAnchor, swell);
+            Place(starsPill, board.TopPillAnchor, Vector2.Lerp(Vector2.one, pulseScale, pulse));
             Place(moneyPill, board.BottomPillAnchor, Vector2.one);
+
+            if (starsGroup == null && starsPill != null) starsGroup = starsPill.GetComponent<CanvasGroup>();
+            if (moneyGroup == null && moneyPill != null) moneyGroup = moneyPill.GetComponent<CanvasGroup>();
+            Fade(starsGroup, dimStars ? dimmedAlpha : 1f);
+            Fade(moneyGroup, !moneyVisible ? 0f : dimMoney ? dimmedAlpha : 1f);
+        }
+
+        void Fade(CanvasGroup group, float alpha)
+        {
+            if (group == null) return;
+            group.alpha = Mathf.MoveTowards(group.alpha, alpha, Time.unscaledDeltaTime / fadeSeconds);
         }
 
         /// <summary>Puts a pill over its anchor on the table, as wide on screen as the anchor.</summary>

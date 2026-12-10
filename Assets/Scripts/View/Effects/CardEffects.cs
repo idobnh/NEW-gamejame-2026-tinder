@@ -99,7 +99,9 @@ namespace Jam.View
         private void Update()
         {
             TrackRun();
-            tweener.Update(Time.deltaTime);
+            // While the tutorial freezes time, effects hold where they are and the tutorial may move
+            // the cards; their tweens pick up again when time does.
+            if (Time.deltaTime > 0f) tweener.Update(Time.deltaTime);
             UpdateChats();
         }
 
@@ -148,9 +150,22 @@ namespace Jam.View
         {
             TrackRun();
             if (pairedExits.Remove(card)) return;
+            tweener.CancelAll(card);
+
+            // Logged off by the tutorial, with patience to spare: no star lost, no grey.
+            if (card.User != null && card.User.PatienceRemaining > 0f)
+            {
+                var quietTint = new CardTint(card);
+                var quietScale = card.transform.localScale;
+                tweener.Add(card, Tweener.Channel.Scale, churnVanishSeconds, t =>
+                {
+                    card.transform.localScale = quietScale * Mathf.Max(0f, 1f - Ease.InBack(t));
+                    quietTint.Apply(1f - Ease.InQuad(t), Color.white, 0f);
+                }, () => board.Retire(card));
+                return;
+            }
 
             // Churned.
-            tweener.CancelAll(card);
             Pop(starLossPrefab, card.transform.position + popupOffset);
             var tint = new CardTint(card);
             tweener.Add(card, Tweener.Channel.Colour, greySeconds, t => tint.Apply(1f, churnGrey, Ease.OutQuad(t)));
