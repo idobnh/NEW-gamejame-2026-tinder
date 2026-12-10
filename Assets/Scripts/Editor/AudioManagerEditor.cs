@@ -22,6 +22,8 @@ namespace Jam.Editor
         // Checked in this order; the first slot whose words the file name contains gets the clip.
         static readonly (string field, string label, string[] words)[] MusicSlots =
         {
+            ("menuOpeningMusic", "Menu Opening Music", new[] { "mainmenuopening" }),
+            ("menuLoopMusic", "Menu Loop Music", new[] { "mainmenuloop" }),
             ("openingMusic", "Opening Music", new[] { "opening", "intro" }),
             ("speedupMusic", "Speedup Music", new[] { "speedup", "transition" }),
             ("intenseMusic", "Intense Music", new[] { "intense", "fast" }),
@@ -34,6 +36,9 @@ namespace Jam.Editor
         public override void OnInspectorGUI()
         {
             serializedObject.Update();
+
+            Field("menuOpeningMusic");
+            Field("menuLoopMusic");
 
             Field("openingMusic");
             Field("mainMusic");

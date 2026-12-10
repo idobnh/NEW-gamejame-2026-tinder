@@ -32,7 +32,11 @@ namespace Jam.View
             [Range(0f, 0.5f)] public float pitchVariation = 0.05f;
         }
 
-        enum MusicPhase { Silent, Opening, Main, Speedup, Intense }
+        enum MusicPhase { Silent, Opening, Main, Speedup, Intense, MenuOpening, MenuLoop }
+
+        [Header("Title screen music")]
+        [SerializeField] AudioClip menuOpeningMusic;
+        [SerializeField] AudioClip menuLoopMusic;
 
         [Header("Music")]
         [Tooltip("Plays once when the music starts, then runs into the main loop with no gap. Optional.")]
@@ -150,6 +154,8 @@ namespace Jam.View
 
         void Bind(GameState newState)
         {
+            if (musicStarted && (phase == MusicPhase.MenuOpening || phase == MusicPhase.MenuLoop))
+                StartGameplayMusic();
             // A new run starts on an empty board.
             if (phase == MusicPhase.Speedup || phase == MusicPhase.Intense)
                 PlayNow(mainMusic, true, MusicPhase.Main, calmFadeSeconds, calmFadeSeconds);
@@ -229,14 +235,29 @@ namespace Jam.View
         void StartMusic()
         {
             musicStarted = true;
+            if (state == null && (menuOpeningMusic != null || menuLoopMusic != null))
+            {
+                if (menuOpeningMusic != null)
+                {
+                    PlayNow(menuOpeningMusic, false, MusicPhase.MenuOpening, 0f, 0f);
+                    Queue(menuLoopMusic, MusicPhase.MenuLoop);
+                }
+                else PlayNow(menuLoopMusic, true, MusicPhase.MenuLoop, 0f, 0f);
+                return;
+            }
+            StartGameplayMusic();
+        }
+
+        void StartGameplayMusic()
+        {
             if (openingMusic != null)
             {
-                PlayNow(openingMusic, false, MusicPhase.Opening, 0f, 0f);
+                PlayNow(openingMusic, false, MusicPhase.Opening, speedupFadeSeconds, speedupFadeSeconds);
                 Queue(mainMusic, MusicPhase.Main);
             }
             else
             {
-                PlayNow(mainMusic, true, MusicPhase.Main, 0f, 0f);
+                PlayNow(mainMusic, true, MusicPhase.Main, speedupFadeSeconds, speedupFadeSeconds);
             }
         }
 

@@ -46,6 +46,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 62a32731c97f617eab6fce3aa7d011f4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Jam.View::Jam.View.AudioManager
+  menuOpeningMusic: {fileID: 8300000, guid: 53e7fb8a321d11a47ad148eed97776cd, type: 3}
+  menuLoopMusic: {fileID: 8300000, guid: 1b47a81d01a9d0c41b79eb0afae0b463, type: 3}
   openingMusic: {fileID: 8300000, guid: d808799594c4ccde19602c9a18df8ba4, type: 3}
   mainMusic: {fileID: 8300000, guid: c4284e2aed8d92afcbdf5ab6fdf87efd, type: 3}
   speedupMusic: {fileID: 8300000, guid: 3bf8ecfa7003fe0258844a995cafd741, type: 3}
@@ -60,7 +62,8 @@ MonoBehaviour:
   sounds:
   - name: Card Pickup
     sound: 0
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: cbfda193fff15c84a95c375ed355faa8, type: 3}
     volume: 1
     pitchVariation: 0.05
   - name: Card Drop Empty
@@ -70,17 +73,20 @@ MonoBehaviour:
     pitchVariation: 0.05
   - name: Perfect Match
     sound: 2
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: 479f23bfefc3e6a458267520d9389612, type: 3}
     volume: 1
     pitchVariation: 0.05
   - name: Partial Match
     sound: 3
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: 160c303f863c1614286dbfeeb6713809, type: 3}
     volume: 1
     pitchVariation: 0.05
   - name: Bad Match
     sound: 4
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: 2623f9336b8203c44b5f26ed80267709, type: 3}
     volume: 1
     pitchVariation: 0.05
   - name: User About To Leave
@@ -90,12 +96,14 @@ MonoBehaviour:
     pitchVariation: 0.05
   - name: User Left
     sound: 6
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: be297c33ebd34ab4d8d695ce0d49f395, type: 3}
     volume: 1
     pitchVariation: 0.05
   - name: User Arrived
     sound: 7
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: b0b502860eb5a624bab19f6531fb261a, type: 3}
     volume: 1
     pitchVariation: 0.05
   - name: Board Grew
@@ -116,6 +124,12 @@ MonoBehaviour:
   - name: Board Shrank
     sound: 11
     clips: []
+    volume: 1
+    pitchVariation: 0.05
+  - name: Board Click
+    sound: 12
+    clips:
+    - {fileID: 8300000, guid: 06eabbd9ac001f84fba7314f4fa1db40, type: 3}
     volume: 1
     pitchVariation: 0.05
   arrivalCooldownSeconds: 0.3
