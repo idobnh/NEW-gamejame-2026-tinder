@@ -14,6 +14,7 @@ namespace Jam.View
         GameOver,
         ButtonClick,
         BoardShrank,
+        BoardClick,
     }
 
     /// <summary>

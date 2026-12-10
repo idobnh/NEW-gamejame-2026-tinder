@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
 
 namespace Jam.View
 {
@@ -42,7 +43,11 @@ namespace Jam.View
             if (!IsDragging)
             {
                 DraggedCard = Pick(pointer);
-                if (DraggedCard == null) return;
+                if (DraggedCard == null)
+                {
+                    if (IsEmptyBoardPoint(pointer)) GameAudio.Play(SoundEvent.BoardClick);
+                    return;
+                }
                 grabOffset = DraggedCard.transform.position - pointer;
                 DraggedCard.SetLifted(true);
                 GameAudio.Play(SoundEvent.CardPickup);
@@ -64,8 +69,18 @@ namespace Jam.View
                 var partner = target != null ? target.User : null;
                 EndDrag();
                 if (partner != null) board.State.TryMatch(source, partner);
-                else GameAudio.Play(SoundEvent.CardDropEmpty);
             }
+        }
+
+        private bool IsEmptyBoardPoint(Vector3 pointer)
+        {
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return false;
+            var local = transform.InverseTransformPoint(pointer);
+            var half = bounds.Size * 0.5f;
+            if (Mathf.Abs(local.x) > half.x || Mathf.Abs(local.y) > half.y) return false;
+            foreach (var card in board.Cards)
+                if (card.Hitbox.OverlapPoint(pointer)) return false;
+            return true;
         }
 
         private CardView Pick(Vector2 pointer)
