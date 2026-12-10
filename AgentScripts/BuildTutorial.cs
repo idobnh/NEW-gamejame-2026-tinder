@@ -265,7 +265,10 @@ public static class BuildTutorial
     {
         const string path = "Assets/Prefabs/UI/PauseOverlay.prefab";
         var gameOver = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/GameOverPanel.prefab");
-        var source = gameOver.GetComponentsInChildren<Button>(true).First(b => b.name == "RestartButton");
+        // The old game-over Restart button. The lose screen has since been rebuilt without it, and
+        // the toggle it was copied into is already in the PauseOverlay prefab, so skip it then.
+        var source = gameOver.GetComponentsInChildren<Button>(true).FirstOrDefault(b => b.name == "RestartButton");
+        if (source == null) return;
 
         var root = PrefabUtility.LoadPrefabContents(path);
         try

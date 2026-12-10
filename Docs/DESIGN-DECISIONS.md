@@ -299,8 +299,8 @@ chatting pairs could stay on top of each other until their chats ended.)
 ## HUD
 
 - As in the artists' board reference: **only the reputation stars and the money, side by side in the
-  top notch** (stars on the left). Users, time and income are no longer shown during play; the game-over screen still has
-  the time survived and the run breakdown.
+  top notch** (stars on the left). Users, time and income are no longer shown during play; the lose screen shows the
+  time survived.
 - Five stars, gold filled over white empty (the artists' stars, laid out as two matching rows:
   `Hud/Stars Gold.png`, `Hud/Stars Empty.png`). Each star is a fifth of reputation and fills
   smoothly, so every loss shows (70 reputation is three and a half stars). The pill swells briefly
@@ -327,6 +327,29 @@ chatting pairs could stay on top of each other until their chats ended.)
   everything fades out (0.35 s) and the run starts. All on unscaled time, as the tutorial changes
   `Time.timeScale`. The timings are on the prefab's `StartScreenView`.
 - `GameManager` → Start Screen: empty it to skip the screen while working on the game.
+
+## Lose screen
+
+- From the artists' reference (`Art/Reference/Lose Screen.png`, Drive `הפסד/`), added 2026-12-10:
+  the white card (`Lose/Panel.png`), a frog Cupid at each top corner facing the middle, five stars,
+  the artists' **FIRED!** as the headline (`Lose/Fired.png`, in place of the reference's "ZERO
+  RATINGS"), "THE STARS ARE GONE, YOU'RE FIRED!", then TIME and SCORE with the bests under them in
+  pink, and **MAIN MENU** / **PLAY AGAIN**.
+- The score is only the money reached (`412$`, whole dollars), not "out of" a target. Under each
+  number: "Best …", or "New best!" in a deeper pink, gently pulsing. The best time is new: it is kept
+  like the best money (`GameManager` → Best Time, PlayerPrefs `BestTime`).
+- Plays in on unscaled time, about 2.5 s: the screen dims, the card pops up, the Cupids fly in from
+  the sides, the stars go out one by one from the right (each swells, then shrinks away with a
+  twist), FIRED! slams down and the card shakes, then the time and money count up and the buttons
+  pop in. Afterwards the Cupids bob gently, out of step. A click, Space or Esc skips to the end;
+  Enter then plays again. Timings and feel: `GameOverView` on the `GameOverPanel` prefab.
+- Buttons (`ButtonFeel`): grow a little and tilt under the pointer, squash when pressed and spring
+  back. Main Menu goes back to the title screen, and its click starts the next run; Play Again
+  starts one at once.
+- Text in TeX Gyre Heros Regular (Helvetica's design, as in the reference), numbers in Almoni Tzar
+  Light (as in the money pill). The run breakdown the old screen had is gone; it is still written to
+  the console at the end of every run.
+- Built by `AgentScripts/BuildLoseScreen.cs` (rebuilds the prefab's contents, no scene changes).
 
 ## Tutorial
 
@@ -412,8 +435,8 @@ we play it.
 
 ## Playtest support
 
-- The game-over screen adds a run breakdown: perfect, partial and bad matches, users churned, peak
-  users.
+- Every run ends with a line in the console: seed, time, money, perfect, partial and bad matches,
+  users churned, peak users and arrivals, to paste into the playtest notes.
 - Development builds only: **F1** stats overlay, **+ / −** game speed, **N** spawns a user.
 
 ## Risks to watch in playtests
