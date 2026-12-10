@@ -20,8 +20,9 @@ namespace Jam.Core
         [Min(1)] public float maxReputation = 100f;
 
         [Header("Economy")]
-        [Tooltip("Money each user on the board earns per second.")]
-        [Min(0)] public float revenuePerUserPerSecond = 1f;
+        [Tooltip("Money a partial match earns. It is the only way to earn money: perfect matches give " +
+                 "reputation instead, and users on the board earn nothing by waiting.")]
+        [Min(0)] public float moneyPerPartialMatch = 25f;
 
         [Header("Patience")]
         [Tooltip("Shortest patience a user can roll, in seconds.")]

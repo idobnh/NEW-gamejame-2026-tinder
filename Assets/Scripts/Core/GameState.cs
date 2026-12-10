@@ -35,8 +35,8 @@ namespace Jam.Core
         public int Seed { get; }
 
         public IReadOnlyList<User> Users => users;
+        /// <summary>Earned only by partial matches (GameConfig.moneyPerPartialMatch).</summary>
         public double Money { get; private set; }
-        public float IncomePerSecond => users.Count * config.revenuePerUserPerSecond;
         public float Reputation { get; private set; }
         public float MaxReputation => config.maxReputation;
 
@@ -93,7 +93,6 @@ namespace Jam.Core
                 return;
 
             Elapsed += deltaTime;
-            Money += IncomePerSecond * (double)deltaTime;
 
             DrainPatience(deltaTime);
             if (IsOver)
@@ -151,6 +150,7 @@ namespace Jam.Core
                     partialPairs.Add(PairKey(a, b));
                     CountPartialMatch(a);
                     CountPartialMatch(b);
+                    Money += config.moneyPerPartialMatch;
                     Stats.PartialMatches++;
                     break;
 

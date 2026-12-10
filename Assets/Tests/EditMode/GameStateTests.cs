@@ -248,15 +248,36 @@ namespace Jam.Core.Tests
         // ---- Economy and spawning ----
 
         [Test]
-        public void Tick_EarnsMoneyPerUserPerSecond()
+        public void Tick_EarnsNoMoney_UsersOnTheBoardPayNothing()
         {
             var state = StartedState();
 
             state.Tick(2f);
 
-            Assert.That(state.IncomePerSecond, Is.EqualTo(config.startingUsers * config.revenuePerUserPerSecond));
-            Assert.That(state.Money, Is.EqualTo(2d * config.startingUsers * config.revenuePerUserPerSecond).Within(1e-4));
+            Assert.That(state.Money, Is.EqualTo(0d));
             Assert.That(state.Elapsed, Is.EqualTo(2f));
+        }
+
+        [Test]
+        public void OnlyPartialMatches_EarnMoney()
+        {
+            config.moneyPerPartialMatch = 25f;
+            var state = StartedState();
+            var a = state.SpawnUser(new[] { BlueCircle });
+            var b = state.SpawnUser(new[] { OrangeSquare });
+            var c = state.SpawnUser(new[] { BlueCircle });
+            var d = state.SpawnUser(new[] { BlueSquare });
+
+            Assert.That(state.TryMatch(a, b)?.Result, Is.EqualTo(MatchResult.Bad));
+            Assert.That(state.Money, Is.EqualTo(0d));
+
+            Assert.That(state.TryMatch(a, d)?.Result, Is.EqualTo(MatchResult.Partial));
+            Assert.That(state.Money, Is.EqualTo(25d));
+            Assert.That(state.TryMatch(b, d)?.Result, Is.EqualTo(MatchResult.Partial));
+            Assert.That(state.Money, Is.EqualTo(50d));
+
+            Assert.That(state.TryMatch(a, c)?.Result, Is.EqualTo(MatchResult.Perfect));
+            Assert.That(state.Money, Is.EqualTo(50d));
         }
 
         [Test]

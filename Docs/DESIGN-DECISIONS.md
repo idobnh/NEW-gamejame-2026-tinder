@@ -136,6 +136,10 @@ down a **patience level**: High (green bar), Mid (orange) after 1 partial match,
 `midPatienceAfterPartialMatches` and `lowPatienceAfterPartialMatches`). Changed on 2026-12-09: a
 partial match used to add a trait to each user.
 
+**Money comes only from partial matches**: 25$ each (`moneyPerPartialMatch`), so partial matches
+are worth making. Perfect matches give reputation, not money, and users earn nothing by waiting on
+the board. Changed on 2026-12-10: each user on the board used to earn 1$ a second.
+
 **A bad match** shakes both cards and pops a small red cross between them.
 
 ### Traits
@@ -175,6 +179,7 @@ partial match used to add a trait to each user.
 | Setting | Default (doc) | Alternative |
 |---|---|---|
 | Partial-match refill | Full | Add a fixed number of seconds |
+| Money per partial match | 25$ | Any amount |
 | Repeat matches between the same pair | Allowed | Banned (the pair previews and plays as Bad) |
 | Spawn ramp | Interval shrinks 0.5 s every 30 s | Arrival rate rises linearly |
 | Starting reputation | 100 | Any value below the maximum |
