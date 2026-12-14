@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 namespace Jam.View
 {
     /// <summary>
-    /// The HUD canvas: shows the top bar, pause overlay, game-over panel and F1 stats overlay, and
+    /// The HUD canvas: shows the top bar, pause overlay, milestone screen, game-over panel and F1 stats overlay, and
     /// rebinds on every GameStarted. On the root of the Hud prefab; each panel is a nested prefab
     /// with its own view.
     /// </summary>
@@ -16,6 +16,8 @@ namespace Jam.View
         [SerializeField] TopBarView topBar;
         [SerializeField] GameObject pauseOverlay;
         [SerializeField] GameOverView gameOver;
+        [Tooltip("Shown when the money reaches a milestone. Empty for none.")]
+        [SerializeField] MilestoneView milestone;
         [SerializeField] DebugOverlayView debugOverlay;
 
         GameState state;
@@ -50,6 +52,12 @@ namespace Jam.View
             topBar.Bind(state);
             gameOver.Hide();
             gameOverShown = false;
+            if (milestone != null)
+            {
+                milestone.Hide();
+                // A new run comes with new milestones; the old run's never fire again.
+                manager.Milestones.MilestoneReached += _ => milestone.Show(manager);
+            }
         }
 
         void Update()
@@ -57,7 +65,7 @@ namespace Jam.View
             if (state == null)
                 return;
 
-            topBar.Show(state);
+            topBar.Show(state, manager.Milestones?.Next);
             SetActive(pauseOverlay, state.IsPaused && !state.IsOver);
             if (state.IsOver && !gameOverShown)
             {

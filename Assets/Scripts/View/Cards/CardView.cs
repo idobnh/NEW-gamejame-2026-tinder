@@ -101,6 +101,9 @@ namespace Jam.View
         private Vector2 patienceFullSize;
         private float lockedAmount;
         private bool spotlit;
+        private bool patienceStaged;
+        private float stagedPatience;
+        private PatienceLevel stagedLevel;
         internal BoxCollider2D Hitbox { get; private set; }
 
         public void Bind(User user)
@@ -144,9 +147,19 @@ namespace Jam.View
 
         private void Refresh()
         {
-            UpdatePatience(User.Patience01, Time.deltaTime);
-            patienceFill.color = User.PatienceLevel == PatienceLevel.Low ? patienceLow
-                : User.PatienceLevel == PatienceLevel.Mid ? patienceMid : patienceHigh;
+            if (patienceStaged)
+            {
+                // Handed back as it is drawn now, so the bar doesn't jump or replay a refill.
+                shownPatience = stagedPatience;
+                refillTime = lossTime = float.PositiveInfinity;
+                SetPatience(shownPatience);
+                if (patienceLoss != null) patienceLoss.enabled = false;
+            }
+            else
+                UpdatePatience(User.Patience01, Time.deltaTime);
+            var level = patienceStaged ? stagedLevel : User.PatienceLevel;
+            patienceFill.color = level == PatienceLevel.Low ? patienceLow
+                : level == PatienceLevel.Mid ? patienceMid : patienceHigh;
             UpdateWarning(User.Patience01);
             UpdateLockedTint(Time.deltaTime);
             if (displayedTraitCount == User.Traits.Count) return;
@@ -245,6 +258,17 @@ namespace Jam.View
         internal void SetPatienceVisible(bool visible)
         {
             if (patienceBar != null && patienceBar.activeSelf != visible) patienceBar.SetActive(visible);
+        }
+
+        /// <summary>
+        /// Draws the patience bar as the tutorial stages it (how full, 0 to 1, and at which level)
+        /// instead of as the user has it; null hands the bar back to the user.
+        /// </summary>
+        internal void StagePatience(float? fraction, PatienceLevel level = PatienceLevel.High)
+        {
+            patienceStaged = fraction.HasValue;
+            stagedPatience = Mathf.Clamp01(fraction ?? 0f);
+            stagedLevel = level;
         }
 
         /// <summary>

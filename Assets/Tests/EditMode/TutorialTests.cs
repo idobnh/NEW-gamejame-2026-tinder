@@ -50,9 +50,16 @@ namespace Jam.Core.Tests
             tutorial.Dismiss();
             MatchTheOnlyPair();
             Play(1f);
-            tutorial.Dismiss();
+            DismissBothPartialLessons();
             Play(config.partialMatchChatSeconds + config.tutorialAfterChatSeconds + 0.5f);
             Play(config.tutorialPatienceSeconds + 2f);
+            tutorial.Dismiss();
+        }
+
+        /// <summary>The money lesson, then the patience lesson that follows it at once.</summary>
+        void DismissBothPartialLessons()
+        {
+            tutorial.Dismiss();
             tutorial.Dismiss();
         }
 
@@ -132,8 +139,21 @@ namespace Jam.Core.Tests
             Assert.That(state.Money, Is.EqualTo((double)config.moneyPerPartialMatch));
             var chatLeft = a.ChatRemaining;
             Assert.That(chatLeft, Is.GreaterThan(config.partialMatchChatSeconds - 0.5f), "the chat waits for Cupid");
+            Assert.That(tutorial.HasMoreToSay, Is.True);
+
+            // The patience lesson follows at once, about the same pair, and the run stays held.
+            tutorial.Dismiss();
+            Assert.That(tutorial.Speaking, Is.EqualTo(CupidLine.Impatient));
+            Assert.That(tutorial.Spotlight, Is.EquivalentTo(new[] { a, b }));
+            Assert.That(tutorial.Focus, Is.EqualTo(TutorialFocus.Patience));
+            Assert.That(tutorial.HasMoreToSay, Is.False);
+            Assert.That(state.IsHeld, Is.True);
+            Play(1f);
+            Assert.That(a.ChatRemaining, Is.EqualTo(chatLeft), "the chat still waits");
 
             tutorial.Dismiss();
+            Assert.That(tutorial.IsSpeaking, Is.False);
+            Assert.That(state.IsHeld, Is.False);
             Play(config.partialMatchChatSeconds - 0.5f);
             Assert.That(a.IsChatting, Is.True);
             Assert.That(tutorial.Current, Is.EqualTo(Tutorial.Scene.PartialMatch), "the pair is still chatting");
@@ -153,6 +173,26 @@ namespace Jam.Core.Tests
         }
 
         [Test]
+        public void PatienceBarsShow_FromThePartialScene_AndTheMatchTurnsThemOrange()
+        {
+            Assert.That(tutorial.ShowPatience, Is.False);
+            MatchTheOnlyPair();
+            Play(1f);
+            tutorial.Dismiss();
+            Assert.That(tutorial.ShowPatience, Is.True);
+            Assert.That(state.Users.All(user => user.PatienceLevel == PatienceLevel.High));
+
+            var (a, b) = (state.Users[0], state.Users[1]);
+            MatchTheOnlyPair();
+            Play(1f);
+
+            Assert.That(tutorial.Speaking, Is.EqualTo(CupidLine.PartialMatch));
+            Assert.That(a.PatienceLevel, Is.EqualTo(PatienceLevel.Mid));
+            Assert.That(b.PatienceLevel, Is.EqualTo(PatienceLevel.Mid));
+            Assert.That(a.Patience01, Is.EqualTo(1f), "full: nothing drains yet");
+        }
+
+        [Test]
         public void PatienceScene_OneCustomerRunsOut_ThenNormalPlayStarts()
         {
             var loggedOff = new List<User>();
@@ -165,7 +205,7 @@ namespace Jam.Core.Tests
             tutorial.Dismiss();
             MatchTheOnlyPair();
             Play(1f);
-            tutorial.Dismiss();
+            DismissBothPartialLessons();
             Play(config.partialMatchChatSeconds + config.tutorialAfterChatSeconds + 0.5f);
 
             Assert.That(loggedOff, Has.Count.EqualTo(2), "the partial pair leaves without a churn");
@@ -209,19 +249,57 @@ namespace Jam.Core.Tests
         }
 
         [Test]
-        public void FreePlay_TheFirstImpatientCustomerIsExplained_AfterTheirChat()
+        public void FreePlay_TheFirstCustomerWithSeveralShapesIsExplainedOnce_OnceSettled()
+        {
+            PlayToFreePlay();
+            state.SpawnUser(new[] { new Trait(Shape.Circle, TraitColor.First) });
+            Play(config.tutorialArrivalDelaySeconds + 1f);
+            Assert.That(tutorial.IsSpeaking, Is.False, "one shape: nothing new");
+
+            var picky = state.SpawnUser(new[] { new Trait(Shape.Circle, TraitColor.First), new Trait(Shape.Square, TraitColor.First) });
+            Play(config.tutorialArrivalDelaySeconds - 0.3f);
+            Assert.That(tutorial.IsSpeaking, Is.False, "their card is still popping in");
+            Play(config.cupidDelaySeconds + 0.6f);
+
+            Assert.That(tutorial.Speaking, Is.EqualTo(CupidLine.MultiTrait));
+            Assert.That(tutorial.Spotlight, Is.EquivalentTo(new[] { picky }));
+            Assert.That(tutorial.Focus, Is.EqualTo(TutorialFocus.Traits));
+            Assert.That(state.IsHeld, Is.True);
+            tutorial.Dismiss();
+            Assert.That(state.IsHeld, Is.False);
+
+            state.SpawnUser(new[] { new Trait(Shape.Circle, TraitColor.Second), new Trait(Shape.Triangle, TraitColor.Second) });
+            Play(config.tutorialArrivalDelaySeconds + 1f);
+            Assert.That(tutorial.IsSpeaking, Is.False);
+        }
+
+        [Test]
+        public void FreePlay_ACustomerWithSeveralShapesWhoLeavesAtOnce_IsNotExplained_TheNextOneIs()
+        {
+            PlayToFreePlay();
+            var first = state.SpawnUser(new[] { new Trait(Shape.Circle, TraitColor.First), new Trait(Shape.Square, TraitColor.First) });
+            state.LogOff(first);
+            Play(config.tutorialArrivalDelaySeconds + 1f);
+            Assert.That(tutorial.IsSpeaking, Is.False);
+
+            var next = state.SpawnUser(new[] { new Trait(Shape.Circle, TraitColor.Third), new Trait(Shape.Square, TraitColor.Third) });
+            Play(config.tutorialArrivalDelaySeconds + 1f);
+            Assert.That(tutorial.Speaking, Is.EqualTo(CupidLine.MultiTrait));
+            Assert.That(tutorial.Spotlight, Is.EquivalentTo(new[] { next }));
+        }
+
+        [Test]
+        public void FreePlay_APartialMatchBringsNoLesson()
         {
             PlayToFreePlay();
             var (a, b) = FindPair(MatchResult.Partial);
 
             state.TryMatch(a, b);
-            Play(config.partialMatchChatSeconds - 0.5f);
-            Assert.That(tutorial.IsSpeaking, Is.False);
-            Play(config.cupidDelaySeconds + 1f);
+            Play(config.partialMatchChatSeconds + config.cupidDelaySeconds + 1f);
 
-            Assert.That(tutorial.Speaking, Is.EqualTo(CupidLine.Impatient));
-            Assert.That(tutorial.Spotlight, Has.Count.EqualTo(1));
-            Assert.That(tutorial.Spotlight[0].PatienceLevel, Is.Not.EqualTo(PatienceLevel.High));
+            Assert.That(a.PatienceLevel, Is.Not.EqualTo(PatienceLevel.High));
+            Assert.That(tutorial.IsSpeaking, Is.False);
+            Assert.That(state.IsHeld, Is.False);
         }
 
         [Test]

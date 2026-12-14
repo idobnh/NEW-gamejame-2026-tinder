@@ -1,0 +1,78 @@
+# Patch Notes
+
+Short notes on changes players will notice, newest first. The full reasoning and the settings are
+in [`DESIGN-DECISIONS.md`](DESIGN-DECISIONS.md).
+
+## 2026-12-14: Milestones, start screen and polish
+
+- **Money milestone at 2,500$.** The run stops for an "AWESOME, you've made me rich" screen (the
+  artists' art): play on with **Make Me Even Richer**, or go to the **Main Menu**. The money pill
+  shows the goal until then: `412/2,500$`. The amounts are a list on the `GameManager`.
+- **The guy on the start screen swipes right** on his phone when you click, then the game starts.
+- **Tutorial: a drag hint.** If the first pair isn't matched within 3 seconds, a faint copy of one
+  card glides onto the other, so players see that cards are dragged onto each other.
+- **Tutorial: Cupid's lines read better.**
+  - **Layout:** the gaps between lines are even, and each sentence is split into lines of about
+    equal length, breaking at full stops and commas.
+  - **Speed:** he writes at an average reader's pace (22 letters a second, was 40), pausing
+    briefly after each phrase.
+  - **Letters animate in:** pink ink, jelly pop or hop, picked on the Tutorial's `TextReveal`.
+    "Rating" and "money" wave gently once written.
+  - **The multi-shape lesson** now reads "More shapes, same rules!" (see below).
+- **Fixed:** the title music now comes back when you return to the main menu.
+
+## 2026-12-14: Tutorial text
+
+**Why.** Playtesters enjoyed Cupid but came out of the tutorial not understanding some of the
+rules. His lines said what had happened, in character, but often not why it happened or what to do
+about it, and where a joke and a rule shared a sentence the joke won. Three things had no
+explanation at all: that a partial match refills patience, what the bar's colour means, and cards
+with more than one shape.
+
+**The rule we wrote to.** Cupid's greed is the instruction: what he wants should always be the
+right move. The first sentence of a line states the rule in plain words; the second is his take,
+and carries the consequence and what to do.
+
+### Lines changed
+
+| Lesson | Before | Now | Why |
+|---|---|---|---|
+| Perfect match | True love! Same color AND same shape. / Great for our rating, bad for business. We just lost two paying customers! | True love! Same color AND same shape. / They leave happy and our rating goes up. It's the only way to win stars back. Sadly. | "Bad for business" read as "avoid this", but a perfect match is the only way to regain stars. "Paying customers" suggested the per-second income the game no longer has. |
+| Customer runs out of patience | Out of patience! That customer just left, and our rating took a hit. / Lose all our stars, and we're out of business! | Out of patience! That customer walked out, and our rating took a hit. / Keep them dating, or we lose every star and you're fired! | It stated the loss but not the remedy. The lose screen says "FIRED!", so the stakes now match it. |
+
+Unchanged: the introduction, the partial-match line ("Same color or same shape. Close enough! /
+That's how we make money and keep them in the app!") and the bad-match line.
+
+### Lessons added
+
+- **Patience, straight after the partial-match lesson** (one more click, same two cards): "That bar
+  is their patience. A so-so date fills it right back up! / But string them along and it turns
+  orange, then red, and drains faster." It is a separate lesson so neither one is much to read.
+  While he says it, the two bars run down and fill back up orange, because the refill could not be
+  seen otherwise: nothing drains in that scene.
+- **The first card with more than one shape**, once, in normal play: "More shapes, same rules! /
+  True love: same color AND all the same shapes. / Close enough: the same color, or just one shape
+  in common. Still money!" It reuses the words of the perfect- and partial-match lessons, so the one
+  new rule stands out: true love needs every shape. (A first draft, "Ooh, a picky one… True love
+  needs the very same card", was confusing: these cards are the easiest to make money from, and
+  "the very same card" didn't say what has to match.)
+
+### Lesson removed
+
+- **The first impatient customer**, in normal play ("Uh-oh, this one's getting impatient. / Their
+  patience drains faster now. Don't let our money walk away!"). It came up on the first partial
+  match of normal play, just after Cupid had called partial matches good business, and never said
+  what caused it. The patience lesson above replaces it. Removed for now; it could come back for
+  the first red bar.
+
+### Shown differently, to support the text
+
+- Patience bars now appear in the partial-match scene (green, full, not draining) instead of in the
+  patience scene, so the player sees the bar before Cupid names it.
+
+### Still open
+
+- The opening is now six clicks and an 8-second wait before normal play. Further changes should
+  replace words, not add slides.
+- Not yet checked with fresh players. Record what they miss in
+  [`PLAYTEST-NOTES.md`](PLAYTEST-NOTES.md), "Other observations".

@@ -183,10 +183,13 @@ public static class BuildTutorial
         text.font = font;
         text.fontSharedMaterial = material;
         text.lineSpacing = 0;
-        text.paragraphSpacing = 18;
+        // The same space between every two lines, whether a sentence wraps or Cupid starts a new one.
+        text.paragraphSpacing = 0;
         text.characterSpacing = 0;
         // Heros is wider than Chewy was: a little smaller, so lines don't leave a word on its own.
         text.fontSizeMax = 37;
+        // Letters appear in pink ink that cools as they're written, and "rating" and "money" wave once written.
+        if (!text.TryGetComponent(out Jam.View.TextReveal _)) text.gameObject.AddComponent<Jam.View.TextReveal>();
     }
 
     /// <summary>
@@ -303,6 +306,8 @@ public static class BuildTutorial
     {
         var root = new GameObject("Tutorial");
         var view = root.AddComponent<TutorialView>();
+        // Shows a player who hasn't matched the first pair that cards are dragged onto each other.
+        root.AddComponent<DragHint>();
 
         var dimmer = new GameObject("Dimmer").AddComponent<SpriteRenderer>();
         dimmer.transform.SetParent(root.transform, false);

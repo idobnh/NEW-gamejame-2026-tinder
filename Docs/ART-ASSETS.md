@@ -103,7 +103,9 @@ In use so far, the start screen (`Assets/Art/Start/`, `StartScreen` prefab):
 |---|---|---|
 | start/Asset 1 | Red background with white scribbles (8015×4538) | `Start Background.png` (covers the screen at any shape) |
 | start/Asset 2 | "MISMATCH" title, white | `Title.png` |
-| start/Asset 3 | A guy in a green hoodie tapping his phone, cut at the bottom | `Start Character.png` (stands on the screen's bottom edge) |
+| start/Asset 3 | A guy in a green hoodie tapping his phone, cut at the bottom | `Start Character.png`. No longer used (2026-12-14): replaced by Asset 82 and 80 |
+| start/Asset 82 | The same guy without his hand, the right arm drawn in (on the full 7999×4516 screen) | `Start Body.png` (cropped to the drawing, 3982×3581; stands on the screen's bottom edge) |
+| start/Asset 80 | His hand with its sleeve, on its own | `Start Hand.png` (a child of the body, so he can swipe right on the click) |
 | start/Asset 4 | "CLICK TO START", white | `Click To Start.png` |
 
 In use since 2026-12-10, the restyled play screen (references `play screen/ref 2.png` for the board
@@ -125,6 +127,11 @@ and `ref 2 icon.png` for the card, the second added by hand from the team; set u
 | הפסד/Asset 76 | The lose screen's white card | `Lose/Panel.png` (scaled to 2048 wide) |
 | הפסד/Asset 79 | "FIRED!" | `Lose/Fired.png` (trimmed) |
 | הפסד/screenshot | The lose screen reference | `Reference/Lose Screen.png` |
+| win/Asset 43 | The milestone screen's white card | `Milestone/Panel.png` (scaled to 2048 wide) |
+| win/Asset 42 | "AWESOME" | `Milestone/Awesome.png` (trimmed, 2048 wide) |
+| win/Asset 41 | "YOU'VE MADE ME RICH" | `Milestone/Made Me Rich.png` (trimmed) |
+| win/Asset 39, 40 | Pink and white pill buttons | `Milestone/Button Pink.png`, `Button White.png` (1024 wide) |
+| win/ref.png | The milestone screen reference | `Reference/Milestone Screen.png` |
 
 Drawn to match: `Lose/Button.png` (the lose screen's pill buttons, white with a black outline, tinted pink for Play Again), `Cards/Portrait Window.png` and `Portrait Frame.png` (the portrait window and its
 outline, as in the framed portraits Asset 12–17) and `Cards/Patience Bar Inner.png` (the inside of
@@ -133,8 +140,8 @@ frame, busy tint).
 
 Not used yet:
 - **start/:** three dollar bills (Asset 20–22) and the frog Cupid, with and without bills (33, 34).
-- **win/:** the "AWESOME / YOU'VE MADE ME RICH" panel with Cupids, stars and the "MAIN MENU" and
-  "MAKE ME EVEN RICHER" buttons.
+- **win/:** Asset 36, the Cupids and stars as one strip (the screen uses the Cupid and star art
+  separately, so each can move).
 - **play screen/:** the framed portraits (Asset 12–17; the frame is drawn in the game instead, so
   all eleven characters match), the composed board (Asset 11), the star rows (Asset 7, 8) and the
   −money popup (Asset 57: money is never lost).

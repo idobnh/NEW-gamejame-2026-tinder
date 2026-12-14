@@ -36,7 +36,7 @@ namespace Jam.Core
 
         public IReadOnlyList<User> Users => users;
         /// <summary>Earned only by partial matches (GameConfig.moneyPerPartialMatch).</summary>
-        public double Money { get; private set; }
+        public double Money { get; internal set; }
         public float Reputation { get; internal set; }
         public float MaxReputation => config.maxReputation;
 

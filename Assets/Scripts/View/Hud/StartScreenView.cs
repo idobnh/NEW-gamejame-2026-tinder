@@ -50,6 +50,21 @@ namespace Jam.View
         [Tooltip("Seconds Cupid takes to fade in, after the character has risen.")]
         [SerializeField, Min(0.01f)] float cupidFadeSeconds = 0.4f;
 
+        [Header("Swipe")]
+        [Tooltip("The guy's hand (with its sleeve), a child of the character, its pivot at the fingertip. On the " +
+                 "click he swipes right on his phone, the dating-app way, and then the screen goes. Empty for none.")]
+        [SerializeField] RectTransform hand;
+        [Tooltip("Seconds the finger presses down before the swipe, the swipe itself, and the flick off the phone.")]
+        [SerializeField, Min(0.01f)] float pressSeconds = 0.12f;
+        [SerializeField, Min(0.01f)] float swipeSeconds = 0.28f;
+        [Tooltip("How far the finger presses in, and how far it swipes right, in canvas pixels.")]
+        [SerializeField] float pressDepth = 10f;
+        [SerializeField] float swipeDistance = 170f;
+        [Tooltip("How far the fingertip lifts at the end of the swipe, as it flicks off, in canvas pixels.")]
+        [SerializeField] float flickLift = 30f;
+        [Tooltip("How far the hand turns as it swipes, in degrees (negative: clockwise, the wrist following the finger).")]
+        [SerializeField] float swipeTurn = -8f;
+
         [Header("Exit")]
         [Tooltip("Seconds the screen takes to fade away after the click. The run starts after it.")]
         [SerializeField, Min(0.01f)] float exitSeconds = 0.35f;
@@ -63,6 +78,9 @@ namespace Jam.View
         Vector3 titleScale;
         float shownFor;
         float leavingFor = -1f;
+        float swipingFor = -1f;
+        Vector2 handHome;
+        Quaternion handTurn;
         Action onStart;
 
         public bool IsShown => gameObject.activeSelf;
@@ -70,6 +88,11 @@ namespace Jam.View
         void Awake()
         {
             characterHome = character.anchoredPosition;
+            if (hand != null)
+            {
+                handHome = hand.anchoredPosition;
+                handTurn = hand.localRotation;
+            }
             titleScale = title.localScale;
             if (cupid != null)
             {
@@ -86,6 +109,7 @@ namespace Jam.View
             shownFor = 0f;
             cupidPhase = 0f;
             leavingFor = -1f;
+            swipingFor = -1f;
             group.alpha = 1f;
             group.blocksRaycasts = true;
             gameObject.SetActive(true);
@@ -97,6 +121,7 @@ namespace Jam.View
         {
             onStart = null;
             leavingFor = -1f;
+            swipingFor = -1f;
             gameObject.SetActive(false);
         }
 
@@ -111,6 +136,13 @@ namespace Jam.View
 
             var deltaTime = Time.unscaledDeltaTime;
             shownFor += deltaTime;
+            if (swipingFor >= 0f)
+            {
+                swipingFor += deltaTime;
+                // The swipe done, the screen goes as before.
+                if (swipingFor >= pressSeconds + swipeSeconds && leavingFor < 0f)
+                    leavingFor = 0f;
+            }
             if (leavingFor >= 0f)
             {
                 leavingFor += deltaTime;
@@ -127,10 +159,12 @@ namespace Jam.View
 
         void Leave()
         {
-            if (leavingFor >= 0f || !IsShown)
+            if (leavingFor >= 0f || swipingFor >= 0f || !IsShown)
                 return;
-            leavingFor = 0f;
             group.blocksRaycasts = false;
+            // He swipes first, if there's a hand to swipe with; the screen goes after.
+            if (hand != null) swipingFor = 0f;
+            else leavingFor = 0f;
         }
 
         void Animate()
@@ -154,6 +188,34 @@ namespace Jam.View
             clickToStart.alpha = appear * blink;
 
             AnimateCupid(Time.unscaledDeltaTime);
+            AnimateHand();
+        }
+
+        /// <summary>
+        /// The swipe right: the fingertip presses into the phone, drags right across it and flicks
+        /// up off it, the hand turning a little as the wrist follows; then it eases back while the
+        /// screen fades.
+        /// </summary>
+        void AnimateHand()
+        {
+            if (hand == null) return;
+            var offset = Vector2.zero;
+            float turn = 0f;
+            if (swipingFor >= 0f)
+            {
+                float press = Ease.OutQuad(Mathf.Clamp01(swipingFor / pressSeconds));
+                float s = Mathf.Clamp01((swipingFor - pressSeconds) / swipeSeconds);
+                // Quick through the middle, as a flick is.
+                float swipe = Ease.InOutSine(s);
+                float back = leavingFor >= 0f ? Ease.InOutSine(Mathf.Clamp01(leavingFor / exitSeconds)) : 0f;
+                offset = new Vector2(swipe * swipeDistance,
+                                     -pressDepth * press * (1f - s) + flickLift * Ease.InQuad(s));
+                turn = swipe * swipeTurn;
+                offset *= 1f - back;
+                turn *= 1f - back;
+            }
+            hand.anchoredPosition = handHome + offset;
+            hand.localRotation = handTurn * Quaternion.Euler(0f, 0f, turn);
         }
 
         /// <summary>
