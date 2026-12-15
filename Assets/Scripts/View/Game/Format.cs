@@ -7,6 +7,10 @@ namespace Jam.View
     public static class Format
     {
         /// <summary>12,345$ (the sign after the number, as in the artists' HUD)</summary>
+        /// <summary>Whole money without the sign: "2,512".</summary>
+        public static string Number(double amount) =>
+            Math.Floor(amount).ToString("N0", CultureInfo.InvariantCulture);
+
         public static string Money(double amount) =>
             Math.Floor(amount).ToString("N0", CultureInfo.InvariantCulture) + "$";
 

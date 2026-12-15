@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7020140048750058547}
   - component: {fileID: 8058105426033243706}
+  - component: {fileID: 3894509584607185559}
   m_Layer: 0
   m_Name: Tutorial
   m_TagString: Untagged
@@ -69,14 +70,22 @@ MonoBehaviour:
   iconScale: 1
   iconGap: 0.12
   glideSeconds: 0.5
+  demoDelay: 0.2
+  demoDrainSeconds: 1.2
+  demoLowest: 0.25
+  demoHoldSeconds: 0.25
+  demoRefillSeconds: 0.5
   dialogue: {fileID: 3731691342043844288}
   cupid: {fileID: 6486034517178027438}
   lineText: {fileID: 4538445424747219521}
   cupidSlide: 420
   dialogueInSeconds: 0.4
   dialogueOutSeconds: 0.2
-  lettersPerSecond: 40
+  lettersPerSecond: 22
+  sentencePause: 0.3
+  commaPause: 0.12
   clickFinishesLine: 1
+  balanceLines: 1
   continueDelay: 1.2
   keywords:
   - word: money
@@ -96,19 +105,43 @@ MonoBehaviour:
   hopSeconds: 0.5
   perfectMatchLine: 'True love! Same color AND same shape.
 
-    Great for our rating, bad for business. We just lost two paying customers!'
+    They leave happy and our rating goes up. It''s the only way to win stars back. Sadly.'
   partialMatchLine: 'Same color or same shape. Close enough!
 
     That''s how we make money and keep them in the app!'
-  churnLine: 'Out of patience! That customer just left, and our rating took a hit.
+  churnLine: 'Out of patience! That customer walked out, and our rating took a hit.
 
-    Lose all our stars, and we''re out of business!'
-  impatientLine: 'Uh-oh, this one''s getting impatient.
+    Keep them dating, or we lose every star and you''re fired!'
+  impatientLine: 'That bar is their patience. A so-so date fills it right back up!
 
-    Their patience drains faster now. Don''t let our money walk away!'
+    But string them along and it turns orange, then red, and drains faster.'
   badMatchLine: 'Nothing in common? Yikes.
 
     Bad dates burn their patience and make us no money.'
+  multiTraitLine: 'More shapes, same rules!
+
+    True love: same color AND all the same shapes.
+
+    Close enough: the same color, or just one shape in common. Still money!'
+--- !u!114 &3894509584607185559
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 148429464834438710}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e96280fc33bc2f401ad17f426da4bb02, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Jam.View::Jam.View.DragHint
+  idleSeconds: 3
+  ghostAlpha: 0.45
+  glideSeconds: 1.4
+  fadeSeconds: 0.4
+  restSeconds: 1.2
+  arc: 0.25
+  liftScale: 1.06
 --- !u!1 &2294151132923657428
 GameObject:
   m_ObjectHideFlags: 0
@@ -331,6 +364,7 @@ GameObject:
   - component: {fileID: 4347913670257720427}
   - component: {fileID: 8898302146555268007}
   - component: {fileID: 4538445424747219521}
+  - component: {fileID: 7155399335236068324}
   m_Layer: 0
   m_Name: Line
   m_TagString: Untagged
@@ -427,7 +461,7 @@ MonoBehaviour:
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
-  m_paragraphSpacing: 18
+  m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
   m_TextWrappingMode: 1
   m_wordWrappingRatios: 0.4
@@ -457,6 +491,36 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &7155399335236068324
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7709752929532906508}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10268463e120c99b68aafde7cff25fad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Jam.View::Jam.View.TextHop
+  style: 0
+  inkColour: {r: 1, g: 0.28627452, b: 0.6627451, a: 1}
+  inkSeconds: 0.55
+  inkHoldShare: 0.2
+  inkFadeSeconds: 0.06
+  jellySeconds: 0.32
+  jellyStretch: 0.35
+  jellyFadeShare: 0.25
+  hopSeconds: 0.3
+  startDepth: 0.22
+  hopHeight: 0.12
+  fadeShare: 0.35
+  rippleStep: 0.03
+  rippleMaxSeconds: 0.35
+  waveLink: keyword
+  waveHeight: 0.06
+  waveSeconds: 1.4
+  waveSpread: 0.08
 --- !u!1 &8187619825030466870
 GameObject:
   m_ObjectHideFlags: 0

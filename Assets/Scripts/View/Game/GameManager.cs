@@ -26,6 +26,11 @@ namespace Jam.View
                  "To replay it once, use Replay Tutorial in this component's menu, or press T in play.")]
         [SerializeField] bool alwaysPlayTutorial;
 
+        [Header("Milestones")]
+        [Tooltip("Money amounts that each stop the run once for the milestone screen (\"AWESOME, you've made " +
+                 "me rich\"), in any order. The money pill shows the next one (412/2,500$). Empty for none.")]
+        [SerializeField] float[] moneyMilestones = { 2500f };
+
         [Tooltip("The title screen shown at launch: the first run starts when the player clicks it. " +
                  "Leave empty to start the first run at once.")]
         [SerializeField] StartScreenView startScreen;
@@ -34,6 +39,9 @@ namespace Jam.View
 
         /// <summary>The current run. Replaced on every restart: never cache it across one.</summary>
         public GameState State { get; private set; }
+
+        /// <summary>The current run's money milestones. Replaced on every restart, like State.</summary>
+        public Milestones Milestones { get; private set; }
 
         /// <summary>The current run's tutorial, or null when the run has none.</summary>
         public Tutorial Tutorial { get; private set; }
@@ -56,6 +64,9 @@ namespace Jam.View
 
         /// <summary>A new run was created. Fired before its starting users spawn.</summary>
         public event Action<GameState> GameStarted;
+
+        /// <summary>The player went back to the title screen from a run (not at launch). The next run starts with GameStarted.</summary>
+        public event Action MainMenuShown;
 
         /// <summary>The best money total of any finished run, this one included once it ends.</summary>
         public double HighScore { get; private set; }
@@ -81,7 +92,10 @@ namespace Jam.View
         public void ShowMainMenu()
         {
             if (startScreen != null)
+            {
                 startScreen.Show(StartNewGame);
+                MainMenuShown?.Invoke();
+            }
             else
                 StartNewGame();
         }
@@ -131,12 +145,14 @@ namespace Jam.View
                 return;
 
             var keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.spaceKey.wasPressedThisFrame && !State.IsOver)
+            // No pausing over the milestone screen: it holds the run already.
+            if (keyboard != null && keyboard.spaceKey.wasPressedThisFrame && !State.IsOver && !Milestones.IsShowing)
                 State.SetPaused(!State.IsPaused);
 
             var deltaTime = Time.deltaTime * Speed;
             State.Tick(deltaTime);
             Tutorial?.Tick(deltaTime);
+            Milestones.Tick();
         }
 
         void OnDestroy()
@@ -157,6 +173,7 @@ namespace Jam.View
 
             State = new GameState(config, config.seed);
             State.GameOver += OnGameOver;
+            Milestones = new Milestones(State, moneyMilestones);
             Tutorial = TutorialEnabled || alwaysPlayTutorial ? new Tutorial(State, config) : null;
             if (Tutorial != null)
                 Tutorial.OpeningFinished += () => SaveTutorialSetting(false);

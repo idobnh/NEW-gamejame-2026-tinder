@@ -143,6 +143,7 @@ namespace Jam.View
             if (manager != null)
             {
                 manager.GameStarted += Bind;
+                manager.MainMenuShown += OnMainMenuShown;
                 if (manager.State != null)
                     Bind(manager.State);
             }
@@ -152,9 +153,26 @@ namespace Jam.View
 #endif
         }
 
+        /// <summary>Back on the title screen: its music again, from the opening, while the old run sits behind it.</summary>
+        void OnMainMenuShown()
+        {
+            onMenu = true;
+            if (!musicStarted)
+                return;
+            if (menuOpeningMusic != null)
+            {
+                PlayNow(menuOpeningMusic, false, MusicPhase.MenuOpening, musicFadeSeconds, musicFadeSeconds);
+                Queue(menuLoopMusic, MusicPhase.MenuLoop);
+            }
+            else PlayNow(menuLoopMusic, true, MusicPhase.MenuLoop, musicFadeSeconds, musicFadeSeconds);
+        }
+
+        bool InMenu => phase == MusicPhase.MenuOpening || phase == MusicPhase.MenuLoop;
+
         void Bind(GameState newState)
         {
-            if (musicStarted && (phase == MusicPhase.MenuOpening || phase == MusicPhase.MenuLoop))
+            onMenu = false;
+            if (musicStarted && InMenu)
                 StartGameplayMusic();
             // A new run starts on an empty board.
             if (phase == MusicPhase.Speedup || phase == MusicPhase.Intense)
@@ -217,7 +235,8 @@ namespace Jam.View
             FollowQueue();
             FollowBoard();
 
-            bool quiet = state != null && (state.IsPaused || state.IsOver);
+            // The title screen's music plays at full volume, even over a run that ended.
+            bool quiet = state != null && !InMenu && (state.IsPaused || state.IsOver);
             masterVolume = Mathf.MoveTowards(masterVolume, musicMuted ? 0f : musicVolume * (quiet ? quietMusicShare : 1f),
                 Time.unscaledDeltaTime / musicFadeSeconds);
             for (int i = 0; i < 2; i++)
@@ -231,11 +250,13 @@ namespace Jam.View
         }
 
         float masterVolume;
+        // On the title screen after a run, until the next run starts.
+        bool onMenu;
 
         void StartMusic()
         {
             musicStarted = true;
-            if (state == null && (menuOpeningMusic != null || menuLoopMusic != null))
+            if ((state == null || onMenu) && (menuOpeningMusic != null || menuLoopMusic != null))
             {
                 if (menuOpeningMusic != null)
                 {
@@ -264,7 +285,8 @@ namespace Jam.View
         /// <summary>Speeds up when the board is crowded, calms down when it has thinned out.</summary>
         void FollowBoard()
         {
-            if (!musicStarted || state == null || intenseMusic == null)
+            // On the title screen the music doesn't follow the run left behind it.
+            if (!musicStarted || state == null || intenseMusic == null || InMenu)
                 return;
             int users = state.Users.Count;
             bool calm = phase == MusicPhase.Opening || phase == MusicPhase.Main;
@@ -374,7 +396,10 @@ namespace Jam.View
         void OnDestroy()
         {
             if (manager != null)
+            {
                 manager.GameStarted -= Bind;
+                manager.MainMenuShown -= OnMainMenuShown;
+            }
             if (Instance == this)
                 Instance = null;
         }

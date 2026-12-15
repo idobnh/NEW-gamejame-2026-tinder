@@ -131,6 +131,9 @@ namespace Jam.Core
         [Tooltip("Seconds between the moment Cupid has something to say and the freeze that brings him in. " +
                  "0 freezes the moment itself.")]
         [Min(0)] public float cupidDelaySeconds = 0f;
+        [Tooltip("Seconds the first customer with more than one shape is on the board before Cupid explains them, " +
+                 "so their card has popped in.")]
+        [Min(0)] public float tutorialArrivalDelaySeconds = 0.8f;
         [Tooltip("Seconds between the end of the partial-match scene's chat and the next scene.")]
         [Min(0)] public float tutorialAfterChatSeconds = 0.6f;
 

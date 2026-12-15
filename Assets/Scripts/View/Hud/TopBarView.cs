@@ -19,7 +19,10 @@ namespace Jam.View
         [SerializeField] RectTransform starsPill;
         [Tooltip("Placed over the table's money pill anchor and scaled to its width.")]
         [SerializeField] RectTransform moneyPill;
+        [Tooltip("Shrinks to fit the pill when the money and the next milestone are long. Set Font Size Max on it.")]
         [SerializeField] TMP_Text money;
+        [Tooltip("Size of the next milestone after the money (\"/2,500$\"), compared with the money, in percent.")]
+        [SerializeField, Min(10)] float goalSize = 70f;
 
         [Header("Reputation stars")]
         [Tooltip("The filled stars over the empty ones: an Image of Filled type, Horizontal, from the left.")]
@@ -72,9 +75,13 @@ namespace Jam.View
             pulse = 0f;
         }
 
-        public void Show(GameState state)
+        /// <param name="goal">The next money milestone, shown after the money ("412/2,500$"); null for none.</param>
+        public void Show(GameState state, float? goal = null)
         {
-            money.text = Format.Money(state.Money);
+            // The goal a little smaller, so the money itself still reads first.
+            money.text = goal.HasValue
+                ? $"{Format.Number(state.Money)}<size={goalSize}%>/{Format.Money(goal.Value)}</size>"
+                : Format.Money(state.Money);
 
             var reputation = state.Reputation;
             if (reputation != lastReputation)

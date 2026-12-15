@@ -1,0 +1,548 @@
+fileFormatVersion: 2
+guid: 4cab6e9b7cedaff5085cde5d579a4dd9
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6555591983491776230
+    second: Made Me Rich_0
+  - first:
+      213: -1100489013383015807
+    second: Made Me Rich_1
+  - first:
+      213: 2728868422058260250
+    second: Made Me Rich_2
+  - first:
+      213: -4441317596759076356
+    second: Made Me Rich_3
+  - first:
+      213: 880326483203800665
+    second: Made Me Rich_4
+  - first:
+      213: -7184461981081822971
+    second: Made Me Rich_5
+  - first:
+      213: 5728057517016202759
+    second: Made Me Rich_6
+  - first:
+      213: 4434376733675913759
+    second: Made Me Rich_7
+  - first:
+      213: 67111636802743385
+    second: Made Me Rich_8
+  - first:
+      213: 7538039075803583739
+    second: Made Me Rich_9
+  - first:
+      213: 4394312791150209247
+    second: Made Me Rich_10
+  - first:
+      213: -924672186823609191
+    second: Made Me Rich_11
+  - first:
+      213: -8991759402149843940
+    second: Made Me Rich_12
+  - first:
+      213: -7226893376538330219
+    second: Made Me Rich_13
+  - first:
+      213: -252720096217401097
+    second: Made Me Rich_14
+  - first:
+      213: 8552310959401994117
+    second: Made Me Rich_15
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Made Me Rich_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2
+        width: 117
+        height: 131
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a110393f2dbd505a0800000000000000
+      internalID: -6555591983491776230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Made Me Rich_1
+      rect:
+        serializedVersion: 2
+        x: 122
+        y: 0
+        width: 129
+        height: 135
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 182d51ea2174ab0f0800000000000000
+      internalID: -1100489013383015807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Made Me Rich_2
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 0
+        width: 105
+        height: 133
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a1730972f53eed520800000000000000
+      internalID: 2728868422058260250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Made Me Rich_3
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 87
+        width: 22
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf1db764d254d52c0800000000000000
+      internalID: -4441317596759076356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Made Me Rich_4
+      rect:
+        serializedVersion: 2
+        x: 430
+        y: 2
+        width: 116
+        height: 131
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 95e3bb5b54c873c00800000000000000
+      internalID: 880326483203800665
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Made Me Rich_5
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 2
+        width: 98
+        height: 131
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5099153a4e9ab4c90800000000000000
+      internalID: -7184461981081822971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Made Me Rich_6
+      rect:
+        serializedVersion: 2
+        x: 728
+        y: 2
+        width: 126
+        height: 131
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 70eb1c296f52e7f40800000000000000
+      internalID: 5728057517016202759
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Made Me Rich_7
+      rect:
+        serializedVersion: 2
+        x: 867
+        y: 2
+        width: 118
+        height: 131
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f12820b15221a8d30800000000000000
+      internalID: 4434376733675913759
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Made Me Rich_8
+      rect:
+        serializedVersion: 2
+        x: 999
+        y: 2
+        width: 110
+        height: 131
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 95c2ce79dad6ee000800000000000000
+      internalID: 67111636802743385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Made Me Rich_9
+      rect:
+        serializedVersion: 2
+        x: 1130
+        y: 2
+        width: 98
+        height: 131
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf45948e99e7c9860800000000000000
+      internalID: 7538039075803583739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Made Me Rich_10
+      rect:
+        serializedVersion: 2
+        x: 1298
+        y: 2
+        width: 126
+        height: 131
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fd8a674933cbbfc30800000000000000
+      internalID: 4394312791150209247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Made Me Rich_11
+      rect:
+        serializedVersion: 2
+        x: 1449
+        y: 2
+        width: 98
+        height: 131
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 994f1b29b87ea23f0800000000000000
+      internalID: -924672186823609191
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Made Me Rich_12
+      rect:
+        serializedVersion: 2
+        x: 1620
+        y: 2
+        width: 109
+        height: 131
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1c6411d67ad63380800000000000000
+      internalID: -8991759402149843940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Made Me Rich_13
+      rect:
+        serializedVersion: 2
+        x: 1751
+        y: 2
+        width: 21
+        height: 131
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59b3fc583cae4bb90800000000000000
+      internalID: -7226893376538330219
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Made Me Rich_14
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 0
+        width: 116
+        height: 135
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f8fb5559682e7cf0800000000000000
+      internalID: -252720096217401097
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Made Me Rich_15
+      rect:
+        serializedVersion: 2
+        x: 1928
+        y: 2
+        width: 104
+        height: 131
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58706d76189efa670800000000000000
+      internalID: 8552310959401994117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Made Me Rich_0: -6555591983491776230
+      Made Me Rich_1: -1100489013383015807
+      Made Me Rich_10: 4394312791150209247
+      Made Me Rich_11: -924672186823609191
+      Made Me Rich_12: -8991759402149843940
+      Made Me Rich_13: -7226893376538330219
+      Made Me Rich_14: -252720096217401097
+      Made Me Rich_15: 8552310959401994117
+      Made Me Rich_2: 2728868422058260250
+      Made Me Rich_3: -4441317596759076356
+      Made Me Rich_4: 880326483203800665
+      Made Me Rich_5: -7184461981081822971
+      Made Me Rich_6: 5728057517016202759
+      Made Me Rich_7: 4434376733675913759
+      Made Me Rich_8: 67111636802743385
+      Made Me Rich_9: 7538039075803583739
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

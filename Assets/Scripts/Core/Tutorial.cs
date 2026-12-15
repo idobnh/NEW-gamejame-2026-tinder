@@ -4,19 +4,20 @@ using System.Collections.Generic;
 namespace Jam.Core
 {
     /// <summary>What Cupid is saying. The words themselves are on the Tutorial prefab.</summary>
-    public enum CupidLine { None, Intro, PerfectMatch, PartialMatch, Churn, Impatient, BadMatch }
+    public enum CupidLine { None, Intro, PerfectMatch, PartialMatch, Churn, Impatient, BadMatch, MultiTrait }
 
     /// <summary>What Cupid points at while he talks, besides the users in the spotlight.</summary>
     [Flags]
-    public enum TutorialFocus { None = 0, Reputation = 1, Money = 2, Patience = 4 }
+    public enum TutorialFocus { None = 0, Reputation = 1, Money = 2, Patience = 4, Traits = 8 }
 
     /// <summary>
     /// The first-time tutorial (`start screen tutorial.txt`). Cupid introduces himself, then three
     /// scripted scenes, each a small
     /// board the player acts on before Cupid explains what happened: a perfect match, a partial
-    /// match, and a customer running out of patience. Then normal play starts, and Cupid explains
-    /// the first impatient customer and the first bad match, once each. While Cupid talks the run
-    /// is held (GameState.IsHeld); Dismiss lets it go on.
+    /// match (two lessons, one after the other: the money, then what the date did to the pair's
+    /// patience), and a customer running out of patience. Then normal play starts, and Cupid
+    /// explains the first bad match and the first customer with more than one shape, once each.
+    /// While Cupid talks the run is held (GameState.IsHeld); Dismiss lets it go on.
     /// </summary>
     public sealed class Tutorial
     {
@@ -27,18 +28,17 @@ namespace Jam.Core
         readonly Random random;
         readonly List<User> spotlight = new List<User>();
 
-        // Something Cupid will say once its delay has passed and, if set, waitForChat has stopped chatting.
+        // Something Cupid will say once its delay has passed.
         CupidLine queued;
         TutorialFocus queuedFocus;
         readonly List<User> queuedUsers = new List<User>();
         float queuedDelay;
-        User waitForChat;
 
         // After the partial scene's explanation: the pair chats, then the patience scene starts.
         User advanceAfterChat;
         float advanceDelay;
 
-        bool impatientTaught, badMatchTaught, skipped;
+        bool badMatchTaught, multiTraitTaught, skipped;
         User lastPair;
 
         public Tutorial(GameState state, GameConfig config)
@@ -63,8 +63,17 @@ namespace Jam.Core
 
         public TutorialFocus Focus { get; private set; }
 
-        /// <summary>Patience bars are hidden until the patience scene introduces them.</summary>
-        public bool ShowPatience => Current >= Scene.Patience;
+        /// <summary>
+        /// Cupid has another lesson about the same users straight after this one: Dismiss moves on
+        /// to it, and the run stays held.
+        /// </summary>
+        public bool HasMoreToSay => Speaking == CupidLine.PartialMatch && Current == Scene.PartialMatch;
+
+        /// <summary>
+        /// Patience bars are hidden until the partial-match scene: there they are full and don't
+        /// drain, and the match turns them orange, which Cupid points out.
+        /// </summary>
+        public bool ShowPatience => Current >= Scene.PartialMatch;
 
         /// <summary>Money is hidden until the partial-match scene introduces it.</summary>
         public bool ShowMoney => Current >= Scene.PartialMatch;
@@ -77,6 +86,7 @@ namespace Jam.Core
         {
             state.Matched += OnMatched;
             state.UserChurned += OnChurned;
+            state.UserSpawned += OnSpawned;
             state.StartScripted();
             state.PatienceDrains = false;
             // Leave room for the perfect match to raise reputation.
@@ -105,11 +115,17 @@ namespace Jam.Core
             }
             if (queued == CupidLine.None || IsSpeaking || state.IsPaused || state.IsOver || state.IsHeld)
                 return;
-            if (waitForChat != null && waitForChat.IsChatting && OnBoard(waitForChat))
-                return;
             queuedDelay -= deltaTime;
             if (queuedDelay > 0f)
                 return;
+            if (queued == CupidLine.MultiTrait && !OnBoard(queuedUsers[0]))
+            {
+                // Gone before Cupid got to them: he explains the next one instead.
+                queued = CupidLine.None;
+                queuedUsers.Clear();
+                multiTraitTaught = false;
+                return;
+            }
 
             Speaking = queued;
             Focus = queuedFocus;
@@ -117,15 +133,24 @@ namespace Jam.Core
             spotlight.AddRange(queuedUsers);
             queued = CupidLine.None;
             queuedUsers.Clear();
-            waitForChat = null;
             state.IsHeld = true;
         }
 
-        /// <summary>The player clicked Cupid away: the run goes on, and the next scene starts.</summary>
+        /// <summary>
+        /// The player clicked on from Cupid's line: he says the next one if he HasMoreToSay; otherwise
+        /// he goes, the run goes on, and the next scene starts.
+        /// </summary>
         public void Dismiss()
         {
             if (!IsSpeaking)
                 return;
+            if (HasMoreToSay)
+            {
+                // The same pair stays on show: now their patience bars, which the date turned orange.
+                Speaking = CupidLine.Impatient;
+                Focus = TutorialFocus.Patience;
+                return;
+            }
             var line = Speaking;
             Speaking = CupidLine.None;
             Focus = TutorialFocus.None;
@@ -140,7 +165,7 @@ namespace Jam.Core
                 case CupidLine.PerfectMatch:
                     StartPartialScene();
                     break;
-                case CupidLine.PartialMatch:
+                case CupidLine.Impatient:
                     // Their chat plays out first, so the player sees what a partial match does.
                     advanceAfterChat = lastPair;
                     advanceDelay = config.tutorialAfterChatSeconds;
@@ -159,7 +184,6 @@ namespace Jam.Core
             skipped = true;
             queued = CupidLine.None;
             queuedUsers.Clear();
-            waitForChat = null;
             advanceAfterChat = null;
             Speaking = CupidLine.None;
             Focus = TutorialFocus.None;
@@ -230,15 +254,16 @@ namespace Jam.Core
                     badMatchTaught = true;
                     Queue(CupidLine.BadMatch, TutorialFocus.Patience, outcome.A, outcome.B);
                     break;
-                case Scene.FreePlay when outcome.Result == MatchResult.Partial && !impatientTaught && !IsBusy:
-                    var user = outcome.A.PatienceLevel >= outcome.B.PatienceLevel ? outcome.A : outcome.B;
-                    if (user.PatienceLevel == PatienceLevel.High)
-                        break;
-                    impatientTaught = true;
-                    Queue(CupidLine.Impatient, TutorialFocus.Patience, user);
-                    waitForChat = user;
-                    break;
             }
+        }
+
+        void OnSpawned(User user)
+        {
+            if (skipped || Current != Scene.FreePlay || multiTraitTaught || IsBusy || user.Traits.Count < 2)
+                return;
+            multiTraitTaught = true;
+            Queue(CupidLine.MultiTrait, TutorialFocus.Traits, user);
+            queuedDelay += config.tutorialArrivalDelaySeconds;
         }
 
         void OnChurned(User user)

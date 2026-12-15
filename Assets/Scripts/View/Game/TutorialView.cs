@@ -93,6 +93,19 @@ namespace Jam.View
         [Tooltip("Seconds the cards take to glide over, and back.")]
         [SerializeField, Min(0.01f)] private float glideSeconds = 0.5f;
 
+        [Header("Patience lesson")]
+        [Tooltip("While Cupid explains the patience bar, the bars of the cards on show run down and fill back up " +
+                 "orange, as the date did to them. Seconds into his line before they start to run down.")]
+        [SerializeField, Min(0)] private float demoDelay = 0.2f;
+        [Tooltip("Seconds the bars take to run down.")]
+        [SerializeField, Min(0.01f)] private float demoDrainSeconds = 1.2f;
+        [Tooltip("How full the bars are at their lowest.")]
+        [SerializeField, Range(0, 1)] private float demoLowest = 0.25f;
+        [Tooltip("Seconds the bars stay at their lowest.")]
+        [SerializeField, Min(0)] private float demoHoldSeconds = 0.25f;
+        [Tooltip("Seconds the bars take to fill back up, now orange.")]
+        [SerializeField, Min(0.01f)] private float demoRefillSeconds = 0.5f;
+
         [Header("Cupid")]
         [Tooltip("Cupid and his line, in the left half of the screen.")]
         [SerializeField] private CanvasGroup dialogue;
@@ -105,9 +118,15 @@ namespace Jam.View
         [Tooltip("Seconds Cupid and his line take to fade away.")]
         [SerializeField, Min(0.01f)] private float dialogueOutSeconds = 0.2f;
         [Tooltip("How fast Cupid's line is written, in letters per second. 0 shows it all at once.")]
-        [SerializeField, Min(0)] private float lettersPerSecond = 40f;
+        [SerializeField, Min(0)] private float lettersPerSecond = 22f;
+        [Tooltip("Seconds the writing stops after a full stop, ! or ?, and after a comma, so Cupid speaks in phrases.")]
+        [SerializeField, Min(0)] private float sentencePause = 0.3f;
+        [SerializeField, Min(0)] private float commaPause = 0.12f;
         [Tooltip("A click while the line is still being written shows the rest of it at once.")]
         [SerializeField] private bool clickFinishesLine = true;
+        [Tooltip("Breaks each sentence of a line into lines of about the same length, instead of filling each " +
+                 "line and leaving a word or two alone on the last. Same number of lines either way.")]
+        [SerializeField] private bool balanceLines = true;
         [Tooltip("Seconds after the whole line is written before a click moves on, so the player reads it first.")]
         [SerializeField, Min(0)] private float continueDelay = 1.2f;
 
@@ -135,15 +154,22 @@ namespace Jam.View
         [SerializeField] private float hopHeight = 40f;
         [SerializeField, Min(0.01f)] private float hopSeconds = 0.5f;
         [TextArea(2, 4)] [SerializeField] private string perfectMatchLine =
-            "True love! Same color AND same shape.\nGreat for our rating, bad for business. We just lost two paying customers!";
+            "True love! Same color AND same shape.\nThey leave happy and our rating goes up. It's the only way to win stars back. Sadly.";
         [TextArea(2, 4)] [SerializeField] private string partialMatchLine =
             "Same color or same shape. Close enough!\nThat's how we make money and keep them in the app!";
         [TextArea(2, 4)] [SerializeField] private string churnLine =
-            "Out of patience! That customer just left, and our rating took a hit.\nLose all our stars, and we're out of business!";
+            "Out of patience! That customer walked out, and our rating took a hit.\nKeep them dating, or we lose every star and you're fired!";
+        [Tooltip("Straight after the partial-match line, about the same two cards: their patience bars.")]
         [TextArea(2, 4)] [SerializeField] private string impatientLine =
-            "Uh-oh, this one's getting impatient.\nTheir patience drains faster now. Don't let our money walk away!";
+            "That bar is their patience. A so-so date fills it right back up!\n" +
+            "But string them along and it turns orange, then red, and drains faster.";
         [TextArea(2, 4)] [SerializeField] private string badMatchLine =
             "Nothing in common? Yikes.\nBad dates burn their patience and make us no money.";
+        [Tooltip("In normal play, about the first customer who arrives with more than one shape.")]
+        [TextArea(2, 4)] [SerializeField] private string multiTraitLine =
+            "More shapes, same rules!\n" +
+            "True love: same color AND all the same shapes.\n" +
+            "Close enough: the same color, or just one shape in common. Still money!";
 
         private readonly List<ShownCard> shown = new();
         private readonly List<GameObject> hiddenPopups = new();
@@ -163,8 +189,11 @@ namespace Jam.View
         private bool autoSizeLine;
         private bool punchlinePending;
         private float readingDelay;
+        private float pauseLeft;
         private float hopAt = float.NegativeInfinity;
         private float dim;
+        private float demoTime;
+        private bool demoOver;
 
         private void Awake()
         {
@@ -200,9 +229,19 @@ namespace Jam.View
             if (newRun || (phase != Phase.Idle && (tutorial == null || !tutorial.IsSpeaking)))
                 Abort();
             tutorial = manager.Tutorial;
+            if (newRun)
+            {
+                demoTime = 0f;
+                demoOver = false;
+            }
 
             bool showPatience = tutorial == null || tutorial.ShowPatience;
-            foreach (var card in board.Cards) card.SetPatienceVisible(showPatience);
+            float? stagedPatience = StagedPatience(out var stagedLevel);
+            foreach (var card in board.Cards)
+            {
+                card.SetPatienceVisible(showPatience);
+                card.StagePatience(stagedPatience, stagedLevel);
+            }
             if (topBar != null) topBar.SetMoneyVisible(tutorial == null || tutorial.ShowMoney, instant: newRun);
 
             if (phase == Phase.Idle && tutorial != null && tutorial.IsSpeaking)
@@ -247,15 +286,21 @@ namespace Jam.View
                     {
                         // Written letter by letter once Cupid is half in.
                         if (phaseTime >= dialogueInSeconds * 0.5f)
-                            written += Time.unscaledDeltaTime * (lettersPerSecond > 0f ? lettersPerSecond : float.PositiveInfinity);
+                            Write(Time.unscaledDeltaTime);
                         if (click && clickFinishesLine && phaseTime >= dialogueInSeconds)
                             written = letters;
                         if (lineText != null) lineText.maxVisibleCharacters = Mathf.Min(letters, Mathf.FloorToInt(written));
                         if (IsLineWritten) writtenAt = Time.unscaledTime;
                     }
-                    else if (click && Time.unscaledTime - writtenAt >= readingDelay)
+                    else if (click && Time.unscaledTime - writtenAt >= readingDelay && !IsDemoPlaying)
                     {
                         if (punchlinePending) RevealPunchline();
+                        else if (tutorial.HasMoreToSay)
+                        {
+                            // The next lesson is about the same cards: they stay, only his line changes.
+                            tutorial.Dismiss();
+                            WriteLine();
+                        }
                         else Enter(Phase.GlidingBack);
                     }
                     break;
@@ -311,6 +356,33 @@ namespace Jam.View
             float height = view.orthographicSize * 2f * 1.05f;
             var size = dimmer.sprite.bounds.size;
             dimmer.transform.localScale = new Vector3(height * view.aspect / size.x, height / size.y, 1f);
+        }
+
+        private bool IsDemoPlaying => tutorial != null && tutorial.Speaking == CupidLine.Impatient && !demoOver;
+
+        /// <summary>
+        /// How full the tutorial draws the patience bars, and at which level; null when the cards
+        /// draw their own. In the partial-match scene nothing drains, so the match's refill wouldn't
+        /// show: the bars stay green and full until Cupid's patience lesson, where they run down and
+        /// fill back up orange. That is how the match left them, so the cards then take over unseen.
+        /// </summary>
+        private float? StagedPatience(out PatienceLevel level)
+        {
+            level = PatienceLevel.High;
+            if (tutorial == null || tutorial.Current != Tutorial.Scene.PartialMatch || demoOver) return null;
+            if (tutorial.Speaking != CupidLine.Impatient || phase != Phase.Talking) return 1f;
+
+            demoTime += Time.unscaledDeltaTime;
+            float refillAt = demoDelay + demoDrainSeconds + demoHoldSeconds;
+            if (demoTime >= refillAt + demoRefillSeconds)
+            {
+                demoOver = true;
+                return null;
+            }
+            if (demoTime < refillAt)
+                return Mathf.Lerp(1f, demoLowest, Mathf.Clamp01((demoTime - demoDelay) / demoDrainSeconds));
+            level = PatienceLevel.Mid;
+            return Mathf.Lerp(demoLowest, 1f, Ease.OutQuad((demoTime - refillAt) / demoRefillSeconds));
         }
 
         private void Enter(Phase next)
@@ -470,13 +542,23 @@ namespace Jam.View
             if (dialogue == null) return;
             dialogue.gameObject.SetActive(true);
             PlaceColumn(centred: shown.Count == 0);
+            WriteLine();
+            AnimateDialogueIn(0f);
+        }
+
+        /// <summary>Starts writing what Cupid says now, from its first letter.</summary>
+        private void WriteLine()
+        {
             written = 0f;
+            pauseLeft = 0f;
             letters = 0;
             readingDelay = continueDelay;
             punchlinePending = tutorial.Speaking == CupidLine.Intro && !string.IsNullOrWhiteSpace(introPunchline);
             if (lineText != null)
             {
-                var line = Styled(Line(tutorial.Speaking));
+                var raw = Line(tutorial.Speaking);
+                if (balanceLines) raw = Balanced(raw, punchlinePending ? Punchline() : string.Empty);
+                var line = Styled(raw);
                 // Icons count as one letter each; tags don't count.
                 lineText.text = line;
                 lineText.ForceMeshUpdate();
@@ -489,10 +571,47 @@ namespace Jam.View
                 lineText.maxVisibleCharacters = 0;
             }
             if (IsLineWritten) writtenAt = Time.unscaledTime;
-            AnimateDialogueIn(0f);
         }
 
         private bool IsLineWritten => written >= letters;
+
+        /// <summary>Writes on by this much time, stopping for a moment at the end of each phrase.</summary>
+        private void Write(float deltaTime)
+        {
+            if (pauseLeft > 0f)
+            {
+                pauseLeft -= deltaTime;
+                return;
+            }
+            int before = Mathf.FloorToInt(written);
+            written += deltaTime * (lettersPerSecond > 0f ? lettersPerSecond : float.PositiveInfinity);
+            if (lineText == null) return;
+            int after = Mathf.Min(letters, Mathf.FloorToInt(written));
+            var characters = lineText.textInfo.characterInfo;
+            for (int i = before; i < after; i++)
+            {
+                float pause = PauseAfter(characters, i);
+                if (pause <= 0f) continue;
+                // Stop just after the punctuation; the next letter waits for the pause.
+                written = i + 1;
+                pauseLeft = pause;
+                return;
+            }
+        }
+
+        /// <summary>The pause after letter i: at a full stop, !, ? or comma that ends a phrase, not mid "...".</summary>
+        private float PauseAfter(TMP_CharacterInfo[] characters, int i)
+        {
+            if (i + 1 >= letters) return 0f;
+            char next = characters[i + 1].character;
+            if (next != ' ' && next != '\n') return 0f;
+            return characters[i].character switch
+            {
+                '.' or '!' or '?' or '\u2026' => sentencePause,
+                ',' or ';' or ':' or '\u2014' => commaPause,
+                _ => 0f,
+            };
+        }
 
         /// <summary>
         /// Cupid's column sits in the left half, beside the cards on show; with no cards (the
@@ -514,6 +633,112 @@ namespace Jam.View
             column.anchorMax = new Vector2(0.5f + width * 0.5f, columnAnchorMax.y);
             column.anchoredPosition = columnPosition + Vector2.left * cupidHome.x;
         }
+
+        /// <summary>
+        /// The line with its own breaks kept and more added, so every sentence of it is set in as few
+        /// lines as it needs, of about the same length: no word left alone on a short last line.
+        /// Measured with the line's own font, at the size it will be written in, icons and all.
+        /// </summary>
+        private string Balanced(string raw, string suffix)
+        {
+            // The size the whole line will be written at, as PlaceLine settles it.
+            lineText.text = Styled(raw) + suffix;
+            PlaceLine();
+            // A hair narrower than the box, so a line measured to fit is never wrapped again.
+            float width = lineText.rectTransform.rect.width - lineText.margin.x - lineText.margin.z - 1f;
+            var paragraphs = raw.Split('\n');
+            for (int i = 0; i < paragraphs.Length; i++)
+                paragraphs[i] = BalancedParagraph(paragraphs[i], width);
+            return string.Join("\n", paragraphs);
+        }
+
+        private string BalancedParagraph(string paragraph, float width)
+        {
+            var words = paragraph.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            int n = words.Length;
+            if (n < 2) return paragraph;
+            // spans[i, j]: the width of words i to j-1 on one line; NaN once they no longer fit.
+            var spans = new float[n + 1, n + 1];
+            for (int i = 0; i < n; i++)
+            {
+                for (int j = i + 1; j <= n; j++)
+                {
+                    float w = j == i + 1 || !float.IsNaN(spans[i, j - 1])
+                        ? lineText.GetPreferredValues(Styled(string.Join(" ", words, i, j - i)), float.PositiveInfinity, float.PositiveInfinity).x
+                        : float.NaN;
+                    spans[i, j] = w <= width ? w : float.NaN;
+                }
+            }
+            if (!float.IsNaN(spans[0, n])) return paragraph;
+
+            // As few lines as filling them would take...
+            int lines = 0;
+            for (int i = 0; i < n; lines++)
+            {
+                int j = i + 1;
+                while (j < n && !float.IsNaN(spans[i, j + 1])) j++;
+                if (float.IsNaN(spans[i, j])) return paragraph; // A word wider than the line: leave it to wrap.
+                i = j;
+            }
+
+            // ...each as close as can be to an even share of the words' width, preferring to break
+            // where a reader pauses (after a full stop, then a comma) and never right after "a" or "the".
+            float target = 0f;
+            for (int i = 0; i < n; i++) target += spans[i, i + 1];
+            target /= lines;
+            var cost = new float[n + 1, lines + 1];
+            var from = new int[n + 1, lines + 1];
+            for (int j = 0; j <= n; j++)
+                for (int m = 0; m <= lines; m++)
+                    cost[j, m] = float.PositiveInfinity;
+            cost[0, 0] = 0f;
+            for (int m = 1; m <= lines; m++)
+                for (int j = 1; j <= n; j++)
+                    for (int i = 0; i < j; i++)
+                    {
+                        float w = spans[i, j];
+                        if (float.IsNaN(w) || float.IsPositiveInfinity(cost[i, m - 1])) continue;
+                        float c = cost[i, m - 1] + (w - target) * (w - target);
+                        if (j < n) c += BreakCost(words[j - 1], words[j], target);
+                        if (c < cost[j, m]) { cost[j, m] = c; from[j, m] = i; }
+                    }
+            if (float.IsPositiveInfinity(cost[n, lines])) return paragraph;
+
+            var broken = new string[lines];
+            for (int m = lines, j = n; m > 0; m--)
+            {
+                int i = from[j, m];
+                broken[m - 1] = string.Join(" ", words, i, j - i);
+                j = i;
+            }
+            return string.Join("\n", broken);
+        }
+
+        // Short words that read badly at the end of a line, cut off from the words they lead into.
+        private static readonly HashSet<string> LeadingWords = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "a", "an", "the", "for", "and", "or", "but", "of", "to", "in", "on", "at", "by", "with",
+            "our", "your", "their", "we", "it", "is", "if", "so", "than", "that",
+        };
+
+        /// <summary>
+        /// What a break between these two words costs, in the same units as an uneven line (pixels
+        /// squared): less than nothing after the end of a sentence or a comma; a lot after a word that
+        /// leads into the next, or before a word that ends a clause ("walked / out, and").
+        /// </summary>
+        private static float BreakCost(string lastWord, string nextWord, float target)
+        {
+            float unit = target * target;
+            if (EndsSentence(lastWord)) return -0.09f * unit;
+            if (EndsClause(lastWord)) return -0.05f * unit;
+            float cost = LeadingWords.Contains(lastWord) ? 0.09f * unit : 0f;
+            if (EndsSentence(nextWord) || EndsClause(nextWord)) cost += 0.09f * unit;
+            return cost;
+        }
+
+        private static bool EndsSentence(string word) => word[word.Length - 1] is '.' or '!' or '?' or '\u2026';
+
+        private static bool EndsClause(string word) => word[word.Length - 1] is ',' or ';' or ':' or '\u2014';
 
         private string Punchline() => $"\n<size={punchlineSize}%>{Styled(introPunchline)}</size>";
 
@@ -554,6 +779,9 @@ namespace Jam.View
             lineText.maxVisibleCharacters = letters;
         }
 
+        /// <summary>The link round each keyword and its icon: TextReveal waves them once written.</summary>
+        private const string KeywordLink = "keyword";
+
         /// <summary>Colours each keyword and puts its icon after it.</summary>
         private string Styled(string line)
         {
@@ -563,7 +791,7 @@ namespace Jam.View
                 var colour = ColorUtility.ToHtmlStringRGBA(keyword.colour);
                 var icon = string.IsNullOrEmpty(keyword.icon) ? "" : $"<space={iconSpace}em><sprite name=\"{keyword.icon}\">";
                 line = Regex.Replace(line, $@"\b{Regex.Escape(keyword.word.Trim())}\b",
-                    match => $"<color=#{colour}>{match.Value}</color>{icon}", RegexOptions.IgnoreCase);
+                    match => $"<link=\"{KeywordLink}\"><color=#{colour}>{match.Value}</color>{icon}</link>", RegexOptions.IgnoreCase);
             }
             return line;
         }
@@ -599,6 +827,7 @@ namespace Jam.View
             CupidLine.Churn => churnLine,
             CupidLine.Impatient => impatientLine,
             CupidLine.BadMatch => badMatchLine,
+            CupidLine.MultiTrait => multiTraitLine,
             _ => string.Empty,
         };
     }
