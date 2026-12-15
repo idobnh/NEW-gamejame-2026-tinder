@@ -1,10 +1,10 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace Jam.View
 {
     /// <summary>
-    /// Marks the topmost card under the mouse as hovered, while nothing is being dragged.
+    /// Marks the topmost card under the pointer as hovered, while nothing is being dragged. By touch,
+    /// only while a finger is down.
     /// On the Board, next to the BoardView and CardDragger.
     /// </summary>
     [RequireComponent(typeof(BoardView), typeof(CardDragger))]
@@ -24,11 +24,10 @@ namespace Jam.View
 
         private void Update()
         {
-            var mouse = Mouse.current;
             CardView next = null;
-            if (mouse != null && board.State != null && board.State.CanInteract && !dragger.IsDragging)
+            if (board.State != null && board.State.CanInteract && !dragger.IsDragging && PointerInput.TryGetPosition(out var position))
             {
-                Vector3 screen = mouse.position.ReadValue();
+                Vector3 screen = position;
                 screen.z = boardCamera.WorldToScreenPoint(transform.position).z;
                 next = TopmostAt(boardCamera.ScreenToWorldPoint(screen));
             }

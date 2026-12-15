@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.EventSystems;
@@ -15,6 +16,9 @@ namespace Jam.View
         private Camera boardCamera;
         private CardView target;
         private Vector3 grabOffset;
+        // The mouse or finger holding the card: another pointer can't drop it.
+        private Pointer dragPointer;
+        private readonly List<RaycastResult> uiHits = new List<RaycastResult>();
 
         private void Awake()
         {
@@ -25,17 +29,19 @@ namespace Jam.View
 
         private void Update()
         {
-            var mouse = Mouse.current;
-            if (mouse == null || board.State == null || !board.State.CanInteract)
+            var device = IsDragging ? dragPointer : PointerInput.Current;
+            if (device == null || !device.added || board.State == null || !board.State.CanInteract)
             {
                 EndDrag();
                 return;
             }
 
             if (!IsDragging && (DraggedCard != null || target != null)) EndDrag();
-            if (!IsDragging && !mouse.leftButton.wasPressedThisFrame) return;
+            if (!IsDragging && !PointerInput.WasPressedThisFrame) return;
 
-            Vector3 screen = mouse.position.ReadValue();
+            Vector3 screen = device.position.ReadValue();
+            // A press on a button (the pause button sits over the table) is the button's, not the card's under it.
+            if (!IsDragging && IsOverUi(screen)) return;
             screen.z = boardCamera.WorldToScreenPoint(transform.position).z;
             Vector3 pointer = boardCamera.ScreenToWorldPoint(screen);
             Physics2D.SyncTransforms();
@@ -49,6 +55,7 @@ namespace Jam.View
                     return;
                 }
                 grabOffset = DraggedCard.transform.position - pointer;
+                dragPointer = device;
                 DraggedCard.SetLifted(true);
                 GameAudio.Play(SoundEvent.CardPickup);
             }
@@ -62,8 +69,8 @@ namespace Jam.View
             // One colour whatever the outcome: the player reads the traits, not a hint.
             if (target != null) target.ShowTarget();
 
-            // A release can be missed (for example when focus changes), so a button that is up also drops.
-            if (mouse.leftButton.wasReleasedThisFrame || !mouse.leftButton.isPressed)
+            // A release can be missed (for example when focus changes), so a button or finger that is up also drops.
+            if (device.press.wasReleasedThisFrame || !device.press.isPressed)
             {
                 var source = DraggedCard.User;
                 var partner = target != null ? target.User : null;
@@ -72,9 +79,17 @@ namespace Jam.View
             }
         }
 
+        private bool IsOverUi(Vector2 screen)
+        {
+            var events = EventSystem.current;
+            if (events == null) return false;
+            uiHits.Clear();
+            events.RaycastAll(new PointerEventData(events) { position = screen }, uiHits);
+            return uiHits.Count > 0;
+        }
+
         private bool IsEmptyBoardPoint(Vector3 pointer)
         {
-            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return false;
             var local = transform.InverseTransformPoint(pointer);
             var half = bounds.Size * 0.5f;
             if (Mathf.Abs(local.x) > half.x || Mathf.Abs(local.y) > half.y) return false;
@@ -116,6 +131,7 @@ namespace Jam.View
             if (IsDragging) DraggedCard.SetLifted(false);
             target = null;
             DraggedCard = null;
+            dragPointer = null;
         }
 
         private void OnDisable() => EndDrag();
