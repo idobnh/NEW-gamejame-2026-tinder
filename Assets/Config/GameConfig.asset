@@ -34,13 +34,13 @@ MonoBehaviour:
   twoTraitChance: 0.3
   threeTraitChance: 0.1
   banRepeatPairs: 0
-  spawnRamp: 0
+  spawnRamp: 1
   initialSpawnInterval: 5
   spawnIntervalReduction: 0.5
   spawnIntervalReductionEvery: 30
   minSpawnInterval: 0.5
-  spawnRateIncreasePerMinute: 0.2
-  maxSpawnRate: 2
+  spawnRateIncreasePerMinute: 0.1
+  maxSpawnRate: 1
   adaptiveSpawn: 0
   targetBoardUsers: 10
   adaptiveSpawnStrength: 1
