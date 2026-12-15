@@ -30,7 +30,15 @@ Agreed on 2026-12-09.
 
 ## Platform and tech
 
-- Main target: **WebGL** for itch.io, mouse only. Keep a desktop build working as a backup.
+- Main target: **WebGL** for itch.io, played with a mouse or by touch (a tablet's browser; added
+  2026-12-15). Not a tablet version: the same build, and the same 16:9 layout, letterboxed on a
+  4:3 screen. Keep a desktop build working as a backup.
+- The Web build uses the project's own page, `Assets/WebGLTemplates/Responsive` (Player Settings →
+  Web → Resolution and Presentation → WebGL Template). The game fills the browser window or itch.io
+  frame on every screen, and the page never scrolls, zooms, selects text or opens a long-press menu
+  under a finger. The canvas renders at no more than 2 screen pixels per page pixel. (Unity's
+  Default page used a fixed 1920×1080 box on desktop browsers, and an iPad's Safari says it is a
+  Mac, so it got that box too.)
 - Unity's 2D URP template (URP **2D Renderer**, `Assets/Settings/Renderer2D.asset`): orthographic
   camera and `SpriteRenderer`s using sprite assets from `Assets/Art/`. Sprites use the lit sprite
   material, so the scene keeps one **Global Light 2D** at intensity 1.
@@ -40,7 +48,13 @@ Agreed on 2026-12-09.
   can be laid out and tweaked by hand in the Scene view.)
 - One scene, `Game.unity`, replacing the template's `SampleScene`. The camera is a plain script
   (no Cinemachine).
-- Input: the Input System package, reading `Mouse.current` / `Keyboard.current` directly.
+- Input: the Input System package. Presses and the pointer's position come from `PointerInput`
+  (`Pointer.current`: the mouse, pen or finger used last), never from `Mouse.current`, so every
+  click is also a tap; `Keyboard.current` for the keys. The uGUI buttons take both through the
+  EventSystem's input module. A finger only points while it touches, so nothing is hovered by
+  touch, and a browser's pretend mouse click just after a tap is ignored.
+- Keys are shortcuts only: everything can be done by touch (Space has the pause button; M, mute,
+  has no button yet).
 
 ## Code structure
 
@@ -210,7 +224,8 @@ chatting pairs could stay on top of each other until their chats ended.)
 
 ### Pause
 
-- **Space** toggles pause. Pause freezes everything: patience, money, spawns **and** dragging.
+- **Space** toggles pause, and so does the **pause button** in the table's top-right corner (for
+  touch; added 2026-12-15). Pause freezes everything: patience, money, spawns **and** dragging.
 - Matching while paused is a config option, **off** by default. (With it on, a player can pause and
   refresh everyone, which removes the time pressure entirely.)
 
@@ -235,7 +250,7 @@ chatting pairs could stay on top of each other until their chats ended.)
 
 - While dragging, all card separation pauses so targets stay still. On release, resolve the drop
   against the visible target first, then let surviving overlapping cards gently spread apart.
-- Drop target: the card under the mouse pointer; otherwise the card the dragged card overlaps most.
+- Drop target: the card under the mouse pointer or finger; otherwise the card the dragged card overlaps most.
   Dropping on empty space just moves the card.
 - The board grows by about 25% area once cards cover about 65% of it. The camera eases out over
   about 1.5 seconds. Growth due during a drag waits for the drop.
@@ -310,6 +325,12 @@ chatting pairs could stay on top of each other until their chats ended.)
   the team may use and ship, confirmed 2026-12-10), dark ink on the white pill.
 - The pills follow anchors on the table (`Stars Pill Anchor`, `Money Pill Anchor`), so they stay in
   the notch at every board size and window shape.
+- **Pause button** (`Hud` prefab → `PauseButton`; `Art/Hud/Pause Button.png`, drawn in the pause
+  menu's style, white with pink bars): in the table's top-right corner, inside its edge, sized to
+  the table (8.5% of its height, about 1 cm on a 10" tablet, and it takes touches a
+  little beyond its edge). It shows only while the run can be paused: not on the title, pause, lose
+  or milestone screens, and not while Cupid talks, when a tap is for him. A press on any button is
+  the button's: the card under it isn't picked up. `AgentScripts/BuildPauseButton.cs` builds it.
 
 ## Start screen
 

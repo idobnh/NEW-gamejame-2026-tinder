@@ -218,12 +218,10 @@ namespace Jam.View
         void Update()
         {
             var keyboard = Keyboard.current;
-            var mouse = Mouse.current;
 
-            // Browsers block audio until the first click or key press.
+            // Browsers block audio until the first click, tap or key press.
             if (!musicStarted
-                && ((keyboard != null && keyboard.anyKey.wasPressedThisFrame)
-                    || (mouse != null && mouse.leftButton.wasPressedThisFrame)))
+                && ((keyboard != null && keyboard.anyKey.wasPressedThisFrame) || PointerInput.WasPressedThisFrame))
                 StartMusic();
 
             if (keyboard != null && keyboard.mKey.wasPressedThisFrame)

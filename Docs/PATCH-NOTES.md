@@ -3,6 +3,19 @@
 Short notes on changes players will notice, newest first. The full reasoning and the settings are
 in [`DESIGN-DECISIONS.md`](DESIGN-DECISIONS.md).
 
+## 2026-12-15: Play by touch
+
+- **The Web build plays on a tablet.** Drag cards with a finger, tap through Cupid's lines and the
+  title screen, and tap the buttons, as with a mouse. Before, only the buttons answered a touch:
+  cards couldn't be dragged and Cupid's introduction never ended.
+- **A pause button** in the table's top-right corner, as Space does. It hides while Cupid talks
+  and on the other screens.
+- **The game fills the browser window** (or the itch.io frame) on every screen, and the page no
+  longer scrolls or zooms under a finger. On a 4:3 tablet the table has bars above and below.
+- **Why.** Players open the itch.io link on tablets, which have no mouse and no Space key.
+- **Not yet checked:** on a real tablet (tested with simulated touches in the Editor), and the music
+  starting on the first tap on an iPad.
+
 ## 2026-12-14: Milestones, start screen and polish
 
 - **Money milestone at 2,500$.** The run stops for an "AWESOME, you've made me rich" screen (the
