@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: GameConfig
   m_EditorClassIdentifier: Jam.Core::Jam.Core.GameConfig
   startingUsers: 2
-  startingReputation: 100
+  startingReputation: 60.000004
   maxReputation: 100
-  revenuePerUserPerSecond: 1
+  moneyPerPartialMatch: 25
   patienceMinSeconds: 30
   patienceMaxSeconds: 30
   patienceDrainSpeed: 1
@@ -27,6 +27,7 @@ MonoBehaviour:
   badMatchPatiencePenaltySeconds: 5
   partialRefill: 0
   partialRefillSeconds: 10
+  partialMatchChatSeconds: 3
   perfectMatchReputationGain: 5
   churnReputationLoss: 10
   startingTraitsPerUser: 1
@@ -46,5 +47,9 @@ MonoBehaviour:
   adaptiveSpawnStrength: 1
   adaptiveSpawnMinMultiplier: 0.5
   adaptiveSpawnMaxMultiplier: 3
+  tutorialPatienceSeconds: 8
+  cupidDelaySeconds: 0
+  tutorialArrivalDelaySeconds: 0.8
+  tutorialAfterChatSeconds: 0.6
   allowMatchingWhilePaused: 0
   seed: 0

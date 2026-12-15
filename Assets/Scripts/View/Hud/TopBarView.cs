@@ -19,6 +19,8 @@ namespace Jam.View
         [SerializeField] RectTransform starsPill;
         [Tooltip("Placed over the table's money pill anchor and scaled to its width.")]
         [SerializeField] RectTransform moneyPill;
+        public RectTransform StarsRewardTarget => starsPill;
+        public RectTransform MoneyRewardTarget => moneyPill;
         [Tooltip("Shrinks to fit the pill when the money and the next milestone are long. Set Font Size Max on it.")]
         [SerializeField] TMP_Text money;
         [Tooltip("Size of the next milestone after the money (\"/2,500$\"), compared with the money, in percent.")]
@@ -39,6 +41,13 @@ namespace Jam.View
         [Tooltip("Seconds the stars take to fill or empty completely.")]
         [SerializeField, Min(0.01f)] float fillSeconds = 0.25f;
 
+        [Header("Low-star warning")]
+        [SerializeField, Range(0, 5)] float warningAtStars = 2f;
+        [SerializeField, Min(0.1f)] float warningPulseSeconds = 0.4f;
+        [SerializeField, Range(0, 0.2f)] float warningPulseAmount = 0.12f;
+        bool lowStars;
+        float warningTime;
+
         [Header("Tutorial")]
         [Tooltip("Fades the stars pill. Falls back to a CanvasGroup on the stars pill.")]
         [SerializeField] CanvasGroup starsGroup;
@@ -53,6 +62,23 @@ namespace Jam.View
         float lastReputation;
         float shownFraction;
         float pulse;
+        [Header("Reward arrival")]
+        [SerializeField, Min(0.01f)] float rewardPunchSeconds = 0.32f;
+        [SerializeField, Range(0, 0.3f)] float rewardPunchAmount = 0.12f;
+        float starsPunchAge = float.PositiveInfinity;
+        float moneyPunchAge = float.PositiveInfinity;
+
+        public void PunchReward(RectTransform target)
+        {
+            if (target == starsPill) starsPunchAge = 0;
+            else if (target == moneyPill) moneyPunchAge = 0;
+        }
+
+        float RewardScale(float age)
+        {
+            float t = Mathf.Clamp01(age / rewardPunchSeconds);
+            return 1f + Mathf.Sin(t * Mathf.PI * 3f) * (1f - t) * rewardPunchAmount;
+        }
 
         /// <summary>The tutorial hides money until it introduces it; the pill fades in when shown.</summary>
         public void SetMoneyVisible(bool visible, bool instant = false)
@@ -73,6 +99,9 @@ namespace Jam.View
             lastReputation = state.Reputation;
             shownFraction = state.Reputation / state.MaxReputation;
             pulse = 0f;
+            lowStars = false;
+            warningTime = 0f;
+            starsPunchAge = moneyPunchAge = float.PositiveInfinity;
         }
 
         /// <param name="goal">The next money milestone, shown after the money ("412/2,500$"); null for none.</param>
@@ -84,6 +113,8 @@ namespace Jam.View
                 : Format.Money(state.Money);
 
             var reputation = state.Reputation;
+            lowStars = !state.IsOver && reputation > 0
+                && reputation * starCount <= state.MaxReputation * warningAtStars;
             if (reputation != lastReputation)
             {
                 pulse = 1f;
@@ -115,8 +146,13 @@ namespace Jam.View
             if (view == null) view = Camera.main;
             if (board == null || view == null) return;
 
-            Place(starsPill, board.StarsPillAnchor, Vector2.Lerp(Vector2.one, pulseScale, pulse));
-            Place(moneyPill, board.MoneyPillAnchor, Vector2.one);
+            starsPunchAge += Time.unscaledDeltaTime;
+            moneyPunchAge += Time.unscaledDeltaTime;
+            warningTime = lowStars ? warningTime + Time.unscaledDeltaTime : 0f;
+            float warning = lowStars ? 1f + warningPulseAmount *
+                (0.5f - 0.5f * Mathf.Cos(warningTime * Mathf.PI * 2f / warningPulseSeconds)) : 1f;
+            Place(starsPill, board.StarsPillAnchor, Vector2.Lerp(Vector2.one, pulseScale, pulse) * (RewardScale(starsPunchAge) * warning));
+            Place(moneyPill, board.MoneyPillAnchor, Vector2.one * RewardScale(moneyPunchAge));
 
             if (starsGroup == null && starsPill != null) starsGroup = starsPill.GetComponent<CanvasGroup>();
             if (moneyGroup == null && moneyPill != null) moneyGroup = moneyPill.GetComponent<CanvasGroup>();

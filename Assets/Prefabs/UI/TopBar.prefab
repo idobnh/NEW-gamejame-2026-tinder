@@ -372,10 +372,15 @@ MonoBehaviour:
   pulseScale: {x: 1.02, y: 1.15}
   pulseSeconds: 0.3
   fillSeconds: 0.25
+  warningAtStars: 2
+  warningPulseSeconds: 0.4
+  warningPulseAmount: 0.12
   starsGroup: {fileID: 4699193752521251599}
   moneyGroup: {fileID: 1305267336090019220}
   dimmedAlpha: 0.3
   fadeSeconds: 0.3
+  rewardPunchSeconds: 0.32
+  rewardPunchAmount: 0.12
 --- !u!1 &5370851544187778374
 GameObject:
   m_ObjectHideFlags: 0
