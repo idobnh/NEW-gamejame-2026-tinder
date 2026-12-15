@@ -44,8 +44,8 @@ namespace Jam.Editor
             Field("mainMusic");
             Field("speedupMusic");
             Field("intenseMusic");
-            Field("intenseAtUsers");
-            Field("calmBelowUsers");
+            Field("intenseAtStars");
+            Field("calmAtStars");
             Field("speedupFadeSeconds");
             Field("calmFadeSeconds");
             Field("musicVolume");
@@ -61,6 +61,7 @@ namespace Jam.Editor
             Field("musicSource");
             Field("secondMusicSource");
             Field("effectSources");
+            Field("voiceSource");
 
             serializedObject.ApplyModifiedProperties();
         }
@@ -97,6 +98,7 @@ namespace Jam.Editor
                 {
                     EditorGUILayout.PropertyField(clips, true);
                     EditorGUILayout.PropertyField(sound.FindPropertyRelative("volume"));
+                    EditorGUILayout.PropertyField(sound.FindPropertyRelative("pitch"));
                     EditorGUILayout.PropertyField(sound.FindPropertyRelative("pitchVariation"));
                 }
             }
@@ -234,7 +236,8 @@ namespace Jam.Editor
                 preview.playOnAwake = false;
             }
             float pitch = sound.FindPropertyRelative("pitchVariation").floatValue;
-            preview.pitch = 1f + Random.Range(-pitch, pitch);
+            float own = sound.FindPropertyRelative("pitch").floatValue;
+            preview.pitch = (own > 0f ? own : 1f) + Random.Range(-pitch, pitch);
             preview.PlayOneShot(choices[Random.Range(0, choices.Count)], sound.FindPropertyRelative("volume").floatValue);
         }
     }

@@ -160,8 +160,14 @@ cards slide side by side with a gap between them, and speech bubbles with emoji 
 another in the gap, like a message thread: the dropped card speaks first, each card's bubbles lean
 toward it and point at it (white on the left, green on the right). Until the chat ends both cards
 are tinted dark wine (`#60001b` at 50%, from the artists' palette), can't be picked up or dropped on, and don't lose patience; the pair holds still and
-other cards are pushed out of its space. Then the bubbles go and the cards are back on the board as
-usual. Set it to 0 to turn chatting off. Added on 2026-12-10. Tuning: the gap is on the Board
+other cards are pushed out of its space. Then the bubbles go and **the two cards are thrown apart**:
+each flies straight away from the other, fast at first and slowing to a stop, so the pair ends up
+1.5 world units (about a card's width) further apart than they chatted, in 0.35 s. A card the
+board's edge stops leaves the rest of the distance to the other. After that they are back on the
+board as usual. Set the chat to 0 to turn chatting off; the cards then slide straight to the
+thrown-apart spacing. Throw added 2026-12-15, so a pair that has dated doesn't sit right next to
+each other, inviting the same match again (`CardSeparation` → Throw Apart Distance, Throw Apart
+Seconds; 0 turns it off). Added on 2026-12-10. Tuning: the gap is on the Board
 (`CardSeparation` → Chat Gap), the thread layout on the Effects prefab (`CardEffects` → Partial: chat),
 the tint on the Card prefab (`Locked Tint`, and `CardView` → Locked).
 Made compact on 2026-12-10: the bubbles are 60% of their art and the emoji about 60% of theirs; the
@@ -332,6 +338,22 @@ chatting pairs could stay on top of each other until their chats ended.)
   or milestone screens, and not while Cupid talks, when a tap is for him. A press on any button is
   the button's: the card under it isn't picked up. `AgentScripts/BuildPauseButton.cs` builds it.
 
+## Cursor
+
+- The mouse cursor is **Cupid's frog hand** (2026-12-15, the artists' Drive folder "עכבר"), in
+  three poses: **pointing** everywhere (menus, buttons, the empty board), **open** over a card that
+  can be picked up, **grabbing** while a card is dragged. A locked card (chatting) shows no open hand.
+- The pointing hand clicks with its fingertip; the other two with the palm (hotspots on the Board
+  prefab's `GameCursor`, measured from the 64×64 art). Pixel art: point filtering.
+- **Tapping the empty board** (no card under the pointer) plays a small cartoon tap with the
+  board-click sound: an ink ring ripples out and three short ink strokes pop out from the
+  fingertip, up and to the left, away from the pointing hand, and it all fades in 0.35 s. Above
+  the table, below the cards. `TapBurst` on the Board prefab (sizes, angles, timing), fed by
+  `CardDragger.EmptyBoardTapped`; its shapes are `Effects/Tap Ring.png` and `Tap Stroke.png`
+  (`AgentScripts/tap_burst_art.py`, `AgentScripts/BuildTapBurst.cs`).
+- `GameCursor` reads `CardHover.Hovered` and `CardDragger.IsDragging`. Built by
+  `AgentScripts/BuildCursor.cs`. Browsers show custom cursors up to 128 px, so 64 is safe on the Web.
+
 ## Start screen
 
 - From the artists' reference (`assets new/start/ref.png`): the red scribbled background, "MISMATCH",
@@ -387,9 +409,19 @@ chatting pairs could stay on top of each other until their chats ended.)
   **MAIN MENU** / **MAKE ME EVEN RICHER**, all the artists' art (`Art/Milestone/`).
 - Make Me Even Richer: the screen shrinks away and the run goes on exactly where it stopped. Main
   Menu: back to the title screen, leaving the run; its click starts a new one.
-- The money pill shows the next milestone after the money, a little smaller: `412/2,500$`. Once
-  every milestone is reached it is plain money again (`2,530$`). The text shrinks to fit when it's
-  long (`TopBarView` → Goal Size for the goal's size).
+- The money pill is a **bar that fills green towards the next milestone** (2026-12-15), with the
+  money and the milestone written over it, both the same size (`412/2,500$`). The numbers say what
+  the bar is; a bar alone didn't.
+- One flat green all along (`#00bc78`, the patience bar's and the dollar bill's), in the shape of the
+  pill's inside (`Hud/Pill Fill.png`), with a thin dark line where it ends (about 2 of the pill's
+  414, under half its outline). It glides to each new amount over about a second (`TopBarView` →
+  Money Fill Seconds, Money Edge Width).
+- Tried and dropped (2026-12-15): the dollar bill at the bar's left end (too big, and it vanished
+  into the green, being the same green), and the bill's metallic sheen on the bar.
+- The numbers stay one size up to `9,999/9,999$` (Font Size Max 80; the widest fits at 84);
+  longer ones shrink to fit.
+- Once every milestone is reached the bar stays full with plain money over it (`2,530$`).
+- Built by `AgentScripts/BuildMoneyBar.cs` (TopBar prefab only).
 - Milestones are a list on the `GameManager` (Money Milestones, now just 2500), in any order. Each shows once a run;
   money that jumps past several at once shows only the highest. They wait while the run is paused,
   and while Cupid is talking, and Space can't pause over the screen.
@@ -506,6 +538,17 @@ we play it.
   Sentence Pause, Comma Pause). The reveal and the wave are `TextReveal` on the line (settings
   there), which works on any TextMeshPro text revealed letter by letter; the layout never moves,
   only how the letters are drawn.
+- **Cupid has a voice** (2026-12-15): a short talking sound as his line is written, as in
+  Undertale. One sound for every 2 letters (`TutorialView` → Letters Per Sound; 1 is every letter,
+  0 a silent Cupid), which at 22 letters a second is 11 a second: the sounds are 70 to 100 ms long,
+  so they barely run into each other. Spaces, punctuation and the star and bill icons make no
+  sound, and each phrase starts with one, so his voice stops and starts with the writing. A click
+  that shows the rest of the line at once is silent; the punchline, shown at once, gets one sound.
+  The sound is one of the sound artist's three blips, made into a frog's croak (see Audio), picked
+  at random, at a pitch up to 5% higher or lower (`Audio` prefab → Cupid Talk: clips, volume,
+  pitch, pitch variation). They play on their own
+  source (`Audio` → Voice): a source has one pitch, and on the shared effect sources 11 pitch
+  changes a second would bend the match sound still playing under him.
 - **Moving on:** clicks are ignored for 1.2 s after the whole line is written, so the player reads
   it first. After that a click anywhere fades him out, glides the cards back to exactly where they were, and
   eases time back up, so the frozen exits finish. There is no "click to continue" text.
@@ -525,10 +568,14 @@ we play it.
 
 ## Audio
 
-- The artists' music follows the board: **the opening plays once and runs into the main (chill)
-  loop. When 12 users are on the board, the speedup plays once and runs into the intense loop; when
-  the player brings it below 6, the main loop fades back in.** A new run starts calm. Both numbers
-  and the fades are on the Audio prefab.
+- The artists' music follows the rating: **the opening plays once and runs into the main (chill)
+  loop. When the rating is down to 1.5 stars, the speedup plays once and runs into the intense
+  loop; when the player wins it back up to 2.5 stars, the main loop fades back in.** A new run
+  starts calm. Both numbers (`Audio` → Intense At Stars, Calm At Stars) and the fades are on the
+  Audio prefab. The two are a star apart on purpose: a customer leaving costs half a star and a
+  perfect match wins a quarter back, so any closer and the music would flip back and forth.
+  (Changed 2026-12-15. It used to follow the board: intense at 12 users, calm below 6. The team
+  wanted the intense music to mean danger, and a crowded board is not always a losing one.)
 - The title screen has its own music (Main Menu opening, then the menu loop), at launch and
   **every time the player goes back to it** (Main Menu on the lose or milestone screen; fixed
   2026-12-14, when the run's music kept playing there). It plays at full volume, and the game music
@@ -541,8 +588,24 @@ we play it.
   goes to Perfect Match; music by its name: opening/intro, speedup, intense/fast, main/chill/music); dropping on a sound's row
   adds to that sound. Each sound has a ▶ button to hear it, and picks one of its clips at random.
 - Sounds: card pickup, drop on empty space, perfect match, partial match, bad match, user about to
-  leave, user left, user arrived, board grew, game over, button click. A missing clip plays
-  nothing.
+  leave, user left, user arrived, board grew, game over, button click, Cupid's talking sound
+  (see Tutorial). A missing clip plays nothing.
+- **Every sound has its own pitch** (`Audio` prefab → a sound's row → Pitch; 1 plays the clips as
+  they are, lower is deeper and slower). Added 2026-12-15 to tune Cupid's voice by ear; the ▶
+  button plays at that pitch.
+- **Cupid's talking sound** (`Assets/Audio/FX/Cupid Croak 1–3.wav`) is the sound artist's second
+  delivery, changed to suit a frog (2026-12-15; the plain blips sounded too light for him):
+  - made mono and brought to one loudness (his second blip was about 6 dB quieter than the others);
+  - **deeper:** about 5.5 semitones down, from 250–285 Hz to 180–215 Hz, which also makes them
+    longer (70 to 100 ms);
+  - **a croak:** the pitch glides up through each blip, the sound pulses 46 times a second, and
+    it is slightly overdriven for a raspier throat.
+  `AgentScripts/cupid_croak.py` does this (the numbers are at its top), from the levelled blips in
+  `Assets/Incoming/SOUNDS/Cupid Talk/v2/ready/` to `…/v2/frog/`, where `preview_frog.wav` plays
+  them in the rhythm of his introduction. `AgentScripts/BuildCupidTalk.cs` then brings them into
+  the game: imported uncompressed and preloaded, as they are tiny and play many times a second, at
+  0.35 volume, which puts them level with the other effects. The sound artist's originals are in
+  `Assets/Incoming/SOUNDS/Cupid Talk/v2/`.
 - Known Web limitation: a looping clip can click slightly at its loop point in Web builds (Unity
   re-encodes audio to AAC there). If it's audible, the fix is in the audio file, not the code.
 

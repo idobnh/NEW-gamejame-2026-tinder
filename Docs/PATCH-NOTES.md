@@ -3,6 +3,58 @@
 Short notes on changes players will notice, newest first. The full reasoning and the settings are
 in [`DESIGN-DECISIONS.md`](DESIGN-DECISIONS.md).
 
+## 2026-12-15: A frog-hand cursor and thicker emoji
+
+- **The cursor is Cupid's frog hand.** It points everywhere, opens over a card you can pick up, and
+  grabs while you drag one.
+- **Tapping the empty board shows a little "tap"**: an ink ring and three short strokes pop out
+  from the fingertip, with the click sound.
+- **Why.** The plain arrow didn't belong in the game, and the open hand shows which cards can be
+  dragged.
+- **The chat emoji are redrawn with a thicker outline** (the artists' new set), so they read
+  better at their small size.
+
+## 2026-12-15: The money is a bar
+
+- **The money pill fills green as you earn**, towards the next milestone (2,500$), and is full when
+  you reach it. The money and the goal are still written over it, now the same size
+  (`412/2,500$`), so it's clear what the bar is.
+- **Why.** A bar shows at a glance how close the milestone is; two numbers had to be read and
+  compared.
+- Once every milestone is reached the bar stays full with the money over it (`2,530$`).
+- Tunable on the TopBar prefab: `TopBarView` → Money Fill Seconds (1) and Money Edge Width.
+
+## 2026-12-15: Partially matched cards are thrown apart
+
+- **When a pair finishes chatting, the two cards fly apart**, about a card's width further than
+  they sat, fast at first and slowing to a stop.
+- **Why.** The pair used to stay side by side after the chat, so the board looked like they were
+  still together, and they were the easiest two cards to drop on each other again.
+- Tunable on the Board prefab: `CardSeparation` → Throw Apart Distance (1.5; 0 turns it off) and
+  Throw Apart Seconds (0.35).
+
+## 2026-12-15: The music follows the rating
+
+- **The intense music now plays only when the rating is low:** it starts at 1.5 stars and the
+  calm music comes back at 2.5 stars. It used to start when 12 users were on the board.
+- **Why.** The intense music should mean "you are about to be fired", and a full board didn't
+  always mean that.
+- Both numbers are on the Audio prefab (Intense At Stars, Calm At Stars).
+
+## 2026-12-15: Cupid's voice
+
+- **Cupid talks as he writes.** A short blip for every second letter, at a slightly different
+  pitch each time, as in Undertale. It stops at spaces, punctuation and his pauses between
+  phrases, so the sound follows the writing. Skipping to the end of a line is silent.
+- **He sounds like a frog.** The sounds are the sound artist's three blips, made deeper (about 5.5
+  semitones) and croaky: a pulsing, slightly raspy sound that rises in pitch.
+- How often they play is on the Tutorial prefab (`TutorialView` → Letters Per Sound); their
+  volume and pitch are on the Audio prefab (Cupid Talk). Every sound there now has a Pitch
+  slider.
+- **Why.** His lines were silent while everything else in the game makes a sound, and a voice
+  gives him more character than the text alone.
+- **Not yet checked:** by ear in a Web build, and the volume against the music.
+
 ## 2026-12-15: Play by touch
 
 - **The Web build plays on a tablet.** Drag cards with a finger, tap through Cupid's lines and the

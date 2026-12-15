@@ -6,7 +6,9 @@ using UnityEngine.UI;
 namespace Jam.View
 {
     /// <summary>
-    /// The HUD in the table's top notch: reputation as stars in the left pill, money in the right pill.
+    /// The HUD in the table's top notch: reputation as stars in the left pill, and in the right pill a
+    /// bar that fills green as the money nears the next milestone, with the money and the milestone
+    /// written over it ("412/2,500$").
     /// On the TopBar prefab; the HudView calls Bind on every new run and Show every frame. Each pill
     /// follows its anchor on the table (BoardBounds), so it sits in its notch at every board size and
     /// window shape. Needs a Screen Space - Overlay canvas.
@@ -19,10 +21,18 @@ namespace Jam.View
         [SerializeField] RectTransform starsPill;
         [Tooltip("Placed over the table's money pill anchor and scaled to its width.")]
         [SerializeField] RectTransform moneyPill;
-        [Tooltip("Shrinks to fit the pill when the money and the next milestone are long. Set Font Size Max on it.")]
+        [Tooltip("The money and the next milestone over the bar (\"412/2,500$\"). Shrinks to fit; set Font Size Max on it.")]
         [SerializeField] TMP_Text money;
-        [Tooltip("Size of the next milestone after the money (\"/2,500$\"), compared with the money, in percent.")]
-        [SerializeField, Min(10)] float goalSize = 70f;
+
+        [Header("Money bar")]
+        [Tooltip("The green in the money pill: an Image of Filled type, Horizontal, from the left.")]
+        [SerializeField] Image moneyFill;
+        [Tooltip("The dark line at the green's edge: the same shape, dark, behind it and filled slightly further.")]
+        [SerializeField] Image moneyEdge;
+        [Tooltip("Width of the dark line, as a share of the bar.")]
+        [SerializeField, Range(0f, 0.1f)] float moneyEdgeWidth = 0.005f;
+        [Tooltip("Seconds the bar takes to glide most of the way (95%) to a new amount.")]
+        [SerializeField, Min(0.01f)] float moneyFillSeconds = 1f;
 
         [Header("Reputation stars")]
         [Tooltip("The filled stars over the empty ones: an Image of Filled type, Horizontal, from the left.")]
@@ -52,6 +62,7 @@ namespace Jam.View
         bool moneyVisible = true, dimStars, dimMoney;
         float lastReputation;
         float shownFraction;
+        float shownMoney;
         float pulse;
 
         /// <summary>The tutorial hides money until it introduces it; the pill fades in when shown.</summary>
@@ -73,15 +84,14 @@ namespace Jam.View
             lastReputation = state.Reputation;
             shownFraction = state.Reputation / state.MaxReputation;
             pulse = 0f;
+            shownMoney = 0f;
         }
 
-        /// <param name="goal">The next money milestone, shown after the money ("412/2,500$"); null for none.</param>
+        /// <param name="goal">The next money milestone, where the bar is full; null for none left.</param>
         public void Show(GameState state, float? goal = null)
         {
-            // The goal a little smaller, so the money itself still reads first.
-            money.text = goal.HasValue
-                ? $"{Format.Number(state.Money)}<size={goalSize}%>/{Format.Money(goal.Value)}</size>"
-                : Format.Money(state.Money);
+            var delta = Time.unscaledDeltaTime;
+            ShowMoney(state.Money, goal, delta);
 
             var reputation = state.Reputation;
             if (reputation != lastReputation)
@@ -90,10 +100,23 @@ namespace Jam.View
                 lastReputation = reputation;
             }
 
-            var delta = Time.unscaledDeltaTime;
             shownFraction = Mathf.MoveTowards(shownFraction, reputation / state.MaxReputation, delta / fillSeconds);
             starsFill.fillAmount = StarsFill(shownFraction);
             pulse = Mathf.MoveTowards(pulse, 0f, delta / pulseSeconds);
+        }
+
+        void ShowMoney(double amount, float? goal, float delta)
+        {
+            money.text = goal.HasValue
+                ? $"{Format.Number(amount)}/{Format.Money(goal.Value)}"
+                : Format.Money(amount);
+
+            float target = goal.HasValue ? Mathf.Clamp01((float)(amount / goal.Value)) : 1f;
+            // Eases out: 3 time constants cover 95% of the way.
+            shownMoney = Mathf.Lerp(shownMoney, target, 1f - Mathf.Exp(-3f * delta / moneyFillSeconds));
+            moneyFill.fillAmount = shownMoney;
+            // No line on an empty bar; it grows in with the first of the green.
+            moneyEdge.fillAmount = shownMoney + Mathf.Min(shownMoney, moneyEdgeWidth);
         }
 
         /// <summary>

@@ -10,9 +10,9 @@ namespace Jam.View
     /// Plays the music and every sound effect. Lives on the Audio prefab in the Game scene: select it
     /// and drop sound files onto it. Plays the sounds that come from GameState events itself;
     /// GameAudio.Play reaches it for the rest. Empty entries play nothing.
-    /// The music follows the board: the opening plays once and runs into the main loop; when the
-    /// board gets crowded the speedup plays once and runs into the intense loop; once the player
-    /// thins the board out, the main loop fades back in. Two music sources take turns, so one clip
+    /// The music follows the rating: the opening plays once and runs into the main loop; when the
+    /// rating falls low the speedup plays once and runs into the intense loop; once the player
+    /// wins enough stars back, the main loop fades back in. Two music sources take turns, so one clip
     /// can run into the next with no gap.
     /// </summary>
     public sealed class AudioManager : MonoBehaviour
@@ -28,6 +28,9 @@ namespace Jam.View
 
             [Range(0f, 1f)] public float volume = 1f;
 
+            [Tooltip("1 plays the clips as they are. Lower is deeper and slower, higher is squeakier and faster.")]
+            [Range(0.5f, 2f)] public float pitch = 1f;
+
             [Tooltip("The pitch varies randomly by up to this much either way.")]
             [Range(0f, 0.5f)] public float pitchVariation = 0.05f;
         }
@@ -41,20 +44,20 @@ namespace Jam.View
         [Header("Music")]
         [Tooltip("Plays once when the music starts, then runs into the main loop with no gap. Optional.")]
         [SerializeField] AudioClip openingMusic;
-        [Tooltip("Loops while the board is calm.")]
+        [Tooltip("Loops while the rating is fine.")]
         [SerializeField] AudioClip mainMusic;
-        [Tooltip("Plays once when the board gets crowded, then runs into the intense loop with no gap. Optional.")]
+        [Tooltip("Plays once when the rating falls low, then runs into the intense loop with no gap. Optional.")]
         [SerializeField] AudioClip speedupMusic;
-        [Tooltip("Loops while the board is crowded. Without one, the main loop plays throughout.")]
+        [Tooltip("Loops while the rating is low. Without one, the main loop plays throughout.")]
         [SerializeField] AudioClip intenseMusic;
-        [Tooltip("The music speeds up once this many users are on the board.")]
-        [Min(1)] [SerializeField] int intenseAtUsers = 12;
-        [Tooltip("It calms back down once the player brings the board below this many users. Keep it well below " +
-                 "Intense At Users so the music doesn't flip back and forth.")]
-        [Min(0)] [SerializeField] int calmBelowUsers = 6;
+        [Tooltip("The music turns intense once the rating is down to this many stars (of 5).")]
+        [Range(0f, 5f)] [SerializeField] float intenseAtStars = 1.5f;
+        [Tooltip("It calms back down once the rating is back up to this many stars. Keep it well above Intense At " +
+                 "Stars: a customer leaving costs half a star, and with the two close the music would flip back and forth.")]
+        [Range(0f, 5f)] [SerializeField] float calmAtStars = 2.5f;
         [Tooltip("Seconds the main loop takes to fade out under the speedup.")]
         [Min(0f)] [SerializeField] float speedupFadeSeconds = 0.3f;
-        [Tooltip("Seconds the intense loop takes to fade out, and the main loop to fade in, when the board calms.")]
+        [Tooltip("Seconds the intense loop takes to fade out, and the main loop to fade in, when the rating recovers.")]
         [Min(0f)] [SerializeField] float calmFadeSeconds = 1.5f;
         [Range(0f, 1f)] [SerializeField] float musicVolume = 0.6f;
         [Tooltip("Music volume while paused or on the game over screen, as a share of musicVolume (0.5 is about -6 dB).")]
@@ -75,6 +78,10 @@ namespace Jam.View
         [SerializeField] AudioSource secondMusicSource;
         [Tooltip("Sound effects take turns on these, so several can overlap. Their output is the mixer's SFX group.")]
         [SerializeField] AudioSource[] effectSources = Array.Empty<AudioSource>();
+        [Tooltip("Cupid's talking sound plays here alone. It comes many times a second, each at its own pitch, and a " +
+                 "source has one pitch: on the effect sources it would bend whatever else was still playing. " +
+                 "Output: the SFX group.")]
+        [SerializeField] AudioSource voiceSource;
 
         public static AudioManager Instance { get; private set; }
 
@@ -108,15 +115,22 @@ namespace Jam.View
         public void Play(SoundEvent sound)
         {
             var entry = Get(sound);
-            if (entry == null || entry.clips.Length == 0 || effectSources.Length == 0)
+            if (entry == null || entry.clips.Length == 0)
                 return;
             var clip = entry.clips[Random.Range(0, entry.clips.Length)];
             if (clip == null)
                 return;
 
-            var source = effectSources[nextSource];
-            nextSource = (nextSource + 1) % effectSources.Length;
-            source.pitch = 1f + Random.Range(-entry.pitchVariation, entry.pitchVariation);
+            var source = sound == SoundEvent.CupidTalk ? voiceSource : null;
+            if (source == null)
+            {
+                if (effectSources.Length == 0)
+                    return;
+                source = effectSources[nextSource];
+                nextSource = (nextSource + 1) % effectSources.Length;
+            }
+            // Sounds saved before they had a pitch of their own read 0: as they are.
+            source.pitch = (entry.pitch > 0f ? entry.pitch : 1f) + Random.Range(-entry.pitchVariation, entry.pitchVariation);
             source.PlayOneShot(clip, entry.volume);
         }
 
@@ -174,7 +188,7 @@ namespace Jam.View
             onMenu = false;
             if (musicStarted && InMenu)
                 StartGameplayMusic();
-            // A new run starts on an empty board.
+            // A new run starts with its rating whole.
             if (phase == MusicPhase.Speedup || phase == MusicPhase.Intense)
                 PlayNow(mainMusic, true, MusicPhase.Main, calmFadeSeconds, calmFadeSeconds);
 
@@ -231,7 +245,7 @@ namespace Jam.View
                 return;
 
             FollowQueue();
-            FollowBoard();
+            FollowRating();
 
             // The title screen's music plays at full volume, even over a run that ended.
             bool quiet = state != null && !InMenu && (state.IsPaused || state.IsOver);
@@ -280,15 +294,18 @@ namespace Jam.View
             }
         }
 
-        /// <summary>Speeds up when the board is crowded, calms down when it has thinned out.</summary>
-        void FollowBoard()
+        // The rating as the HUD shows it.
+        const float StarCount = 5f;
+
+        /// <summary>Turns intense when the rating is low, calms down when it has recovered.</summary>
+        void FollowRating()
         {
             // On the title screen the music doesn't follow the run left behind it.
             if (!musicStarted || state == null || intenseMusic == null || InMenu)
                 return;
-            int users = state.Users.Count;
+            float stars = state.MaxReputation > 0f ? state.Reputation / state.MaxReputation * StarCount : StarCount;
             bool calm = phase == MusicPhase.Opening || phase == MusicPhase.Main;
-            if (calm && users >= intenseAtUsers)
+            if (calm && stars <= intenseAtStars)
             {
                 if (speedupMusic != null)
                 {
@@ -300,7 +317,7 @@ namespace Jam.View
                     PlayNow(intenseMusic, true, MusicPhase.Intense, speedupFadeSeconds, speedupFadeSeconds);
                 }
             }
-            else if (!calm && users < calmBelowUsers)
+            else if (!calm && stars >= calmAtStars)
             {
                 PlayNow(mainMusic, true, MusicPhase.Main, calmFadeSeconds, calmFadeSeconds);
             }

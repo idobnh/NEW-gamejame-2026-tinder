@@ -32,6 +32,7 @@ Transform:
   m_Children:
   - {fileID: 3598179369271129698}
   - {fileID: 914859968612669662}
+  - {fileID: 8006925714123808268}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &8084920082875023266
@@ -52,11 +53,11 @@ MonoBehaviour:
   mainMusic: {fileID: 8300000, guid: c4284e2aed8d92afcbdf5ab6fdf87efd, type: 3}
   speedupMusic: {fileID: 8300000, guid: 714511dd358b6c044a1e7ddff4592e63, type: 3}
   intenseMusic: {fileID: 8300000, guid: 984bda8b5137d0330872728aed978377, type: 3}
-  intenseAtUsers: 12
-  calmBelowUsers: 6
+  intenseAtStars: 1.5
+  calmAtStars: 2.5
   speedupFadeSeconds: 0.3
   calmFadeSeconds: 1.5
-  musicVolume: 0.6
+  musicVolume: 0.4
   quietMusicShare: 0.5
   musicFadeSeconds: 0.5
   sounds:
@@ -65,73 +66,95 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: cbfda193fff15c84a95c375ed355faa8, type: 3}
     volume: 1
+    pitch: 1
     pitchVariation: 0.05
   - name: Card Drop Empty
     sound: 1
     clips: []
     volume: 1
+    pitch: 1
     pitchVariation: 0.05
   - name: Perfect Match
     sound: 2
     clips:
     - {fileID: 8300000, guid: 479f23bfefc3e6a458267520d9389612, type: 3}
     volume: 1
+    pitch: 1
     pitchVariation: 0.05
   - name: Partial Match
     sound: 3
     clips:
     - {fileID: 8300000, guid: 160c303f863c1614286dbfeeb6713809, type: 3}
     volume: 1
+    pitch: 1
     pitchVariation: 0.05
   - name: Bad Match
     sound: 4
     clips:
     - {fileID: 8300000, guid: 2623f9336b8203c44b5f26ed80267709, type: 3}
     volume: 1
+    pitch: 1
     pitchVariation: 0.05
   - name: User About To Leave
     sound: 5
     clips: []
     volume: 1
+    pitch: 1
     pitchVariation: 0.05
   - name: User Left
     sound: 6
     clips:
     - {fileID: 8300000, guid: be297c33ebd34ab4d8d695ce0d49f395, type: 3}
     volume: 1
+    pitch: 1
     pitchVariation: 0.05
   - name: User Arrived
     sound: 7
     clips:
     - {fileID: 8300000, guid: b0b502860eb5a624bab19f6531fb261a, type: 3}
     volume: 1
+    pitch: 1
     pitchVariation: 0.05
   - name: Board Grew
     sound: 8
     clips: []
     volume: 1
+    pitch: 1
     pitchVariation: 0.05
   - name: Game Over
     sound: 9
     clips: []
     volume: 1
+    pitch: 1
     pitchVariation: 0.05
   - name: Button Click
     sound: 10
     clips: []
     volume: 1
+    pitch: 1
     pitchVariation: 0.05
   - name: Board Shrank
     sound: 11
     clips: []
     volume: 1
+    pitch: 1
     pitchVariation: 0.05
   - name: Board Click
     sound: 12
     clips:
     - {fileID: 8300000, guid: 06eabbd9ac001f84fba7314f4fa1db40, type: 3}
     volume: 1
+    pitch: 1
     pitchVariation: 0.05
+  - name: Cupid Talk
+    sound: 13
+    clips:
+    - {fileID: 8300000, guid: 9292172db29370777a5ee00c48d4ed81, type: 3}
+    - {fileID: 8300000, guid: 74610eb897c64aca58aad336e29dccd4, type: 3}
+    - {fileID: 8300000, guid: 799afeecbf8cc9cabaab29c76844587c, type: 3}
+    volume: 0.35
+    pitch: 0.7
+    pitchVariation: 0.2
   arrivalCooldownSeconds: 0.3
   musicSource: {fileID: 2661865629011517746}
   secondMusicSource: {fileID: 8809069144408476861}
@@ -144,6 +167,7 @@ MonoBehaviour:
   - {fileID: 2711194422791070042}
   - {fileID: 5433956525242825479}
   - {fileID: 8773434121862815754}
+  voiceSource: {fileID: 3192380029031428519}
 --- !u!1 &8269150821240122496
 GameObject:
   m_ObjectHideFlags: 0
@@ -1105,6 +1129,135 @@ AudioSource:
   m_Volume: 0
   m_Pitch: 1
   Loop: 1
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!1 &9082901005883272149
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8006925714123808268}
+  - component: {fileID: 3192380029031428519}
+  m_Layer: 0
+  m_Name: Voice
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8006925714123808268
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9082901005883272149}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6047651467346713474}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!82 &3192380029031428519
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9082901005883272149}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 1610284986792427281, guid: c4208cedbba1b9b0b96b4b3a02e74ee4, type: 2}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0

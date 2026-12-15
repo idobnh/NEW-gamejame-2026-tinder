@@ -24,6 +24,7 @@ notches are see-through. The art is pixel-identical to the first upload.
 | Asset 21 | 7746×4201 | Board table, light pink, with notches for the HUD pills | `Assets/Art/Board/Table.png` | Not used: swap it onto Board → Table → Table Top for the clean table |
 | Asset 22 | 7998×4521 | Board surround, dark pink | `Assets/Art/Board/Surround.png` | Board → Table → Surround (and the camera's background colour) |
 | Asset 23 | 1658×296 | HUD pill | `Assets/Art/Hud/Pill.png` | TopBar → Stars Pill, Money Pill |
+| (made from Asset 23) | 1350×300 | The pill's inside, white, soft edge | `Assets/Art/Hud/Pill Fill.png` | TopBar → Money Pill → Money Fill (green) and Money Edge (dark line) |
 | Asset 24 | 1143×209 | Five stars, off-white with a dark outline | `Assets/Art/Hud/Stars.png` | TopBar → Stars Empty (light green tint), Stars Fill (dark green tint) |
 | Asset 25 | 7746×4208 | Board table like Asset 21, with scratches (7 empty rows on top; its pivot is set so it lines up) | `Assets/Art/Board/Table Scratched.png` | Board → Table → Table Top |
 
@@ -82,8 +83,10 @@ Copied unchanged from `Assets/Incoming/` (which stays as the artists sent it, no
 | "עידו 1" Asset 47 | White speech bubble, tail bottom-left | `Assets/Art/Chat/Bubble White.png` | `Chat Bubble Left` prefab |
 | "עידו 1" Asset 46 | Green speech bubble, tail bottom-right | `Assets/Art/Chat/Bubble Green.png` | `Chat Bubble Right` prefab |
 | "עידו 1" Asset 45 | Cupid: a frog in a pink suit with a bow, and flying dollar bills | `Assets/Art/Tutorial/Cupid.png` | Tutorial prefab → Cupid; StartScreen prefab → Cupid (flying across) |
-| play screen/Asset 62 (was "דולרים" Asset 27@3x) | The new plain dollar bill, scaled to 149 px tall | `Assets/Art/Tutorial/Dollar Bill.png` | Packed with `Effects/Star.png` into `Tutorial/Line Icons.png` / `Line Icons.asset` (TMP sprite asset): the icons after "money" and "rating" in Cupid's lines |
-| "אימוגים" Asset 29–38, 40 | 11 emoji: skull, rainbow, flower, unimpressed, poop, blank stare, angry, hands over face, thumbs up, tongue out, heart eyes | `Assets/Art/Chat/Emoji/` | Both chat bubbles pick one at random (the list is on each prefab) |
+| (drawn to match, 2026-12-15) | 128×128, 24×96 | White ring and round-ended stroke, tinted ink by the code (`AgentScripts/tap_burst_art.py`) | `Assets/Art/Effects/Tap Ring.png`, `Tap Stroke.png` | Board → `TapBurst` (the tap on the empty board) |
+| "עכבר" מצביע, פתוח, תופס (2026-12-15) | 64×64 each | Cupid's frog hand: pointing, open, grabbing | `Assets/Art/Cursor/Pointer.png`, `Open Hand.png`, `Grab.png` (imported as Cursor) | Board → `GameCursor` |
+| play screen/Asset 62 (was "דולרים" Asset 27@3x) | The new plain dollar bill, scaled to 149 px tall | `Assets/Art/Tutorial/Dollar Bill.png` | Packed with `Effects/Star.png` into `Tutorial/Line Icons.png` / `Line Icons.asset` (TMP sprite asset): the icons after "money" and "rating" in Cupid's lines. |
+| "אימוגים קו עבה" Asset 41–51 (2026-12-15, replacing "אימוגים" Asset 29–38, 40) | The same 11 emoji with a thicker outline: 41 heart eyes, 42 tongue out, 43 thumbs up, 44 hands over face, 45 angry, 46 blank stare, 47 rainbow, 48 flower, 49 unimpressed, 50 poop, 51 skull | `Assets/Art/Chat/Emoji/` (same file names, so the prefabs keep them) | Both chat bubbles pick one at random (the list is on each prefab) |
 
 The effect prefabs are in `Assets/Prefabs/Effects/`; the "+" and "−" signs are Kartiv Black with
 the money material. Not used yet, probably for the start screen: black trait icons (ball, cocktail, and the diamond in a triangle

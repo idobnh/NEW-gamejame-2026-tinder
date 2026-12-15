@@ -28,7 +28,7 @@ namespace Jam.View
 
         [Header("Milestones")]
         [Tooltip("Money amounts that each stop the run once for the milestone screen (\"AWESOME, you've made " +
-                 "me rich\"), in any order. The money pill shows the next one (412/2,500$). Empty for none.")]
+                 "me rich\"), in any order. The money bar fills towards the next one. Empty for none.")]
         [SerializeField] float[] moneyMilestones = { 2500f };
 
         [Tooltip("The title screen shown at launch: the first run starts when the player clicks it. " +
