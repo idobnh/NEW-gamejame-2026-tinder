@@ -499,7 +499,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3532315706558734354, guid: 0b82f0c4d0c5fa127a3b9d680c4aa765, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5571219544485667509, guid: 0b82f0c4d0c5fa127a3b9d680c4aa765, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -507,15 +507,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7115753620200703359, guid: 0b82f0c4d0c5fa127a3b9d680c4aa765, type: 3}
       propertyPath: m_AnchorMax.x
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7115753620200703359, guid: 0b82f0c4d0c5fa127a3b9d680c4aa765, type: 3}
       propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7115753620200703359, guid: 0b82f0c4d0c5fa127a3b9d680c4aa765, type: 3}
+      propertyPath: m_SizeDelta.x
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7115753620200703359, guid: 0b82f0c4d0c5fa127a3b9d680c4aa765, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 0
+      value: 7.5
       objectReference: {fileID: 0}
     - target: {fileID: 7640850711699977193, guid: 0b82f0c4d0c5fa127a3b9d680c4aa765, type: 3}
       propertyPath: m_Pivot.x
@@ -1525,7 +1529,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Jam.View::Jam.View.GameManager
   config: {fileID: 11400000, guid: 796681c713d4a2dcda681919b90a6d02, type: 2}
-  tutorialByDefault: 1
+  tutorialByDefault: 0
   alwaysPlayTutorial: 0
   moneyMilestones:
   - 2500
@@ -1568,7 +1572,7 @@ PrefabInstance:
       objectReference: {fileID: 2045171831}
     - target: {fileID: 2422363416592736125, guid: 94470e9fdd0345bc3baf463f745043c4, type: 3}
       propertyPath: m_fontSize
-      value: 98.05
+      value: 80
       objectReference: {fileID: 0}
     - target: {fileID: 2422363416592736125, guid: 94470e9fdd0345bc3baf463f745043c4, type: 3}
       propertyPath: m_fontColor32.rgba

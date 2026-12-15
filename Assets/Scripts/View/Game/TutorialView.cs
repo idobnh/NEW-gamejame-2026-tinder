@@ -130,6 +130,12 @@ namespace Jam.View
         [Tooltip("Seconds after the whole line is written before a click moves on, so the player reads it first.")]
         [SerializeField, Min(0)] private float continueDelay = 1.2f;
 
+        [Header("Cupid's voice")]
+        [Tooltip("Cupid makes a short talking sound as his line is written: one for every this many letters, and one " +
+                 "at the start of each phrase. Spaces, punctuation and icons make none. 0 for a silent Cupid. " +
+                 "The sounds, their volume and their pitch are on the Audio prefab (Cupid Talk).")]
+        [SerializeField, Min(0)] private int lettersPerSound = 2;
+
         [Header("Words")]
         [Tooltip("Words coloured in Cupid's lines, each with a small icon after it.")]
         [SerializeField] private Keyword[] keywords =
@@ -194,6 +200,8 @@ namespace Jam.View
         private float dim;
         private float demoTime;
         private bool demoOver;
+        private int lettersUntilSound;
+        private int talkedOnFrame = -1;
 
         private void Awake()
         {
@@ -551,6 +559,7 @@ namespace Jam.View
         {
             written = 0f;
             pauseLeft = 0f;
+            lettersUntilSound = 0;
             letters = 0;
             readingDelay = continueDelay;
             punchlinePending = tutorial.Speaking == CupidLine.Intro && !string.IsNullOrWhiteSpace(introPunchline);
@@ -590,13 +599,35 @@ namespace Jam.View
             var characters = lineText.textInfo.characterInfo;
             for (int i = before; i < after; i++)
             {
+                Voice(characters[i]);
                 float pause = PauseAfter(characters, i);
                 if (pause <= 0f) continue;
                 // Stop just after the punctuation; the next letter waits for the pause.
                 written = i + 1;
                 pauseLeft = pause;
+                // The next phrase starts with a sound, like a breath taken.
+                lettersUntilSound = 0;
                 return;
             }
+        }
+
+        /// <summary>Cupid's talking sound for a letter just written: every few letters, never for a space, punctuation or an icon.</summary>
+        private void Voice(TMP_CharacterInfo character)
+        {
+            if (lettersPerSound <= 0 || character.elementType != TMP_TextElementType.Character
+                || !char.IsLetterOrDigit(character.character))
+                return;
+            if (lettersUntilSound-- > 0) return;
+            lettersUntilSound = lettersPerSound - 1;
+            Talk();
+        }
+
+        /// <summary>One talking sound; at most one a frame, however many letters the frame wrote.</summary>
+        private void Talk()
+        {
+            if (lettersPerSound <= 0 || talkedOnFrame == Time.frameCount) return;
+            talkedOnFrame = Time.frameCount;
+            GameAudio.Play(SoundEvent.CupidTalk);
         }
 
         /// <summary>The pause after letter i: at a full stop, !, ? or comma that ends a phrase, not mid "...".</summary>
@@ -772,6 +803,8 @@ namespace Jam.View
             readingDelay = punchlineDelay;
             writtenAt = Time.unscaledTime;
             hopAt = Time.unscaledTime;
+            // Shown all at once, so one sound, not one per letter.
+            Talk();
             if (lineText == null) return;
             // Already laid out in its place; just shown.
             letters = allLetters;

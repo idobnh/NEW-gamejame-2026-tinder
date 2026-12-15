@@ -15,6 +15,9 @@ namespace Jam.View
         private Camera boardCamera;
         private CardView hovered;
 
+        /// <summary>The card under the mouse that a click would pick up, or null.</summary>
+        public CardView Hovered => hovered;
+
         private void Awake()
         {
             board = GetComponent<BoardView>();

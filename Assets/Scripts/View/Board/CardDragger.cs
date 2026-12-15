@@ -10,6 +10,9 @@ namespace Jam.View
         public CardView DraggedCard { get; private set; }
         public bool IsDragging => DraggedCard != null && DraggedCard.isActiveAndEnabled;
 
+        /// <summary>A click on the board where there is no card, at this world point.</summary>
+        public event System.Action<Vector3> EmptyBoardTapped;
+
         private BoardView board;
         private BoardBounds bounds;
         private Camera boardCamera;
@@ -45,7 +48,11 @@ namespace Jam.View
                 DraggedCard = Pick(pointer);
                 if (DraggedCard == null)
                 {
-                    if (IsEmptyBoardPoint(pointer)) GameAudio.Play(SoundEvent.BoardClick);
+                    if (IsEmptyBoardPoint(pointer))
+                    {
+                        GameAudio.Play(SoundEvent.BoardClick);
+                        EmptyBoardTapped?.Invoke(pointer);
+                    }
                     return;
                 }
                 grabOffset = DraggedCard.transform.position - pointer;
