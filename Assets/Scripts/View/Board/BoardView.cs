@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using Jam.Core;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace Jam.View
 {
@@ -19,7 +18,7 @@ namespace Jam.View
         [Header("Placing new cards")]
         [Tooltip("Random spots tried for each new card. The one furthest from other cards wins.")]
         [Min(1)] [SerializeField] private int placementTries = 30;
-        [Tooltip("New cards avoid landing within this distance of the mouse pointer, in world units.")]
+        [Tooltip("New cards avoid landing within this distance of the mouse pointer (or a finger on the screen), in world units.")]
         [Min(0)] [SerializeField] private float pointerAvoidRadius = 2.5f;
         [Tooltip("How much a spot right under the pointer is penalised, in card sizes of distance.")]
         [Min(0)] [SerializeField] private float pointerPenalty = 1.5f;
@@ -149,10 +148,9 @@ namespace Jam.View
 
         private Vector2? PointerOnBoard()
         {
-            var mouse = Mouse.current;
             var view = Camera.main;
-            if (mouse == null || view == null) return null;
-            Vector3 screen = mouse.position.ReadValue();
+            if (view == null || !PointerInput.TryGetPosition(out var position)) return null;
+            Vector3 screen = position;
             screen.z = view.WorldToScreenPoint(transform.position).z;
             return transform.InverseTransformPoint(view.ScreenToWorldPoint(screen));
         }

@@ -4,7 +4,6 @@ using System.Text.RegularExpressions;
 using Jam.Core;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace Jam.View
@@ -289,7 +288,7 @@ namespace Jam.View
                     // Held in place: the board would otherwise keep big cards inside its edges.
                     Glide(1f);
                     AnimateDialogueIn(Mathf.Clamp01(phaseTime / dialogueInSeconds));
-                    bool click = Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
+                    bool click = PointerInput.WasPressedThisFrame;
                     if (!IsLineWritten)
                     {
                         // Written letter by letter once Cupid is half in.
