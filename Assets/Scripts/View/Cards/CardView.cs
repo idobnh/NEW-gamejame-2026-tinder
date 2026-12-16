@@ -254,6 +254,9 @@ namespace Jam.View
 
         internal void SetHovered(bool value) => motion.SetHovered(value);
 
+        /// <summary>A knock on the table nearby: the card's picture jolts, its place on the board doesn't move.</summary>
+        internal void Bump(float strength, Vector2 away) => motion.Bump(strength, away);
+
         /// <summary>Shows or hides the patience bar (the tutorial hides it at first).</summary>
         internal void SetPatienceVisible(bool visible)
         {

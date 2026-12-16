@@ -22,7 +22,7 @@ notches are see-through. The art is pixel-identical to the first upload.
 | Asset 19 | 700×52 | Patience bar frame | `Assets/Art/Cards/Patience Bar.png` | Card → Patience Bar → Frame |
 | Asset 20 | 931×1306 | Card frame | `Assets/Art/Cards/Card Frame.png` | Card → Background and Shadow |
 | Asset 21 | 7746×4201 | Board table, light pink, with notches for the HUD pills | `Assets/Art/Board/Table.png` | Not used: swap it onto Board → Table → Table Top for the clean table |
-| Asset 22 | 7998×4521 | Board surround, dark pink | `Assets/Art/Board/Surround.png` | Board → Table → Surround (and the camera's background colour) |
+| Asset 22 | 7998×4521 | Board surround, dark pink | `Assets/Art/Board/Surround.png` (replaced 2026-12-16 by "כפתור עצירה" Asset 87, below) | Board → Table → Surround (and the camera's background colour) |
 | Asset 23 | 1658×296 | HUD pill | `Assets/Art/Hud/Pill.png` | TopBar → Stars Pill, Money Pill |
 | (made from Asset 23) | 1350×300 | The pill's inside, white, soft edge | `Assets/Art/Hud/Pill Fill.png` | TopBar → Money Pill → Money Fill (green) and Money Edge (dark line) |
 | Asset 24 | 1143×209 | Five stars, off-white with a dark outline | `Assets/Art/Hud/Stars.png` | TopBar → Stars Empty (light green tint), Stars Fill (dark green tint) |
@@ -83,7 +83,7 @@ Copied unchanged from `Assets/Incoming/` (which stays as the artists sent it, no
 | "עידו 1" Asset 47 | White speech bubble, tail bottom-left | `Assets/Art/Chat/Bubble White.png` | `Chat Bubble Left` prefab |
 | "עידו 1" Asset 46 | Green speech bubble, tail bottom-right | `Assets/Art/Chat/Bubble Green.png` | `Chat Bubble Right` prefab |
 | "עידו 1" Asset 45 | Cupid: a frog in a pink suit with a bow, and flying dollar bills | `Assets/Art/Tutorial/Cupid.png` | Tutorial prefab → Cupid; StartScreen prefab → Cupid (flying across) |
-| (drawn to match, 2026-12-15) | 128×128, 24×96 | White ring and round-ended stroke, tinted ink by the code (`AgentScripts/tap_burst_art.py`) | `Assets/Art/Effects/Tap Ring.png`, `Tap Stroke.png` | Board → `TapBurst` (the tap on the empty board) |
+| (drawn to match, 2026-12-16) | 64×64 | White soft round spot, tinted by the code, for the dent and the dust (`AgentScripts/tap_puff_art.py`; replaced the 2026-12-15 ring and stroke) | `Assets/Art/Effects/Tap Puff.png` | Board → `TapBurst` (the knock on the empty board) |
 | "עכבר" מצביע, פתוח, תופס (2026-12-15) | 64×64 each | Cupid's frog hand: pointing, open, grabbing | `Assets/Art/Cursor/Pointer.png`, `Open Hand.png`, `Grab.png` (imported as Cursor) | Board → `GameCursor` |
 | play screen/Asset 62 (was "דולרים" Asset 27@3x) | The new plain dollar bill, scaled to 149 px tall | `Assets/Art/Tutorial/Dollar Bill.png` | Packed with `Effects/Star.png` into `Tutorial/Line Icons.png` / `Line Icons.asset` (TMP sprite asset): the icons after "money" and "rating" in Cupid's lines. |
 | "אימוגים קו עבה" Asset 41–51 (2026-12-15, replacing "אימוגים" Asset 29–38, 40) | The same 11 emoji with a thicker outline: 41 heart eyes, 42 tongue out, 43 thumbs up, 44 hands over face, 45 angry, 46 blank stare, 47 rainbow, 48 flower, 49 unimpressed, 50 poop, 51 skull | `Assets/Art/Chat/Emoji/` (same file names, so the prefabs keep them) | Both chat bubbles pick one at random (the list is on each prefab) |
@@ -117,7 +117,9 @@ and `ref 2 icon.png` for the card, the second added by hand from the team; set u
 
 | Artists' file | What it is | In the project |
 |---|---|---|
-| play screen/Asset 56 | Red frame with an open middle and one top notch | `Board/Surround.png` |
+| play screen/Asset 56 | Red frame with an open middle and one top notch | `Board/Surround.png` (until 2026-12-16) |
+| "כפתור עצירה" Asset 87 (2026-12-16) | The same frame, 8015×4538, with a second notch at the top-left corner, for the pause button | `Board/Surround.png` |
+| "כפתור עצירה" Asset 86, 85 (2026-12-16) | Pause and play buttons: white circles, black outline, pink icon, 321×314 | `Hud/Pause Button.png`, `Hud/Play Button.png` (the pause toggle) |
 | play screen/Asset 10 | Pink scratched table | Split for the parallax: `Board/Table Plain.png` (its pink, cut to the frame's opening) and `Board/Table Scratches.png` (the scratches alone, white on transparent, uncropped). `Board/Table Scratched.png` (the cut-out whole) is no longer used. |
 | play screen/Asset 24 | White card | `Cards/Card Frame.png` |
 | play screen/Asset 23 | Patience bar | `Cards/Patience Bar.png`, and its outline alone in `Patience Bar Outline.png` |

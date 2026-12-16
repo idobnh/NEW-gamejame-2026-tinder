@@ -1,5 +1,36 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &547100457783171158
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7171270037546707295}
+  m_Layer: 0
+  m_Name: Pause Button Anchor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7171270037546707295
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 547100457783171158}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -5.05, y: 2.63, z: 0}
+  m_LocalScale: {x: 0.43, y: 0.43, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6210224768455214908}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &816463262695121652
 GameObject:
   m_ObjectHideFlags: 0
@@ -263,6 +294,37 @@ MonoBehaviour:
   cover: {fileID: 1540794712516910650}
   depth: 0.5
   startScale: 1.3
+--- !u!1 &3524513722348794975
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 210373040733029625}
+  m_Layer: 0
+  m_Name: Corner Notch
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &210373040733029625
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3524513722348794975}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -4.976, y: 2.529, z: 0}
+  m_LocalScale: {x: 0.627, y: 0.492, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6210224768455214908}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4657551835518333124
 GameObject:
   m_ObjectHideFlags: 0
@@ -443,8 +505,10 @@ MonoBehaviour:
   tablePadding: {x: 0.035, y: 0}
   keepOut:
   - {fileID: 2450824451189487278}
+  - {fileID: 210373040733029625}
   starsPillAnchor: {fileID: 5824613807366640514}
   moneyPillAnchor: {fileID: 6868611003543440827}
+  pauseButtonAnchor: {fileID: 7171270037546707295}
 --- !u!114 &1742796474060310737
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -508,20 +572,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f94ecd3806d1760f860458f0cd6c990, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Jam.View::Jam.View.TapBurst
-  ring: {fileID: 21300000, guid: 806d73586782c31feb8bb46bf5d25b62, type: 3}
-  stroke: {fileID: 21300000, guid: 718390d185cd66d028b1306e84d03596, type: 3}
-  colour: {r: 0.12156863, g: 0.12156863, b: 0.12156863, a: 1}
+  puff: {fileID: 21300000, guid: ddb8096d0a67bcb9fbb514afddb62a23, type: 3}
   sortingOrder: -10
-  seconds: 0.35
-  ringSize: {x: 0.1, y: 0.55}
-  ringOpacity: 0.55
-  strokeAngles:
-  - 90
-  - 135
-  - 180
-  strokeDistance: {x: 0.14, y: 0.34}
-  strokeLength: {x: 0.16, y: 0.04}
-  strokeWidth: 0.045
+  seconds: 0.45
+  reach: 2.4
+  dentColour: {r: 0.12156863, g: 0.12156863, b: 0.12156863, a: 1}
+  dentOpacity: 0.1
+  dentSize: {x: 0.12, y: 0.42}
+  dustColour: {r: 1, g: 1, b: 1, a: 1}
+  dustOpacity: 0.85
+  dustCount: 6
+  dustDistance: {x: 0.12, y: 0.26}
+  dustSize: {x: 0.05, y: 0.08}
 --- !u!1 &5773842140404336118
 GameObject:
   m_ObjectHideFlags: 0
@@ -680,5 +742,7 @@ Transform:
   - {fileID: 2450824451189487278}
   - {fileID: 5824613807366640514}
   - {fileID: 6868611003543440827}
+  - {fileID: 210373040733029625}
+  - {fileID: 7171270037546707295}
   m_Father: {fileID: 2994428041957285235}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

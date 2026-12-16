@@ -35,6 +35,8 @@ namespace Jam.View
         [Tooltip("Where the money pill sits (the right of the top notch): a child of the table, scaled to the pill's width and height.")]
         [FormerlySerializedAs("bottomPillAnchor")]
         [SerializeField] private Transform moneyPillAnchor;
+        [Tooltip("Where the pause button sits (the notch in the table's top-left corner): a child of the table, scaled to the button's width.")]
+        [SerializeField] private Transform pauseButtonAnchor;
 
         private BoardView board;
         private CardDragger dragger;
@@ -62,6 +64,7 @@ namespace Jam.View
 
         public Transform StarsPillAnchor => starsPillAnchor;
         public Transform MoneyPillAnchor => moneyPillAnchor;
+        public Transform PauseButtonAnchor => pauseButtonAnchor;
 
         /// <summary>The area the camera shows for a board this size: the surround, or the table without one.</summary>
         public Vector2 FramedSize(Vector2 boardSize)
@@ -225,7 +228,7 @@ namespace Jam.View
             foreach (var area in keepOut)
                 if (area != null) Gizmos.DrawWireCube(area.position, area.lossyScale);
             Gizmos.color = Color.green;
-            foreach (var anchor in new[] { starsPillAnchor, moneyPillAnchor })
+            foreach (var anchor in new[] { starsPillAnchor, moneyPillAnchor, pauseButtonAnchor })
                 if (anchor != null) Gizmos.DrawWireCube(anchor.position, anchor.lossyScale);
         }
     }

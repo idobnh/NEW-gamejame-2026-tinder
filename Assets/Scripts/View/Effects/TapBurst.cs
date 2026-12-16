@@ -4,62 +4,103 @@ using UnityEngine;
 namespace Jam.View
 {
     /// <summary>
-    /// A small cartoon "tap" where the player clicks the empty board: an ink ring ripples out and a few
-    /// short strokes pop out from the fingertip, away from the pointing hand (up and to the left), then
-    /// fade. On the Board, next to the CardDragger that reports the taps. Unscaled time, as the tutorial
-    /// changes Time.timeScale.
+    /// A knock on the table where the player clicks the empty board, so the board feels like a physical
+    /// table (as Hearthstone's boards answer a poke): nearby cards jolt (CardView.Bump: a small hop, a
+    /// wobble and a nudge away, the closer the more; only their pictures move), a soft faint dent spreads
+    /// under the finger, and a few specks of dust puff out and settle. On the Board, next to the
+    /// CardDragger that reports the taps. Unscaled time, as the tutorial changes Time.timeScale.
     /// </summary>
-    [RequireComponent(typeof(CardDragger))]
+    [RequireComponent(typeof(CardDragger), typeof(BoardView))]
     public sealed class TapBurst : MonoBehaviour
     {
-        [Tooltip("White ring, tinted with Colour; drawn 1 unit across at scale 1.")]
-        [SerializeField] Sprite ring;
-        [Tooltip("White stroke with round ends, tinted with Colour; 1 unit long at scale 1.")]
-        [SerializeField] Sprite stroke;
-        [SerializeField] Color colour = new Color32(0x1F, 0x1F, 0x1F, 255);
+        [Tooltip("A white soft round spot, 1 unit across at scale 1; tinted for the dent and the dust.")]
+        [SerializeField] Sprite puff;
         [Tooltip("Above the table, below the cards (theirs start at 0).")]
         [SerializeField] int sortingOrder = -10;
-        [SerializeField, Min(0.05f)] float seconds = 0.35f;
+        [SerializeField, Min(0.05f)] float seconds = 0.45f;
 
-        [Header("Ring")]
+        [Header("Cards")]
+        [Tooltip("Cards whose centre is this close, in world units, jolt; the closer, the harder.")]
+        [SerializeField, Min(0f)] float reach = 2.4f;
+
+        [Header("Dent")]
+        [SerializeField] Color dentColour = new Color32(0x1F, 0x1F, 0x1F, 255);
+        [SerializeField, Range(0f, 1f)] float dentOpacity = 0.1f;
         [Tooltip("Width across at the start and the end, in world units.")]
-        [SerializeField] Vector2 ringSize = new Vector2(0.1f, 0.55f);
-        [SerializeField, Range(0f, 1f)] float ringOpacity = 0.55f;
+        [SerializeField] Vector2 dentSize = new Vector2(0.12f, 0.42f);
 
-        [Header("Strokes")]
-        [Tooltip("Directions of the strokes, in degrees (0 right, 90 up). The pointing hand is below and to the right of its fingertip, so they point away from it.")]
-        [SerializeField] float[] strokeAngles = { 90f, 135f, 180f };
-        [Tooltip("Distance of a stroke's middle from the tap, at the start and the end.")]
-        [SerializeField] Vector2 strokeDistance = new Vector2(0.14f, 0.34f);
-        [Tooltip("Length of a stroke at the start and the end.")]
-        [SerializeField] Vector2 strokeLength = new Vector2(0.16f, 0.04f);
-        [SerializeField, Min(0.001f)] float strokeWidth = 0.045f;
+        [Header("Dust")]
+        [Tooltip("The table's scratches are white.")]
+        [SerializeField] Color dustColour = Color.white;
+        [SerializeField, Range(0f, 1f)] float dustOpacity = 0.85f;
+        [SerializeField, Range(0, 12)] int dustCount = 6;
+        [Tooltip("How far a speck travels, at least and at most, in world units.")]
+        [SerializeField] Vector2 dustDistance = new Vector2(0.12f, 0.26f);
+        [Tooltip("A speck's width at the start, at least and at most; it shrinks to nothing.")]
+        [SerializeField] Vector2 dustSize = new Vector2(0.05f, 0.08f);
+
+        sealed class Speck
+        {
+            public SpriteRenderer renderer;
+            public Vector2 direction;
+            public float distance, size;
+        }
 
         sealed class Burst
         {
             public Transform root;
-            public SpriteRenderer ring;
-            public SpriteRenderer[] strokes;
+            public SpriteRenderer dent;
+            public Speck[] dust;
             public float age;
         }
 
         CardDragger dragger;
+        BoardView board;
         readonly List<Burst> bursts = new List<Burst>();
         readonly Stack<Burst> spare = new Stack<Burst>();
 
-        void Awake() => dragger = GetComponent<CardDragger>();
+        void Awake()
+        {
+            dragger = GetComponent<CardDragger>();
+            board = GetComponent<BoardView>();
+        }
+
         void OnEnable() => dragger.EmptyBoardTapped += Play;
         void OnDisable() => dragger.EmptyBoardTapped -= Play;
 
-        /// <summary>Plays a burst at this point on the board.</summary>
+        /// <summary>Knocks on the table at this point.</summary>
         public void Play(Vector3 point)
         {
+            KnockCards(point);
+
             var burst = spare.Count > 0 ? spare.Pop() : Make();
             burst.root.gameObject.SetActive(true);
             burst.root.position = new Vector3(point.x, point.y, transform.position.z);
             burst.age = 0f;
+            // Each puff of dust is different: evenly around, each speck turned and sized a little at random.
+            float turn = Random.value * 360f;
+            for (int i = 0; i < burst.dust.Length; i++)
+            {
+                var speck = burst.dust[i];
+                float angle = (turn + (i + Random.Range(-0.3f, 0.3f)) * 360f / burst.dust.Length) * Mathf.Deg2Rad;
+                speck.direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+                speck.distance = Random.Range(dustDistance.x, dustDistance.y);
+                speck.size = Random.Range(dustSize.x, dustSize.y);
+            }
             Apply(burst);
             bursts.Add(burst);
+        }
+
+        void KnockCards(Vector3 point)
+        {
+            if (reach <= 0f || board.Cards == null) return;
+            foreach (var card in board.Cards)
+            {
+                Vector2 away = card.transform.position - point;
+                float distance = away.magnitude;
+                if (distance >= reach) continue;
+                card.Bump(1f - distance / reach, away);
+            }
         }
 
         void Update()
@@ -82,51 +123,46 @@ namespace Jam.View
         void Apply(Burst burst)
         {
             float t = burst.age / seconds;
-            float grow = Ease.OutQuad(t);
-            // Full for the first third, then fades out.
-            float fade = t < 0.35f ? 1f : 1f - (t - 0.35f) / 0.65f;
+            float spread = 1f - (1f - t) * (1f - t) * (1f - t); // out cubic: fast, then settles
 
-            burst.ring.transform.localScale = Vector3.one * Mathf.Lerp(ringSize.x, ringSize.y, grow);
-            burst.ring.color = Faded(ringOpacity * fade);
+            // The dent: in at once, spreading as it fades.
+            burst.dent.transform.localScale = Vector3.one * Mathf.Lerp(dentSize.x, dentSize.y, spread);
+            burst.dent.color = Tinted(dentColour, dentOpacity * (1f - t));
 
-            float distance = Mathf.Lerp(strokeDistance.x, strokeDistance.y, grow);
-            float length = Mathf.Lerp(strokeLength.x, strokeLength.y, grow);
-            for (int i = 0; i < burst.strokes.Length; i++)
+            // The dust: flies out and slows, shrinking, fading over the second half.
+            float fade = t < 0.5f ? 1f : 1f - (t - 0.5f) / 0.5f;
+            foreach (var speck in burst.dust)
             {
-                var line = burst.strokes[i];
-                float angle = strokeAngles[i] * Mathf.Deg2Rad;
-                line.transform.localPosition = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)) * distance;
-                line.transform.localScale = new Vector3(strokeWidth * stroke.rect.height / stroke.rect.width, length, 1f);
-                line.color = Faded(fade);
+                speck.renderer.transform.localPosition = speck.direction * (speck.distance * spread);
+                speck.renderer.transform.localScale = Vector3.one * (speck.size * (1f - 0.6f * t));
+                speck.renderer.color = Tinted(dustColour, dustOpacity * fade);
             }
         }
 
-        Color Faded(float alpha)
+        static Color Tinted(Color colour, float alpha)
         {
-            var c = colour;
-            c.a *= Mathf.Clamp01(alpha);
-            return c;
+            colour.a *= Mathf.Clamp01(alpha);
+            return colour;
         }
 
         Burst Make()
         {
-            var root = new GameObject("Tap Burst").transform;
+            var root = new GameObject("Tap").transform;
             root.SetParent(transform, false);
-            var burst = new Burst { root = root, ring = Part("Ring", ring, root, 0f) };
-            burst.strokes = new SpriteRenderer[strokeAngles.Length];
-            for (int i = 0; i < strokeAngles.Length; i++)
-                burst.strokes[i] = Part("Stroke", stroke, root, strokeAngles[i] - 90f);
+            var burst = new Burst { root = root, dent = Part("Dent", root, sortingOrder) };
+            burst.dust = new Speck[dustCount];
+            for (int i = 0; i < dustCount; i++)
+                burst.dust[i] = new Speck { renderer = Part("Dust", root, sortingOrder + 1) };
             return burst;
         }
 
-        SpriteRenderer Part(string name, Sprite sprite, Transform parent, float turn)
+        SpriteRenderer Part(string name, Transform parent, int order)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
-            go.transform.localRotation = Quaternion.Euler(0f, 0f, turn);
             var renderer = go.AddComponent<SpriteRenderer>();
-            renderer.sprite = sprite;
-            renderer.sortingOrder = sortingOrder;
+            renderer.sprite = puff;
+            renderer.sortingOrder = order;
             return renderer;
         }
     }
