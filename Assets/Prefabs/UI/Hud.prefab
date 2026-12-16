@@ -202,9 +202,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Jam.View::Jam.View.PauseButtonView
   button: {fileID: 200502252338922590}
+  icon: {fileID: 1137771598345174760}
+  pauseIcon: {fileID: 21300000, guid: 2c59a046694600a75ad4c78781a5e67d, type: 3}
+  playIcon: {fileID: 21300000, guid: 5da55d7315321c20786fbc35a06f5c79, type: 3}
   board: {fileID: 0}
-  size: 0.085
-  inset: {x: 0.12, y: 0.12}
   fadeSeconds: 0.2
 --- !u!1 &3213855797284703637
 GameObject:
@@ -238,8 +239,8 @@ RectTransform:
   m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 5044756183757359996}
   - {fileID: 4668387289244015116}
+  - {fileID: 5044756183757359996}
   - {fileID: 2062185634239562723}
   - {fileID: 7462585477240879668}
   - {fileID: 2856681239242056730}

@@ -230,8 +230,8 @@ chatting pairs could stay on top of each other until their chats ended.)
 
 ### Pause
 
-- **Space** toggles pause, and so does the **pause button** in the table's top-right corner (for
-  touch; added 2026-12-15). Pause freezes everything: patience, money, spawns **and** dragging.
+- **Space** toggles pause, and so does the **pause button** in the table's top-left corner (for
+  touch; added 2026-12-15, a toggle in the corner since 2026-12-16). Pause freezes everything: patience, money, spawns **and** dragging.
 - Matching while paused is a config option, **off** by default. (With it on, a player can pause and
   refresh everyone, which removes the time pressure entirely.)
 
@@ -331,12 +331,18 @@ chatting pairs could stay on top of each other until their chats ended.)
   the team may use and ship, confirmed 2026-12-10), dark ink on the white pill.
 - The pills follow anchors on the table (`Stars Pill Anchor`, `Money Pill Anchor`), so they stay in
   the notch at every board size and window shape.
-- **Pause button** (`Hud` prefab → `PauseButton`; `Art/Hud/Pause Button.png`, drawn in the pause
-  menu's style, white with pink bars): in the table's top-right corner, inside its edge, sized to
-  the table (8.5% of its height, about 1 cm on a 10" tablet, and it takes touches a
-  little beyond its edge). It shows only while the run can be paused: not on the title, pause, lose
-  or milestone screens, and not while Cupid talks, when a tap is for him. A press on any button is
-  the button's: the card under it isn't picked up. `AgentScripts/BuildPauseButton.cs` builds it.
+- **Pause button**, a toggle (2026-12-16, the artists' "כפתור עצירה"): the pause icon while the run
+  plays, the play icon while it's paused (`Art/Hud/Pause Button.png`, `Play Button.png`), and a tap
+  switches, as Space does. It sits in a **notch at the table's top-left corner** that the artists
+  added to the frame for it (`Board/Surround.png`), in the red where the frame and the notch meet,
+  as tall as the pills. It follows `Pause Button Anchor` on the table, like the pills; cards are
+  kept out of the notch (`Corner Notch`, a keep-out area like `Top Notch`). It takes touches a
+  little beyond its edge.
+- It shows while a run is on, paused or not, and stays above the pause screen so it can unpause.
+  Hidden on the title, lose and milestone screens, and while Cupid talks, when a tap is for him. A
+  press on any button is the button's: the card under it isn't picked up. `Hud` prefab →
+  `PauseButton`; `AgentScripts/BuildPauseButton.cs` made it, `AgentScripts/BuildPauseCorner.cs`
+  moved it to the corner and made it a toggle.
 
 ## Cursor
 
@@ -345,12 +351,22 @@ chatting pairs could stay on top of each other until their chats ended.)
   can be picked up, **grabbing** while a card is dragged. A locked card (chatting) shows no open hand.
 - The pointing hand clicks with its fingertip; the other two with the palm (hotspots on the Board
   prefab's `GameCursor`, measured from the 64×64 art). Pixel art: point filtering.
-- **Tapping the empty board** (no card under the pointer) plays a small cartoon tap with the
-  board-click sound: an ink ring ripples out and three short ink strokes pop out from the
-  fingertip, up and to the left, away from the pointing hand, and it all fades in 0.35 s. Above
-  the table, below the cards. `TapBurst` on the Board prefab (sizes, angles, timing), fed by
-  `CardDragger.EmptyBoardTapped`; its shapes are `Effects/Tap Ring.png` and `Tap Stroke.png`
-  (`AgentScripts/tap_burst_art.py`, `AgentScripts/BuildTapBurst.cs`).
+- **Tapping the empty board** (no card under the pointer) **knocks on the table**, with the
+  board-click sound (2026-12-16). As in card games where a poke at the board makes the board itself
+  answer (Hearthstone's boards), the click acts on the table, not on the screen:
+  - **Nearby cards jolt**: within 2.4 units, the closer the harder, a card's picture hops a little,
+    wobbles and is nudged away from the knock, then springs back (`CardMotion.Bump`, using the
+    springs that hover and pickup use). Its place on the board doesn't change, and a lifted card
+    isn't touched.
+  - **A puff of dust**: six white specks (white like the table's scratches) fly out from the
+    fingertip, slow and fade, over a soft, very faint dent (dark at 10%). All of it is gone in 0.45 s.
+  - It replaced a ring and ink strokes drawn over the table (2026-12-15), which read as a symbol on
+    the screen, too big and too noticeable for a click on nothing.
+- `TapBurst` on the Board prefab (reach, dent and dust settings), fed by
+  `CardDragger.EmptyBoardTapped`; the jolt's strength is on `CardMotion` (`bumpHop`,
+  `bumpWobbleDegrees`, `bumpNudge`). Above the table, below the cards. Its one shape is
+  `Effects/Tap Puff.png`, a soft round spot (`AgentScripts/tap_puff_art.py`,
+  `AgentScripts/BuildTapBurst.cs`).
 - `GameCursor` reads `CardHover.Hovered` and `CardDragger.IsDragging`. Built by
   `AgentScripts/BuildCursor.cs`. Browsers show custom cursors up to 128 px, so 64 is safe on the Web.
 

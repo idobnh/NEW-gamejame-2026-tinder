@@ -3,29 +3,33 @@ using UnityEditor;
 using UnityEngine;
 
 /// <summary>
-/// The tap burst on the empty board: imports its ring and stroke (Effects/Tap Ring.png, Tap Stroke.png,
-/// made by AgentScripts/tap_burst_art.py) so each is 1 unit at scale 1 (across, and long), and puts a
-/// TapBurst on the Board prefab. Safe to re-run.
+/// The knock on the table when the empty board is clicked: imports its one shape (Effects/Tap Puff.png,
+/// a soft round spot made by AgentScripts/tap_puff_art.py) at 1 unit across, puts a TapBurst on the
+/// Board prefab and sets its look. Writes every value, so the prefab drops what the earlier versions
+/// (ring and strokes) left. Safe to re-run.
 /// </summary>
 public static class BuildTapBurst
 {
     const string BoardPath = "Assets/Prefabs/Board/Board.prefab";
+    const string PuffPath = "Assets/Art/Effects/Tap Puff.png";
 
     public static string Run()
     {
-        var ring = Import("Assets/Art/Effects/Tap Ring.png", 128f);
-        var stroke = Import("Assets/Art/Effects/Tap Stroke.png", 96f);
+        var puff = Import(PuffPath, 64f);
 
         var root = PrefabUtility.LoadPrefabContents(BoardPath);
         try
         {
             var burst = root.GetComponent<TapBurst>() ?? root.AddComponent<TapBurst>();
+            // Back to the code's defaults (drops the old ring and stroke values), then the sprite.
+            var fresh = new GameObject("Defaults").AddComponent<TapBurst>();
+            EditorUtility.CopySerialized(fresh, burst);
+            Object.DestroyImmediate(fresh.gameObject);
             var so = new SerializedObject(burst);
-            so.FindProperty("ring").objectReferenceValue = ring;
-            so.FindProperty("stroke").objectReferenceValue = stroke;
+            so.FindProperty("puff").objectReferenceValue = puff;
             so.ApplyModifiedPropertiesWithoutUndo();
             PrefabUtility.SaveAsPrefabAsset(root, BoardPath);
-            return $"tap burst on Board: ring {ring.bounds.size}, stroke {stroke.bounds.size}";
+            return $"tap on Board: puff {puff.bounds.size}";
         }
         finally
         {

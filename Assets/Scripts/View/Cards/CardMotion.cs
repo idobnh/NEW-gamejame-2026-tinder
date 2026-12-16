@@ -41,6 +41,10 @@ namespace Jam.View
 
         [Header("Wobble")]
         [SerializeField] float hoverWobbleDegrees = 5f;
+        [Tooltip("A knock on the table next to the card (TapBurst), at full strength: a hop (scale speed), a wobble, and a nudge away, in world units.")]
+        [SerializeField] float bumpHop = 1.2f;
+        [SerializeField] float bumpWobbleDegrees = 4f;
+        [SerializeField] float bumpNudge = 0.06f;
         [SerializeField] float pickupWobbleDegrees = 9f;
         [SerializeField] float dropWobbleDegrees = 6f;
         [SerializeField, Min(1)] float wobbleStiffness = 700f;
@@ -100,6 +104,18 @@ namespace Jam.View
             if (value == lifted) return;
             lifted = value;
             Kick(value ? pickupWobbleDegrees : dropWobbleDegrees);
+        }
+
+        /// <summary>
+        /// A knock on the table nearby, 0 to 1 by how close: the card's picture hops a little, wobbles and
+        /// is nudged away from the knock, then springs back. Its place on the board doesn't change.
+        /// </summary>
+        public void Bump(float strength, Vector2 away)
+        {
+            if (lifted || strength <= 0f || Time.timeScale <= 0f) return;
+            scaleVelocity += bumpHop * strength;
+            Kick(bumpWobbleDegrees * strength);
+            visualPosition += (Vector3)(away.normalized * (bumpNudge * strength));
         }
 
         /// <summary>

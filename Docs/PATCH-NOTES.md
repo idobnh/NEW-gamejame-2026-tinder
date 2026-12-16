@@ -3,6 +3,17 @@
 Short notes on changes players will notice, newest first. The full reasoning and the settings are
 in [`DESIGN-DECISIONS.md`](DESIGN-DECISIONS.md).
 
+## 2026-12-16: Pause toggle in the corner, a knock on the table
+
+- **The pause button is a toggle** in a new notch at the table's top-left corner (the artists'
+  new frame): the pause icon while you play, the play icon while paused. It stays above the pause
+  screen, so the same button plays on.
+- **Tapping the empty board knocks on the table**: cards nearby jolt a little, and a small puff of
+  dust flies out from your finger. It replaces the ink ring and strokes.
+- **Why.** The ring drew too much attention for a click on nothing. Now the table itself answers,
+  as boards do in other card games. The button belongs where the artists made room for it, and
+  toggles as Space does.
+
 ## 2026-12-15: A frog-hand cursor and thicker emoji
 
 - **The cursor is Cupid's frog hand.** It points everywhere, opens over a card you can pick up, and
