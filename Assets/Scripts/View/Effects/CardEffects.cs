@@ -71,6 +71,7 @@ namespace Jam.View
         private readonly HashSet<CardView> pairedExits = new();
         private readonly List<Chat> chats = new();
         private GameState state;
+        private TopBarView rewardHud;
 
         private void Awake()
         {
@@ -112,6 +113,7 @@ namespace Jam.View
             state = board.State;
             tweener.Clear();
             pairedExits.Clear();
+            foreach (var popup in GetComponentsInChildren<Popup>()) Destroy(popup.gameObject);
             foreach (var chat in chats)
                 foreach (var bubble in chat.Bubbles)
                     if (bubble != null) Destroy(bubble.gameObject);
@@ -221,7 +223,24 @@ namespace Jam.View
 
         private void Pop(Popup prefab, Vector3 position)
         {
-            if (prefab != null) Instantiate(prefab, transform).Play(position);
+            if (prefab == null) return;
+            var popup = Instantiate(prefab, transform);
+            if (rewardHud == null) rewardHud = FindAnyObjectByType<TopBarView>();
+            RectTransform target = null;
+            if (rewardHud != null)
+            {
+                if (prefab == moneyGainPrefab) target = rewardHud.MoneyRewardTarget;
+                else if (prefab == starGainPrefab || prefab == starLossPrefab) target = rewardHud.StarsRewardTarget;
+            }
+            if (target != null)
+            {
+                var hud = rewardHud;
+                popup.FlyTo(position, target, Camera.main, () =>
+                {
+                    if (hud != null) hud.PunchReward(target);
+                });
+            }
+            else popup.Play(position);
         }
 
         /// <summary>
