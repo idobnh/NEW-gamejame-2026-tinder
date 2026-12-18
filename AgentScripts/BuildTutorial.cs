@@ -1,250 +1,238 @@
 using System.Linq;
 using Jam.View;
-using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// One-off builder for the tutorial: imports Cupid's art, builds the Tutorial prefab (dimmer,
-/// Cupid's dialogue), adds the Tutorial Toggle button to the PauseOverlay prefab, links the Card
-/// prefab's patience bar, and places the Tutorial prefab in Game.unity. Safe to re-run.
+/// Builds the wordless tutorial ("Cupid's ladder") into the Tutorial prefab, in place, so the instance
+/// in Game.unity keeps its links: imports the pictogram glyphs (AgentScripts/tutorial_glyphs.py) and
+/// Cupid's hand, adds Cupid's speech bubble, his pointing hand, the tapping hand and the equation
+/// (MatchPictogram) and wires TutorialView. Removes what the old, written tutorial had (the line of
+/// text and its scripts). Also makes sure the Card prefab links its patience bar and the HUD pills can
+/// fade. Safe to re-run.
+/// Run: unity command script run --file AgentScripts/BuildTutorial.cs --entry BuildTutorial.All
 /// </summary>
 public static class BuildTutorial
 {
     const string TutorialPath = "Assets/Prefabs/Systems/Tutorial.prefab";
     const string ScenePath = "Assets/Scenes/Game.unity";
-
-    /// <summary>Rebuilds the Tutorial prefab and its place in the scene, and the HUD pills' fades.</summary>
-    public static string Prefab()
-    {
-        AddPillFades();
-        return PlaceInScene(BuildPrefab());
-    }
-
-    // Was Chewy (the goofy font); the team asked for Helvetica. TeX Gyre Heros is a free font of
-    // Helvetica's design (GUST Font License), which the game can ship.
-    const string FontSource = "Assets/Fonts/TeXGyreHeros-Bold.otf";
-    const string FontName = "TeX Gyre Heros Bold SDF";
-    const string FontPath = "Assets/Fonts/" + FontName + ".asset";
-    const string FontMaterialPath = "Assets/Fonts/" + FontName + " Cupid.mat";
-
-    /// <summary>
-    /// TeX Gyre Heros Bold as a TextMesh Pro font, with Latin pre-rendered, and a material with a
-    /// plum outline and a soft drop shadow for Cupid's lines.
-    /// </summary>
-    static (TMP_FontAsset, Material) CupidFont()
-    {
-        var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
-        if (font == null)
-        {
-            var source = AssetDatabase.LoadAssetAtPath<Font>(FontSource);
-            font = TMP_FontAsset.CreateFontAsset(source, 90, 9, UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA, 1024, 1024, AtlasPopulationMode.Dynamic);
-            font.name = FontName;
-            AssetDatabase.CreateAsset(font, FontPath);
-            font.atlasTextures[0].name = FontName + " Atlas";
-            AssetDatabase.AddObjectToAsset(font.atlasTextures[0], font);
-            font.material.name = FontName + " Material";
-            AssetDatabase.AddObjectToAsset(font.material, font);
-            var latin = "";
-            for (char c = (char)0x20; c <= (char)0x7E; c++) latin += c;
-            font.TryAddCharacters(latin + "\u2019\u2018\u201C\u201D\u2026\u2013\u2014");
-            EditorUtility.SetDirty(font);
-            AssetDatabase.SaveAssets();
-        }
-
-        var material = AssetDatabase.LoadAssetAtPath<Material>(FontMaterialPath);
-        if (material == null)
-        {
-            material = new Material(font.material) { name = FontName + " Cupid" };
-            AssetDatabase.CreateAsset(material, FontMaterialPath);
-        }
-        material.CopyPropertiesFromMaterial(font.material);
-        material.EnableKeyword("OUTLINE_ON");
-        material.SetFloat("_OutlineWidth", 0.2f);
-        material.SetColor("_OutlineColor", new Color32(0x3A, 0x1C, 0x3A, 255));
-        material.EnableKeyword("UNDERLAY_ON");
-        material.SetColor("_UnderlayColor", new Color(0.1f, 0.03f, 0.1f, 0.6f));
-        material.SetFloat("_UnderlayOffsetX", 0.6f);
-        material.SetFloat("_UnderlayOffsetY", -0.8f);
-        material.SetFloat("_UnderlaySoftness", 0.3f);
-        material.SetFloat("_FaceDilate", 0.05f);
-        EditorUtility.SetDirty(material);
-        AssetDatabase.SaveAssets();
-        return (font, material);
-    }
-
-    const string IconsSheetPath = "Assets/Art/Tutorial/Line Icons.png";
-    const string IconsAssetPath = "Assets/Art/Tutorial/Line Icons.asset";
-
-    /// <summary>
-    /// The small icons Cupid's lines put after keywords (TutorialView → Words): a dollar bill
-    /// ("money") and the gold star ("rating"), packed into one sheet as a TMP sprite asset. Each is
-    /// as tall as the font's capitals and sits on the line.
-    /// </summary>
-    static TMP_SpriteAsset LineIcons()
-    {
-        var sources = new[] { ("money", "Assets/Art/Tutorial/Dollar Bill.png"), ("rating", "Assets/Art/Effects/Star.png") };
-        var textures = sources.Select(source =>
-        {
-            var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-            texture.LoadImage(System.IO.File.ReadAllBytes(source.Item2));
-            return texture;
-        }).ToArray();
-        var sheet = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-        var rects = sheet.PackTextures(textures, 4, 1024);
-        System.IO.File.WriteAllBytes(IconsSheetPath, sheet.EncodeToPNG());
-        AssetDatabase.ImportAsset(IconsSheetPath);
-        var importer = (TextureImporter)AssetImporter.GetAtPath(IconsSheetPath);
-        importer.textureType = TextureImporterType.Default;
-        importer.alphaIsTransparency = true;
-        importer.mipmapEnabled = false;
-        importer.npotScale = TextureImporterNPOTScale.None;
-        importer.SaveAndReimport();
-        var sheetAsset = AssetDatabase.LoadAssetAtPath<Texture2D>(IconsSheetPath);
-
-        var asset = AssetDatabase.LoadAssetAtPath<TMP_SpriteAsset>(IconsAssetPath);
-        if (asset == null)
-        {
-            asset = ScriptableObject.CreateInstance<TMP_SpriteAsset>();
-            AssetDatabase.CreateAsset(asset, IconsAssetPath);
-        }
-        // A new sprite asset starts without its tables or version (and TMP would treat it as a
-        // legacy one and clear the tables); these are internal.
-        var type = typeof(TMP_SpriteAsset);
-        type.GetField("m_Version", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
-            .SetValue(asset, "1.1.0");
-        if (asset.spriteGlyphTable == null)
-            type.GetProperty("spriteGlyphTable").GetSetMethod(true).Invoke(asset, new object[] { new System.Collections.Generic.List<TMP_SpriteGlyph>() });
-        if (asset.spriteCharacterTable == null)
-            type.GetProperty("spriteCharacterTable").GetSetMethod(true).Invoke(asset, new object[] { new System.Collections.Generic.List<TMP_SpriteCharacter>() });
-        asset.spriteSheet = sheetAsset;
-        asset.spriteGlyphTable.Clear();
-        asset.spriteCharacterTable.Clear();
-        for (int i = 0; i < sources.Length; i++)
-        {
-            var r = rects[i];
-            int x = Mathf.RoundToInt(r.x * sheet.width), y = Mathf.RoundToInt(r.y * sheet.height);
-            int w = textures[i].width, h = textures[i].height;
-            var glyph = new TMP_SpriteGlyph((uint)i, new UnityEngine.TextCore.GlyphMetrics(w, h, 0, h * 0.92f, w * 1.04f),
-                new UnityEngine.TextCore.GlyphRect(x, y, w, h), 1f, 0);
-            asset.spriteGlyphTable.Add(glyph);
-            asset.spriteCharacterTable.Add(new TMP_SpriteCharacter(0xFFFE, glyph) { name = sources[i].Item1 });
-        }
-        if (asset.material == null)
-        {
-            var material = new Material(Shader.Find("TextMeshPro/Sprite")) { name = "Line Icons Material" };
-            AssetDatabase.AddObjectToAsset(material, asset);
-            asset.material = material;
-        }
-        asset.material.mainTexture = sheetAsset;
-        asset.UpdateLookupTables();
-        EditorUtility.SetDirty(asset);
-        AssetDatabase.SaveAssets();
-        return asset;
-    }
-
-    static Popup EffectPopup(string name) =>
-        AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Prefabs/Effects/{name}.prefab").GetComponent<Popup>();
-
-    /// <summary>A CanvasGroup on each TopBar pill, so the tutorial can hide and dim them.</summary>
-    static void AddPillFades()
-    {
-        const string path = "Assets/Prefabs/UI/TopBar.prefab";
-        var root = PrefabUtility.LoadPrefabContents(path);
-        try
-        {
-            var view = new SerializedObject(root.GetComponent<TopBarView>());
-            foreach (var (pill, group) in new[] { ("starsPill", "starsGroup"), ("moneyPill", "moneyGroup") })
-            {
-                var rect = (RectTransform)view.FindProperty(pill).objectReferenceValue;
-                var canvasGroup = rect.GetComponent<CanvasGroup>();
-                if (canvasGroup == null) canvasGroup = rect.gameObject.AddComponent<CanvasGroup>();
-                canvasGroup.blocksRaycasts = false;
-                canvasGroup.interactable = false;
-                view.FindProperty(group).objectReferenceValue = canvasGroup;
-            }
-            view.ApplyModifiedPropertiesWithoutUndo();
-            PrefabUtility.SaveAsPrefabAsset(root, path);
-        }
-        finally
-        {
-            PrefabUtility.UnloadPrefabContents(root);
-        }
-    }
-
-    /// <summary>Rebuilds only the line icons sheet and sprite asset (in place), leaving the prefab and scene alone.</summary>
-    public static string Icons() => $"{LineIcons().spriteCharacterTable.Count} icons";
-
-    static void SetLineFont(TMP_Text text)
-    {
-        var (font, material) = CupidFont();
-        text.font = font;
-        text.fontSharedMaterial = material;
-        text.lineSpacing = 0;
-        // The same space between every two lines, whether a sentence wraps or Cupid starts a new one.
-        text.paragraphSpacing = 0;
-        text.characterSpacing = 0;
-        // Heros is wider than Chewy was: a little smaller, so lines don't leave a word on its own.
-        text.fontSizeMax = 37;
-        // Letters appear in pink ink that cools as they're written, and "rating" and "money" wave once written.
-        if (!text.TryGetComponent(out Jam.View.TextReveal _)) text.gameObject.AddComponent<Jam.View.TextReveal>();
-    }
-
-    /// <summary>
-    /// Updates only the Tutorial prefab's line (font) and Cupid's intro, leaving the scene alone: the
-    /// scene's instance follows the prefab.
-    /// </summary>
-    public static string Text()
-    {
-        const string path = "Assets/Prefabs/Systems/Tutorial.prefab";
-        var root = PrefabUtility.LoadPrefabContents(path);
-        try
-        {
-            var view = root.GetComponentInChildren<TutorialView>(true);
-            var so = new SerializedObject(view);
-            var line = (TMP_Text)so.FindProperty("lineText").objectReferenceValue;
-            SetLineFont(line);
-            so.FindProperty("introLine").stringValue = IntroLine;
-            so.FindProperty("introPunchline").stringValue = IntroPunchline;
-            so.FindProperty("punchlineSize").floatValue = PunchlineSize;
-            so.ApplyModifiedPropertiesWithoutUndo();
-            PrefabUtility.SaveAsPrefabAsset(root, path);
-            return $"font {line.font.name}";
-        }
-        finally
-        {
-            PrefabUtility.UnloadPrefabContents(root);
-        }
-    }
-
-    const string IntroLine = "Welcome! I'm Cupid, the boss around here.\nAnd in this dating app, there are only two things we care about...";
-    const string IntroPunchline = "RATING AND MONEY!";
-    const float PunchlineSize = 130f;
+    const string Glyphs = "Assets/Art/Tutorial/Glyphs/";
+    const string HandPath = "Assets/Art/Tutorial/Cupid Hand.png";
+    // Above the tutorial's dimmer (30000) and the cards on show (31000 and up).
+    const int PictogramOrder = 32000;
 
     public static string All()
     {
-        Import("Assets/Art/Tutorial/Cupid.png");
+        foreach (var name in new[] { "Equals", "Not Equal", "Check", "Cross Mark", "Arrow Down", "Chevron Down", "Paint Drop" })
+            Import(Glyphs + name + ".png", 256, 256f);
+        Import(HandPath, 256, 256f, point: true);
         LinkPatienceBar();
-        AddToggle();
         AddPillFades();
-        var prefab = BuildPrefab();
-        return PlaceInScene(prefab);
+        BuildPrefab();
+        return CleanScene();
     }
 
-    static void Import(string path)
+    static void Import(string path, int maxSize, float pixelsPerUnit, bool point = false)
     {
         AssetDatabase.ImportAsset(path);
         var importer = (TextureImporter)AssetImporter.GetAtPath(path);
         importer.textureType = TextureImporterType.Sprite;
         importer.spriteImportMode = SpriteImportMode.Single;
+        importer.spritePixelsPerUnit = pixelsPerUnit;
         importer.alphaIsTransparency = true;
         importer.mipmapEnabled = false;
-        importer.maxTextureSize = 1024;
+        importer.maxTextureSize = maxSize;
+        importer.filterMode = point ? FilterMode.Point : FilterMode.Bilinear;
+        importer.textureCompression = point ? TextureImporterCompression.Uncompressed : TextureImporterCompression.Compressed;
         importer.SaveAndReimport();
     }
 
+    static Sprite Sprite(string path) =>
+        AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().OrderBy(s => s.name == System.IO.Path.GetFileNameWithoutExtension(path) ? 0 : 1).First();
+
+    static void BuildPrefab()
+    {
+        var root = PrefabUtility.LoadPrefabContents(TutorialPath);
+        try
+        {
+            // What the written tutorial needed: the line and the text effect on it.
+            foreach (var t in root.GetComponentsInChildren<Transform>(true).Where(t => t.name == "Line").ToArray())
+                Object.DestroyImmediate(t.gameObject);
+            foreach (var t in root.GetComponentsInChildren<Transform>(true))
+                GameObjectUtility.RemoveMonoBehavioursWithMissingScript(t.gameObject);
+
+            var view = root.GetComponent<TutorialView>();
+            if (root.GetComponent<DragHint>() == null) root.AddComponent<DragHint>();
+            var canvas = root.GetComponentInChildren<Canvas>(true);
+            // Over the HUD, so Cupid's hand can point at its pills.
+            canvas.sortingOrder = 10;
+            var dialogue = canvas.transform.Find("Dialogue");
+            var cupid = (RectTransform)dialogue.Find("Cupid");
+            // A little lower than the written tutorial had him, so his bubble clears the HUD pills.
+            cupid.anchoredPosition = new Vector2(cupid.anchoredPosition.x, 130f);
+
+            // Cupid's speech bubble, up and to his right, its tail towards him, with his reaction in it.
+            var bubble = Child(dialogue, "Bubble");
+            Place(bubble, new Vector2(0.5f, 0.5f), new Vector2(cupid.anchoredPosition.x + 215f, cupid.anchoredPosition.y + 175f), new Vector2(230f, 153f));
+            var bubbleImage = Get<Image>(bubble);
+            bubbleImage.sprite = Sprite("Assets/Art/Chat/Bubble White.png");
+            bubbleImage.preserveAspect = true;
+            bubbleImage.raycastTarget = false;
+            var icon = Child(bubble, "Icon");
+            Place(icon, new Vector2(0.5f, 0.5f), new Vector2(6f, 10f), new Vector2(104f, 104f));
+            var iconImage = Get<Image>(icon);
+            iconImage.preserveAspect = true;
+            iconImage.raycastTarget = false;
+            bubble.SetAsLastSibling();
+
+            // His hand that points at the pills during the introduction: the frog-hand cursor, big.
+            var pointer = Child(canvas.transform, "Cupid Hand");
+            var hand = Sprite(HandPath);
+            Place(pointer, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(128f, 128f));
+            // Pivot at the fingertip (the cursor's hotspot, 15, 17 of 64).
+            pointer.pivot = new Vector2(15f / 64f, 1f - 17f / 64f);
+            var pointerImage = Get<Image>(pointer);
+            pointerImage.sprite = hand;
+            pointerImage.raycastTarget = false;
+            Get<CanvasGroup>(pointer).blocksRaycasts = false;
+            pointer.gameObject.SetActive(false);
+
+            // The tapping hand, low in the right-hand corner: a click moves on.
+            var tap = Child(canvas.transform, "Tap Hint");
+            tap.anchorMin = tap.anchorMax = new Vector2(1f, 0f);
+            tap.pivot = new Vector2(15f / 64f, 1f - 17f / 64f);
+            tap.anchoredPosition = new Vector2(-150f, 170f);
+            tap.sizeDelta = new Vector2(112f, 112f);
+            var tapImage = Get<Image>(tap);
+            tapImage.sprite = hand;
+            tapImage.raycastTarget = false;
+            Get<CanvasGroup>(tap).blocksRaycasts = false;
+            tap.gameObject.SetActive(false);
+
+            var pictogram = BuildPictogram(root.transform);
+
+            var so = new SerializedObject(view);
+            so.FindProperty("pictogram").objectReferenceValue = pictogram;
+            so.FindProperty("bubble").objectReferenceValue = bubble;
+            so.FindProperty("bubbleIcon").objectReferenceValue = iconImage;
+            so.FindProperty("pointer").objectReferenceValue = pointer;
+            so.FindProperty("tapHint").objectReferenceValue = tap;
+            so.FindProperty("perfectReaction").objectReferenceValue = Sprite("Assets/Art/Chat/Emoji/Heart Eyes.png");
+            so.FindProperty("partialReaction").objectReferenceValue = Sprite("Assets/Art/Chat/Emoji/Thumbs Up.png");
+            so.FindProperty("badReaction").objectReferenceValue = Sprite("Assets/Art/Chat/Emoji/Hands Over Face.png");
+            so.FindProperty("walkOutReaction").objectReferenceValue = Sprite("Assets/Art/Chat/Emoji/Angry.png");
+            so.FindProperty("starIcon").objectReferenceValue = Sprite("Assets/Art/Effects/Star.png");
+            so.FindProperty("moneyIcon").objectReferenceValue = Sprite("Assets/Art/Tutorial/Dollar Bill.png");
+            // The cards on show sit higher and smaller than the written tutorial had them, with room
+            // between them for the signs and under them for the equation.
+            so.FindProperty("showAt").vector2Value = new Vector2(0.75f, 0.66f);
+            so.FindProperty("showHeight").floatValue = 0.32f;
+            so.FindProperty("showGap").floatValue = 0.17f;
+            so.FindProperty("showWidth").floatValue = 0.46f;
+            so.FindProperty("continueDelay").floatValue = 0.6f;
+            so.FindProperty("dialogueInSeconds").floatValue = 0.35f;
+            so.FindProperty("hopSeconds").floatValue = 0.45f;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            PrefabUtility.SaveAsPrefabAsset(root, TutorialPath);
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+    }
+
+    /// <summary>The equation's pieces: world-space sprites, each set up by MatchPictogram when shown.</summary>
+    static MatchPictogram BuildPictogram(Transform parent)
+    {
+        var old = parent.Find("Pictogram");
+        if (old != null) Object.DestroyImmediate(old.gameObject);
+        var holder = new GameObject("Pictogram");
+        holder.transform.SetParent(parent, false);
+        var pictogram = holder.AddComponent<MatchPictogram>();
+        var drop = Sprite(Glyphs + "Paint Drop.png");
+
+        SpriteRenderer Piece(string name, Sprite sprite = null, Transform under = null)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(under != null ? under : holder.transform, false);
+            var renderer = go.AddComponent<SpriteRenderer>();
+            renderer.sprite = sprite;
+            renderer.sortingOrder = PictogramOrder;
+            renderer.enabled = false;
+            return renderer;
+        }
+
+        Transform Row(string name)
+        {
+            var row = new GameObject(name).transform;
+            row.SetParent(holder.transform, false);
+            return row;
+        }
+
+        var colourRow = Row("Colour Row");
+        var shapeRow = Row("Shape Row");
+        var traitSprite = Sprite("Assets/Art/Cards/Traits/Circle.png");
+        var so = new SerializedObject(pictogram);
+        so.FindProperty("colourA").objectReferenceValue = Piece("Colour A", drop, colourRow);
+        so.FindProperty("colourSign").objectReferenceValue = Piece("Sign", null, colourRow);
+        so.FindProperty("colourB").objectReferenceValue = Piece("Colour B", drop, colourRow);
+        so.FindProperty("colourMark").objectReferenceValue = Piece("Mark", null, colourRow);
+        var a = so.FindProperty("shapesA");
+        var b = so.FindProperty("shapesB");
+        a.arraySize = b.arraySize = 3;
+        for (int i = 0; i < 3; i++)
+        {
+            a.GetArrayElementAtIndex(i).objectReferenceValue = Piece($"Shape A{i + 1}", traitSprite, shapeRow);
+            b.GetArrayElementAtIndex(i).objectReferenceValue = Piece($"Shape B{i + 1}", traitSprite, shapeRow);
+        }
+        so.FindProperty("shapeSign").objectReferenceValue = Piece("Sign", null, shapeRow);
+        so.FindProperty("shapeMark").objectReferenceValue = Piece("Mark", null, shapeRow);
+        so.FindProperty("arrow").objectReferenceValue = Piece("Arrow", Sprite(Glyphs + "Arrow Down.png"));
+        var outcome = Piece("Outcome");
+        outcome.sortingOrder = PictogramOrder + 1;
+        so.FindProperty("outcome").objectReferenceValue = outcome;
+        var chevrons = so.FindProperty("chevrons");
+        chevrons.arraySize = 2;
+        for (int i = 0; i < 2; i++)
+            chevrons.GetArrayElementAtIndex(i).objectReferenceValue = Piece($"Chevron {i + 1}", Sprite(Glyphs + "Chevron Down.png"));
+
+        so.FindProperty("equalsSprite").objectReferenceValue = Sprite(Glyphs + "Equals.png");
+        so.FindProperty("notEqualSprite").objectReferenceValue = Sprite(Glyphs + "Not Equal.png");
+        so.FindProperty("checkSprite").objectReferenceValue = Sprite(Glyphs + "Check.png");
+        so.FindProperty("crossMarkSprite").objectReferenceValue = Sprite(Glyphs + "Cross Mark.png");
+        so.FindProperty("starGain").objectReferenceValue = Sprite("Assets/Art/Effects/Star Gain.png");
+        so.FindProperty("moneyGain").objectReferenceValue = Sprite("Assets/Art/Effects/Money Gain.png");
+        so.FindProperty("badCross").objectReferenceValue = Sprite("Assets/Art/Generated/Cross.png");
+        so.FindProperty("starLoss").objectReferenceValue = Sprite("Assets/Art/Effects/Star Loss.png");
+        so.FindProperty("star").objectReferenceValue = Sprite("Assets/Art/Effects/Star.png");
+        so.ApplyModifiedPropertiesWithoutUndo();
+        return pictogram;
+    }
+
+    static RectTransform Child(Transform parent, string name)
+    {
+        var existing = parent.Find(name);
+        if (existing != null) return (RectTransform)existing;
+        var rect = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
+        rect.SetParent(parent, false);
+        return rect;
+    }
+
+    static void Place(RectTransform rect, Vector2 anchor, Vector2 position, Vector2 size)
+    {
+        rect.anchorMin = rect.anchorMax = anchor;
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = position;
+        rect.sizeDelta = size;
+    }
+
+    static T Get<T>(Component on) where T : Component =>
+        on.TryGetComponent<T>(out var component) ? component : on.gameObject.AddComponent<T>();
+
+    /// <summary>The Card prefab's patience bar, which the tutorial hides on its first board.</summary>
     static void LinkPatienceBar()
     {
         const string path = "Assets/Prefabs/Card.prefab";
@@ -253,6 +241,7 @@ public static class BuildTutorial
         {
             var bar = root.GetComponentsInChildren<Transform>(true).First(t => t.name == "Patience Bar");
             var view = new SerializedObject(root.GetComponent<CardView>());
+            if (view.FindProperty("patienceBar").objectReferenceValue == bar.gameObject) return;
             view.FindProperty("patienceBar").objectReferenceValue = bar.gameObject;
             view.ApplyModifiedPropertiesWithoutUndo();
             PrefabUtility.SaveAsPrefabAsset(root, path);
@@ -263,37 +252,28 @@ public static class BuildTutorial
         }
     }
 
-    /// <summary>A copy of the game-over Restart button, so it looks the same.</summary>
-    static void AddToggle()
+    /// <summary>A CanvasGroup on each TopBar pill, so the tutorial can hide and dim them.</summary>
+    static void AddPillFades()
     {
-        const string path = "Assets/Prefabs/UI/PauseOverlay.prefab";
-        var gameOver = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/GameOverPanel.prefab");
-        // The old game-over Restart button. The lose screen has since been rebuilt without it, and
-        // the toggle it was copied into is already in the PauseOverlay prefab, so skip it then.
-        var source = gameOver.GetComponentsInChildren<Button>(true).FirstOrDefault(b => b.name == "RestartButton");
-        if (source == null) return;
-
+        const string path = "Assets/Prefabs/UI/TopBar.prefab";
         var root = PrefabUtility.LoadPrefabContents(path);
         try
         {
-            var content = root.transform.Find("Content");
-            var old = content.Find("Tutorial Toggle");
-            if (old != null) Object.DestroyImmediate(old.gameObject);
-
-            var toggle = Object.Instantiate(source.gameObject, content, false);
-            toggle.name = "Tutorial Toggle";
-            var button = toggle.GetComponent<Button>();
-            var clicks = new SerializedObject(button);
-            clicks.FindProperty("m_OnClick.m_PersistentCalls.m_Calls").arraySize = 0;
-            clicks.ApplyModifiedPropertiesWithoutUndo();
-
-            var label = toggle.GetComponentInChildren<TMP_Text>(true);
-            label.text = "Tutorial: On";
-            var view = toggle.AddComponent<TutorialToggleView>();
-            var so = new SerializedObject(view);
-            so.FindProperty("button").objectReferenceValue = button;
-            so.FindProperty("label").objectReferenceValue = label;
-            so.ApplyModifiedPropertiesWithoutUndo();
+            var view = new SerializedObject(root.GetComponent<TopBarView>());
+            bool changed = false;
+            foreach (var (pill, group) in new[] { ("starsPill", "starsGroup"), ("moneyPill", "moneyGroup") })
+            {
+                var rect = (RectTransform)view.FindProperty(pill).objectReferenceValue;
+                var canvasGroup = rect.GetComponent<CanvasGroup>();
+                if (canvasGroup != null && view.FindProperty(group).objectReferenceValue == canvasGroup) continue;
+                if (canvasGroup == null) canvasGroup = rect.gameObject.AddComponent<CanvasGroup>();
+                canvasGroup.blocksRaycasts = false;
+                canvasGroup.interactable = false;
+                view.FindProperty(group).objectReferenceValue = canvasGroup;
+                changed = true;
+            }
+            if (!changed) return;
+            view.ApplyModifiedPropertiesWithoutUndo();
             PrefabUtility.SaveAsPrefabAsset(root, path);
         }
         finally
@@ -302,112 +282,21 @@ public static class BuildTutorial
         }
     }
 
-    static GameObject BuildPrefab()
-    {
-        var root = new GameObject("Tutorial");
-        var view = root.AddComponent<TutorialView>();
-        // Shows a player who hasn't matched the first pair that cards are dragged onto each other.
-        root.AddComponent<DragHint>();
-
-        var dimmer = new GameObject("Dimmer").AddComponent<SpriteRenderer>();
-        dimmer.transform.SetParent(root.transform, false);
-        dimmer.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Generated/CardSquare.png");
-        dimmer.color = new Color(0.08f, 0.04f, 0.12f, 0f);
-        dimmer.sortingOrder = 30000;
-        dimmer.enabled = false;
-
-        var canvasObject = new GameObject("Cupid Canvas", typeof(RectTransform));
-        canvasObject.transform.SetParent(root.transform, false);
-        var canvas = canvasObject.AddComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 10;
-        var scaler = canvasObject.AddComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920, 1080);
-        scaler.matchWidthOrHeight = 0.5f;
-
-        // A soft white flash over everything as time stops.
-        var flashRect = Rect("Freeze Flash", canvasObject.transform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-        var flash = flashRect.gameObject.AddComponent<Image>();
-        flash.color = new Color(1f, 0.96f, 1f, 0f);
-        flash.raycastTarget = false;
-        flash.enabled = false;
-
-        // Cupid and his line own the left half of the screen; the cards go in the right half.
-        var dialogue = Rect("Dialogue", canvasObject.transform, Vector2.zero, new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-        var group = dialogue.gameObject.AddComponent<CanvasGroup>();
-        group.blocksRaycasts = false;
-        group.interactable = false;
-        // One column, a little in from the table's edge: Cupid centred, his line under him.
-        const float column = 40f;
-        var cupid = Image("Cupid", dialogue, "Assets/Art/Tutorial/Cupid.png", new Vector2(column, 175), new Vector2(440, 339));
-
-        // No bubble: the line is written straight over the dimmed board, under Cupid, in Helvetica's
-        // design with an outline and a shadow so it reads on anything.
-        // Its top edge, just under Cupid, is where every line starts; it's written downwards.
-        var lineRect = Rect("Line", dialogue, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), new Vector2(column, -20), new Vector2(800, 420));
-        var text = lineRect.gameObject.AddComponent<TextMeshProUGUI>();
-        text.spriteAsset = LineIcons();
-        text.text = "Same color, same shape. True love!";
-        text.color = new Color32(0xFF, 0xF6, 0xE8, 255);
-        // Top: written downwards from under Cupid.
-        text.alignment = TextAlignmentOptions.Top;
-        text.enableAutoSizing = true;
-        text.fontSizeMin = 28;
-        text.fontSizeMax = 42;
-        SetLineFont(text);
-        text.textWrappingMode = TextWrappingModes.Normal;
-        text.raycastTarget = false;
-        dialogue.gameObject.SetActive(false);
-
-        var so = new SerializedObject(view);
-        so.FindProperty("dimmer").objectReferenceValue = dimmer;
-        so.FindProperty("flash").objectReferenceValue = flash;
-        so.FindProperty("dialogue").objectReferenceValue = group;
-        so.FindProperty("cupid").objectReferenceValue = cupid;
-        so.FindProperty("lineText").objectReferenceValue = text;
-        so.FindProperty("perfectMatchIcon").objectReferenceValue = EffectPopup("Star Gain");
-        so.FindProperty("partialMatchIcon").objectReferenceValue = EffectPopup("Money Gain");
-        so.FindProperty("churnIcon").objectReferenceValue = EffectPopup("Star Loss");
-        so.FindProperty("badMatchIcon").objectReferenceValue = EffectPopup("Cross");
-        so.ApplyModifiedPropertiesWithoutUndo();
-
-        var prefab = PrefabUtility.SaveAsPrefabAsset(root, TutorialPath);
-        Object.DestroyImmediate(root);
-        return prefab;
-    }
-
-    static RectTransform Rect(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 position, Vector2 size)
-    {
-        var rect = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
-        rect.SetParent(parent, false);
-        rect.anchorMin = anchorMin;
-        rect.anchorMax = anchorMax;
-        rect.pivot = pivot;
-        rect.anchoredPosition = position;
-        rect.sizeDelta = size;
-        return rect;
-    }
-
-    static RectTransform Image(string name, Transform parent, string spritePath, Vector2 position, Vector2 size)
-    {
-        var rect = Rect(name, parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), position, size);
-        var image = rect.gameObject.AddComponent<Image>();
-        image.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(spritePath);
-        image.preserveAspect = true;
-        image.raycastTarget = false;
-        return rect;
-    }
-
-    static string PlaceInScene(GameObject prefab)
+    /// <summary>
+    /// Drops the scene's overrides that pointed at the removed text (its reveal style): the only
+    /// change to Game.unity.
+    /// </summary>
+    static string CleanScene()
     {
         var scene = EditorSceneManager.GetActiveScene();
-        if (scene.path != ScenePath) return $"prefab built; open {ScenePath} to place it";
-        // Replaced rather than kept: the rebuilt prefab's objects are new, so old overrides wouldn't match.
-        foreach (var old in Object.FindObjectsByType<TutorialView>(FindObjectsInactive.Include))
-            Object.DestroyImmediate(old.gameObject);
-        PrefabUtility.InstantiatePrefab(prefab, scene);
+        if (scene.path != ScenePath) return $"prefab built; open {ScenePath} to drop its unused overrides";
+        var instances = Object.FindObjectsByType<TutorialView>(FindObjectsInactive.Include)
+            .Select(view => PrefabUtility.GetOutermostPrefabInstanceRoot(view.gameObject))
+            .Where(go => go != null).ToArray();
+        if (instances.Length == 0) return "prefab built; no instance in the scene";
+        PrefabUtility.RemoveUnusedOverrides(instances, InteractionMode.AutomatedAction);
+        EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
-        return "prefab built and placed in Game.unity";
+        return $"prefab built; {instances.Length} instance(s) in Game.unity cleaned";
     }
 }

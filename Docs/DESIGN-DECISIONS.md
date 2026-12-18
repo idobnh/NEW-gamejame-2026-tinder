@@ -242,7 +242,7 @@ chatting pairs could stay on top of each other until their chats ended.)
 | Partial-match refill | Full | Add a fixed number of seconds |
 | Money per partial match | 25$ | Any amount |
 | Chat after a partial match | 3 s | Any length; 0 turns it off |
-| Tutorial: patience of the scene-3 customer, pause before Cupid's freeze, wait before the multi-shape lesson | 8 s, 0 s, 0.8 s | Any |
+| Tutorial: walk-out customer's patience (full bar) and starting fill, the partial boards' bars, pause before Cupid's freeze, wait before the multi-shape moment | 8 s, 60 %, 50 %, 0 s, 0.8 s | Any |
 | Repeat matches between the same pair | Allowed | Banned (the pair previews and plays as Bad) |
 | Spawn ramp | Interval shrinks 0.5 s every 30 s | Arrival rate rises linearly |
 | Starting reputation | 100 | Any value below the maximum |
@@ -339,7 +339,7 @@ chatting pairs could stay on top of each other until their chats ended.)
   kept out of the notch (`Corner Notch`, a keep-out area like `Top Notch`). It takes touches a
   little beyond its edge.
 - It shows while a run is on, paused or not, and stays above the pause screen so it can unpause.
-  Hidden on the title, lose and milestone screens, and while Cupid talks, when a tap is for him. A
+  Hidden on the title, lose and milestone screens, and while Cupid shows a match, when a tap is for him. A
   press on any button is the button's: the card under it isn't picked up. `Hud` prefab →
   `PauseButton`; `AgentScripts/BuildPauseButton.cs` made it, `AgentScripts/BuildPauseCorner.cs`
   moved it to the corner and made it a toggle.
@@ -441,7 +441,7 @@ chatting pairs could stay on top of each other until their chats ended.)
 - Milestones are a list on the `GameManager` (Money Milestones, now just 2500), in any order. Each shows once a run;
   money that jumps past several at once shows only the highest. They wait while the run is paused,
   and while Cupid is talking, and Space can't pause over the screen.
-- The run is held (`GameState.IsHeld`, as when Cupid talks) by `Milestones` (Core), which
+- The run is held (`GameState.IsHeld`, as when Cupid shows a match) by `Milestones` (Core), which
   `GameManager` makes for every run.
 - Plays in on unscaled time, about 1.8 s: the screen dims, the card pops up, the Cupids fly in, the
   stars spin in one by one from the left, AWESOME bounces in with a wobble, then the line and the
@@ -453,134 +453,88 @@ chatting pairs could stay on top of each other until their chats ended.)
 
 ## Tutorial
 
-Baseline of the flow in `start screen tutorial.txt`, added on 2026-12-10; we expect to change it as
-we play it.
+**Cupid's ladder** (2026-12-18; replaces the written tutorial of 2026-12-10 to 2026-12-16). No
+words explain a mechanic: Cupid never talks, he reacts with an emoji in a speech bubble and a
+croak. Each rule is a small board the player acts on, then a **picture equation** under the two
+cards says why it came out that way. Five tiny boards, each changing one thing, then the real
+game. About 40 s from the first card to free play for a player who matches at once (measured: 38 s
+with each match 1.5 s after the deal and every click as soon as it counts).
 
-- **Scene 0, Cupid introduces himself** on the dimmed, empty board, centred on the screen (with no
-  cards on show there's nothing for the right half): "Welcome! I'm Cupid, the boss
-  around here. And in this dating app, there are only two things we care about..." A click reveals
-  "RATING AND MONEY!" on its own line (bigger; "RATING" gold with the star, "MONEY" green with the
-  bill) and Cupid hops; the next click deals scene 1. (Was "MONEY!" alone, changed 2026-12-10.)
-- **Three scripted scenes**, each a small board the player acts on before Cupid explains it. Nobody
-  arrives and the run's clock (time survived, spawn ramp) doesn't run until they're over.
-  1. **Perfect match:** two identical cards, no patience bars, no draining, and no money counter
-     yet. Reputation starts one perfect match below the maximum so the gain shows.
-     **If the player hasn't matched them after 3 seconds, the game shows what to do** (added
-     2026-12-14: some players didn't guess that dragging one card onto another is the game): a
-     see-through copy of the left card lifts off it and glides along a small arc onto the right
-     card in 1.4 s, which shows the drop outline as a real drag would, then fades; again every 3 s. It
-     stops the moment a card is picked up, waits the 3 seconds again after a drop that didn't
-     match, and never shows after this scene. `DragHint` on the Tutorial prefab (Idle Seconds,
-     Ghost Alpha, the glide's timing and arc).
-  2. **Partial match:** two cards sharing a colour or a shape, not both; the money counter fades
-     in. The patience bars show for the first time, full and green, and still don't drain; the
-     match turns them orange. Cupid speaks the moment they match, before their chat, and gives
-     **two lessons, one after the other**: the money ("Same color or same shape. Close enough! /
-     That's how we make money and keep them in the app!"), then, on a click, the patience bar
-     ("That bar is their patience. A so-so date fills it right back up! / But string them along
-     and it turns orange, then red, and drains faster."). The same two cards stay on show;
-     only his line is rewritten, and the money pill dims for the second. **The bars act out the
-     second lesson:** nothing drains in this scene, so the match's refill wouldn't show. The
-     tutorial draws the bars green and full until the patience lesson, then runs them down to a
-     quarter and fills them back up orange as he says it (about 2 s; a click can't move on until
-     it's done). That is how the match really left them, so play goes on from there. Timings:
-     `TutorialView` → Patience lesson; the hook on the card is `CardView.StagePatience`. Once he's done the chat
-     plays out, and 0.6 s after it (`tutorialAfterChatSeconds`) the pair logs off quietly (no star
-     lost). (Changed 2026-12-14: the bars used to stay hidden until scene 3, and patience levels
-     were a separate lesson in normal play; players didn't understand the bar's colour. Two short
-     lessons, so neither is much to read.)
-  3. **Patience:** one customer with an 8-second patience bar (`tutorialPatienceSeconds`) and no
-     one to match. The bar drains for the first time. They run out and a star is lost.
-  Then the normal starting board is dealt and play begins, patience bars and all.
-- **Two lessons during normal play, once each:** the first bad match, and the first customer who
-  arrives with more than one shape ("More shapes, same rules! / True love: same color AND all the
-  same shapes. / Close enough: the same color, or just one shape in common. Still money!"). It
-  echoes the perfect- and partial-match lessons' words, so the one new thing stands out: true love
-  needs every shape. (Reworded the same day: "Ooh, a picky one… True love needs the very same card"
-  confused players, as these cards are the easiest to make money from, and "the very same card"
-  didn't say what must match.) Cupid waits 0.8 s
-  (`tutorialArrivalDelaySeconds`) so their card has popped in; both HUD pills dim, and no icon
-  shows. If they're gone by then, he explains the next one instead. Added 2026-12-14: these cards
-  had no explanation at all. (The first impatient customer was a lesson here until 2026-12-14; it
-  is now the patience lesson of scene 2, and removed from normal play for now.)
-- **The lines say what to do, in Cupid's voice** (reworded 2026-12-14, after players missed
-  mechanics the jokes had crowded out). Perfect match: "True love! Same color AND same shape. /
-  They leave happy and our rating goes up. It's the only way to win stars back. Sadly." (it used
-  to read as "avoid this", and "paying customers" suggested the passive income the game no longer
-  has). Churn: "Out of patience! That customer walked out, and our rating took a hit. / Keep them
-  dating, or we lose every star and you're fired!" (the remedy, and the lose screen's "FIRED!").
-- **Cupid freezes the moment.** When something happens that he explains, time slows to a stop
-  (0.35 s) with a soft white flash and the board dims. Matches and churns freeze the instant they
-  happen, so leaving cards are caught mid-exit. (`cupidDelaySeconds`, 0 by default, can put a pause before the freeze.)
-- **Layout:** the cards he talks about glide (0.5 s) to the **right half** of the screen and grow
-  to a readable size, side by side and whole (left to right as they were on the board). Every card
-  holds its pose (tilt, size) while frozen, and the busy grey tint is off while it is on show. The scene's
-  icon sits above them: +star for a perfect match, +money for a partial one, −star for a churn,
-  the cross for a bad match. The effect popups caught mid-air are hidden, and dropped when he's
-  done. Cupid slides in on the **left half**, centred, with his line written under him (no bubble,
-  a column kept clear of the table's edge), in Helvetica's design, TeX Gyre Heros Bold
-  (cream, with a plum outline and a soft shadow so it reads on the dimmed board). The team asked for
-  Helvetica (2026-12-10; before, the goofy Chewy); Helvetica itself is commercial, and Heros is a
-  free font of the same design that the game can ship. A licensed Helvetica can replace it in
-  `AgentScripts/BuildTutorial.cs` (`FontSource`). Nothing pulses: the HUD
-  pill he isn't talking about dims instead (the stars while he explains money, the money while he
-  explains stars, both for patience). Nothing on the board moves while he talks, and dragging and
-  Space are off.
-- **His lines are set like a typesetter would** (2026-12-14): the same space between every two lines
-  (no extra gap where he starts a new sentence), and each sentence broken into lines of about the
-  same length, centred, instead of filling a line and leaving "you're fired!" alone on the next.
-  Breaks fall after a full stop or a comma where they can, never right after "a", "for", "the" and
-  the like, and never one word before a comma ("walked / out,"). Same number of lines as before,
-  measured with the real font, icons included, so it holds for any line the team writes.
-  `TutorialView` → Balance Lines turns it off.
-- **His line is written letter by letter** (22 letters a second, spaces included: an average
-  reader's pace, 238 words a minute in Brysbaert's 2019 review of 190 studies, at about 5.7
-  characters a word; it was 40 until 2026-12-14, too fast to read along. `TutorialView` → Letters Per
-  Second; 0 shows it all at once). A click while it's being written shows the rest at once. The
-  words "money" (green) and "rating" (gold) are coloured, each followed by a small icon (a dollar
-  bill, a star); the words, colours and icons are a list on `TutorialView` → Words. The lines
-  (agreed on 2026-12-10) say "rating" for reputation so the star shows; they're on the Tutorial
-  prefab (`TutorialView` → Lines).
-- **New letters appear in pink ink** (2026-12-14): each letter appears in the game's hot pink
-  (`#ff49a9`) and cools to its own colour (cream, or a keyword's gold or green) over about half a
-  second, so the writing head glows pink as Cupid writes and nothing moves under the reader's eyes.
-  Icons keep their colours. Chosen after two bouncier styles were tried and dropped: a hop (each
-  letter rose from below its line and settled) and a jelly pop (each grew with a squash-and-stretch
-  wobble). Both are still there to compare (`TextReveal` → Style: Pink Ink, Jelly Pop or Hop;
-  switchable while playing). Letters shown together (the punchline, or a click that finishes the
-  line) ripple in one after another, the whole ripple at most 0.35 s. Once written, "rating" and
-  "money" and their icons keep a gentle wave while he waits for the click. Writing stops for 0.3 s
-  after a full stop, ! or ?, and 0.12 s after a comma, so he speaks in phrases (`TutorialView` →
-  Sentence Pause, Comma Pause). The reveal and the wave are `TextReveal` on the line (settings
-  there), which works on any TextMeshPro text revealed letter by letter; the layout never moves,
-  only how the letters are drawn.
-- **Cupid has a voice** (2026-12-15): a short talking sound as his line is written, as in
-  Undertale. One sound for every 2 letters (`TutorialView` → Letters Per Sound; 1 is every letter,
-  0 a silent Cupid), which at 22 letters a second is 11 a second: the sounds are 70 to 100 ms long,
-  so they barely run into each other. Spaces, punctuation and the star and bill icons make no
-  sound, and each phrase starts with one, so his voice stops and starts with the writing. A click
-  that shows the rest of the line at once is silent; the punchline, shown at once, gets one sound.
-  The sound is one of the sound artist's three blips, made into a frog's croak (see Audio), picked
-  at random, at a pitch up to 5% higher or lower (`Audio` prefab → Cupid Talk: clips, volume,
-  pitch, pitch variation). They play on their own
-  source (`Audio` → Voice): a source has one pitch, and on the shared effect sources 11 pitch
-  changes a second would bend the match sound still playing under him.
-- **Moving on:** clicks are ignored for 1.2 s after the whole line is written, so the player reads
-  it first. After that a click anywhere fades him out, glides the cards back to exactly where they were, and
-  eases time back up, so the frozen exits finish. There is no "click to continue" text.
-- Timings, the dim and flash strength, where the cards go and how big they get, and Cupid's lines
-  are all on the Tutorial prefab (`TutorialView`).
+- **The equation** (`MatchPictogram`, a child of the Tutorial prefab, drawn on the table above the
+  dimmer): under the two cards, a row per trait, built one row at a time (0.5 s each, popping in):
+  - the colour row: a paint drop in each card's colour, **=** or **≠** between them, and a green
+    **✓** or a grey **✗** after;
+  - the shape row: each card's shapes in cream, = or ≠, ✓ or ✗. What the two share is lit and
+    pulses; what they don't is greyed.
+  - a **↓**, then what the match is worth: **+★** (both rows ✓), **+$** (one ✓), a red **✗** (none).
+  Every board uses the same equation, so after the first one the player reads only what changed.
+- **Beat 0, the two pills** (about 2.5 s): the empty, dimmed board, Cupid in the middle. The
+  frog's own hand (the cursor art, `Art/Tutorial/Cupid Hand.png`) points at the stars pill as a
+  star pops in his bubble, then at the money pill as a dollar bill does, each with a croak; the
+  pill he points at lights up and swells. It moves on by itself, or on a click.
+- **Beat 1, perfect match.** Two identical cards, no bars, no money yet. Reputation starts one
+  perfect match below the maximum. If they aren't matched within 1.5 s (`DragHint` → First Idle
+  Seconds), a see-through copy of one card glides onto the other, again every 8 s. On the match
+  time freezes, the cards glide to the right half, the equation builds (= ✓, = ✓, ↓, +★) and
+  Cupid shows **Heart Eyes** and hops twice. On the click the +★ flies to the stars pill and the
+  pill fills.
+- **Beat 2, same colour only.** Two cards with one colour, different shapes; the patience bars show
+  for the first time, at half, and don't drain. Equation: = ✓, ≠ ✗, ↓, +$; Cupid **Thumbs Up**.
+  The bars act out the refill: they fill back up green, flash, then drop to orange with a ▼ beside
+  each (the level a partial match leaves). On the click the +$ flies to the money pill, which
+  fades in for the first time with its 25$. The pair then chats as in the game and logs off
+  quietly 0.6 s after (`tutorialAfterChatSeconds`).
+- **Beat 3, same shape only.** The same with the shape shared instead (≠ ✗, = ✓), so the player
+  sees that **either** trait is enough for money.
+- **Beat 4, nothing in common.** Full bars; ≠ ✗, ≠ ✗, ↓, red ✗. A chunk of each bar breaks off and
+  falls; Cupid **Hands Over Face**.
+- **Beat 5, walking out.** One customer, alone, with a patience bar that drains for the first time
+  (8 s for a full bar, `tutorialPatienceSeconds`; it starts at 60 %, `tutorialWalkOutPatience`, so
+  about 5 s). When it runs out time freezes, a star leaves the stars pill and falls next to the
+  card under a ↓, and breaks; Cupid **Angry**, shaking. A click starts the run.
+- **Free play, once: more than one shape.** The first customer who arrives with two or three
+  shapes (0.8 s after their card pops in, `tutorialArrivalDelaySeconds`; if they're gone by then,
+  the next one) is shown beside a see-through twin of themselves, and the equation for that pair
+  builds 1.6× faster: = ✓ for the colour, and both shapes lit = ✓, so +★: a perfect match needs
+  **all** the shapes. The board is only lightly dimmed and it lets go after 1 s without a click.
+- **Cupid freezes the moment** (0.35 s slow-down, a soft flash, the board dims; `TutorialView` →
+  Freeze, Dimmer); the cards glide (0.5 s) to the right half, whole and readable, left to right as
+  they were. Cupid slides in on the left with his bubble (`TutorialView` → Cupid). The HUD pill
+  that isn't involved dims. Nothing on the board moves, dragging and Space are off, and the pause
+  button hides.
+- **Moving on:** a click anywhere, once the equation is built and 0.6 s more have passed
+  (`TutorialView` → Continue Delay). If nobody clicks for 2.5 s more, a tapping hand shows in the
+  bottom-right corner (`Tap Hint After`). The cards glide back and time eases back up, so frozen
+  exits finish. The HUD shows the stars and money from before the match until the outcome lands
+  in its pill.
+- **Sound:** the match's own sound plays again as the outcome pops in, so it comes to mean the
+  outcome; Cupid croaks three times as his bubble pops (the `Cupid Talk` sound).
+- **Tunables:** the ladder's patience values in `GameConfig` → Tutorial (walk-out customer's
+  patience and starting fill, the partial boards' bars, wait before the multi-shape moment, the
+  pause after board 2's chat, `cupidDelaySeconds`); the look and timing on the Tutorial prefab:
+  `TutorialView` (freeze, dimmer, where the cards go, refill and loss timings, star fall, flight,
+  continue delay, tap hint, intro pointer, multi-shape hold and speed) and `MatchPictogram`
+  (sizes, colours, row timing). The ghost drag is `DragHint` on the same prefab.
+  `AgentScripts/BuildTutorial.cs` builds the prefab's bubble, hand, tap hint and equation (safe to
+  re-run); `AgentScripts/tutorial_glyphs.py` draws the glyphs.
+- **Removed, and why:** Cupid's written lines, the letter-by-letter writing, its pink ink and wave
+  (`TextReveal`), his talking sound per letter pair, the coloured "rating"/"money" words and their
+  TMP icon sheet (`Line Icons`), and the Heros outline material. We decided the tutorial teaches
+  with pictures only (no reading, any language) and stays short. The separate patience lesson is gone too:
+  the bars act it out on boards 2 to 4 instead. The first bad match in normal play is no longer a
+  lesson (board 4 is). Ladder cards aren't counted as arrivals, so customers with more than one
+  shape start when they would without the tutorial.
 - **Replaying it while working on it:** tick **Always Play Tutorial** on the GameManager (every
   run starts with it), use **Replay Tutorial** in the GameManager's ⋮ menu, or press **T** in play
   (Editor and development builds).
 - **On and off:** the pause screen has a **Tutorial: On / Off** button, remembered between sessions.
   New players start with it on (`GameManager` → Tutorial By Default). It turns itself off once the
-  opening scenes are done; turning it off mid-tutorial skips the rest, and turning it on takes
-  effect from the next run.
+  ladder is done; turning it off mid-tutorial skips the rest, and turning it on takes effect from
+  the next run.
 - Code: the rules are `Jam.Core.Tutorial` (driven by the `GameManager` beside `GameState`); the
-  look is `TutorialView` on `Assets/Prefabs/Systems/Tutorial.prefab` in `Game.unity`. Added to the
-  shared contract: `GameState.IsHeld`, `GameState.UserLoggedOff`, `GameManager.Tutorial` and
-  `GameManager.TutorialEnabled`.
+  look is `TutorialView` and `MatchPictogram` on `Assets/Prefabs/Systems/Tutorial.prefab` in
+  `Game.unity`. Added to the shared contract: `GameState.IsHeld`, `GameState.UserLoggedOff`,
+  `GameManager.Tutorial` and `GameManager.TutorialEnabled`.
 
 ## Audio
 

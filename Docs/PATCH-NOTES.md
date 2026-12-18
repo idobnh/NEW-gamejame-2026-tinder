@@ -3,6 +3,21 @@
 Short notes on changes players will notice, newest first. The full reasoning and the settings are
 in [`DESIGN-DECISIONS.md`](DESIGN-DECISIONS.md).
 
+## 2026-12-18: A tutorial without words
+
+- **Cupid doesn't talk any more.** The tutorial is five tiny boards, each changing one thing:
+  two identical cards, two that share only a colour, two that share only a shape, two with
+  nothing in common, and a lone customer whose patience runs out.
+- **After each match, a picture equation** builds under the two cards: a paint drop and the
+  shapes of each, = or ≠ between them, ✓ or ✗, then what it was worth (+★, +$ or ✗). The bars act
+  out what the match did to patience, and the star or bill flies into its pill.
+- **Cupid reacts with an emoji** (heart eyes, thumbs up, hands over face, angry) and a croak, and
+  points at the two pills with his frog hand at the start.
+- **The first customer with more shapes** is shown next to a twin of themselves: all shapes
+  equal, +★. It lets go by itself.
+- **Why.** We decided the tutorial should teach with pictures only, and stay short: about 40
+  seconds from the first card to the real game.
+
 ## 2026-12-16: Pause toggle in the corner, a knock on the table
 
 - **The pause button is a toggle** in a new notch at the table's top-left corner (the artists'

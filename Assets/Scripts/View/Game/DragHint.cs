@@ -6,17 +6,20 @@ using UnityEngine.Rendering;
 namespace Jam.View
 {
     /// <summary>
-    /// Shows a player who hasn't worked it out that cards are dragged onto each other. Only in the
-    /// tutorial's first scene (the perfect pair, between Cupid's introduction and his first lesson):
-    /// if the pair hasn't been matched after a few idle seconds, a see-through copy of the left card
+    /// Shows a player who hasn't worked it out that cards are dragged onto each other. Only on the
+    /// tutorial's pair boards (Tutorial.AwaitsMatch): Cupid demonstrates on the first one almost at
+    /// once, and on the later ones only after a longer wait, so players get to work them out first.
+    /// If the pair hasn't been matched after the idle seconds, a see-through copy of the left card
     /// lifts off it and glides onto the right card, which shows the drop outline as a real drag
     /// would; then it fades, and again after a pause. It stops the moment a card is picked up, and
     /// starts counting again after a drop that didn't match. Purely visual. On the Tutorial prefab.
     /// </summary>
     public sealed class DragHint : MonoBehaviour
     {
-        [Tooltip("Seconds the player can wait without matching before the hint shows.")]
-        [SerializeField, Min(0f)] private float idleSeconds = 3f;
+        [Tooltip("Seconds the player can wait without matching on the first board (the perfect pair) before the hint shows.")]
+        [SerializeField, Min(0f)] private float firstIdleSeconds = 1.5f;
+        [Tooltip("The same on the later boards, where the player already knows the move.")]
+        [SerializeField, Min(0f)] private float laterIdleSeconds = 8f;
         [Tooltip("How see-through the gliding copy is: 0 invisible, 1 solid.")]
         [SerializeField, Range(0f, 1f)] private float ghostAlpha = 0.45f;
         [Tooltip("Seconds the copy takes to glide from one card to the other.")]
@@ -51,7 +54,7 @@ namespace Jam.View
                 return;
             }
             idle += Time.deltaTime;
-            if (idle < idleSeconds) return;
+            if (idle < (manager.Tutorial.Current == Tutorial.Board.Perfect ? firstIdleSeconds : laterIdleSeconds)) return;
 
             // The left card goes onto the right one.
             var left = a.transform.position.x <= b.transform.position.x ? a : b;
@@ -62,46 +65,58 @@ namespace Jam.View
 
         private void OnDisable() => Stop();
 
-        /// <summary>The first scene's pair, on the board and free, waiting to be matched.</summary>
+        /// <summary>A pair board's two cards, on the board and free, waiting to be matched.</summary>
         private bool Waiting(GameManager manager, out CardView a, out CardView b)
         {
             a = b = null;
             var tutorial = manager.Tutorial;
             var state = manager.State;
-            if (tutorial == null || state == null || tutorial.Current != Tutorial.Scene.PerfectMatch
-                || tutorial.IsSpeaking || state.IsHeld || state.IsPaused || state.IsOver || state.Users.Count != 2)
+            if (tutorial == null || state == null || !tutorial.AwaitsMatch
+                || tutorial.IsShowing || state.IsHeld || state.IsPaused || state.IsOver || state.Users.Count != 2
+                || state.Users[0].IsChatting || state.Users[1].IsChatting)
                 return false;
             a = board.FindCard(state.Users[0]);
             b = board.FindCard(state.Users[1]);
             return a != null && b != null && a.isActiveAndEnabled && b.isActiveAndEnabled;
         }
 
-        /// <summary>A copy of the card's look only: its pictures, mask and sorting, nothing that acts.</summary>
         private void Begin(CardView source, CardView target)
         {
             Stop();
             from = source;
             to = target;
             loop = 0f;
-            // Copied under an inactive parent, so none of the card's own scripts ever wake up.
-            var holder = new GameObject("Drag Hint");
-            holder.SetActive(false);
-            ghost = Instantiate(source.gameObject, holder.transform);
+            ghost = CopyLook(source, short.MaxValue - 2, ghostSprites);
             ghost.name = "Drag Hint Card";
-            // Scripts first: the card's script needs its collider, so the collider can only go after it.
-            foreach (var behaviour in ghost.GetComponentsInChildren<MonoBehaviour>(true))
-                DestroyImmediate(behaviour);
-            foreach (var collider in ghost.GetComponentsInChildren<Collider2D>(true))
-                DestroyImmediate(collider);
-            ghost.transform.SetParent(null, true);
-            Destroy(holder);
-            var sorting = ghost.GetComponent<SortingGroup>();
-            if (sorting != null) sorting.sortingOrder = short.MaxValue - 2;
-            ghostSprites.Clear();
-            foreach (var sprite in ghost.GetComponentsInChildren<SpriteRenderer>(true))
-                ghostSprites.Add((sprite, sprite.color.a));
             SetGhostAlpha(0f);
             ghost.SetActive(true);
+        }
+
+        /// <summary>
+        /// A copy of the card's look only: its pictures, mask and sorting, nothing that acts. Returned
+        /// inactive, with each of its sprites and that sprite's own alpha listed in sprites, for fading.
+        /// Also the tutorial's "twin" of a card.
+        /// </summary>
+        internal static GameObject CopyLook(CardView source, int sortingOrder, List<(SpriteRenderer renderer, float alpha)> sprites)
+        {
+            // Copied under an inactive parent, so none of the card's own scripts ever wake up.
+            var holder = new GameObject("Card Look");
+            holder.SetActive(false);
+            var copy = Instantiate(source.gameObject, holder.transform);
+            // Scripts first: the card's script needs its collider, so the collider can only go after it.
+            foreach (var behaviour in copy.GetComponentsInChildren<MonoBehaviour>(true))
+                DestroyImmediate(behaviour);
+            foreach (var collider in copy.GetComponentsInChildren<Collider2D>(true))
+                DestroyImmediate(collider);
+            copy.SetActive(false);
+            copy.transform.SetParent(null, true);
+            Destroy(holder);
+            var sorting = copy.GetComponent<SortingGroup>();
+            if (sorting != null) sorting.sortingOrder = sortingOrder;
+            sprites.Clear();
+            foreach (var sprite in copy.GetComponentsInChildren<SpriteRenderer>(true))
+                sprites.Add((sprite, sprite.color.a));
+            return copy;
         }
 
         private void Animate()

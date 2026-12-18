@@ -104,6 +104,10 @@ namespace Jam.View
         private bool patienceStaged;
         private float stagedPatience;
         private PatienceLevel stagedLevel;
+        private float stagedFlash;
+        private float stagedLossFrom = -1f;
+        private float stagedLossFall;
+        private SpriteMaskInteraction lossMask;
         internal BoxCollider2D Hitbox { get; private set; }
 
         public void Bind(User user)
@@ -127,7 +131,11 @@ namespace Jam.View
             Hitbox.size = config.cardSize;
             sorting = GetComponent<SortingGroup>();
             targetOutlineScale = targetOutline.transform.localScale;
-            if (patienceLoss != null) patienceLoss.enabled = false;
+            if (patienceLoss != null)
+            {
+                patienceLoss.enabled = false;
+                lossMask = patienceLoss.maskInteraction;
+            }
             if (lockedTint != null) lockedTint.enabled = false;
             patienceFullSize = patienceFill.drawMode == SpriteDrawMode.Simple ? Vector2.one : patienceFill.size;
         }
@@ -153,13 +161,13 @@ namespace Jam.View
                 shownPatience = stagedPatience;
                 refillTime = lossTime = float.PositiveInfinity;
                 SetPatience(shownPatience);
-                if (patienceLoss != null) patienceLoss.enabled = false;
+                StagedLoss();
             }
             else
                 UpdatePatience(User.Patience01, Time.deltaTime);
             var level = patienceStaged ? stagedLevel : User.PatienceLevel;
-            patienceFill.color = level == PatienceLevel.Low ? patienceLow
-                : level == PatienceLevel.Mid ? patienceMid : patienceHigh;
+            patienceFill.color = Color.Lerp(level == PatienceLevel.Low ? patienceLow
+                : level == PatienceLevel.Mid ? patienceMid : patienceHigh, Color.white, patienceStaged ? stagedFlash : 0f);
             UpdateWarning(User.Patience01);
             UpdateLockedTint(Time.deltaTime);
             if (displayedTraitCount == User.Traits.Count) return;
@@ -209,6 +217,7 @@ namespace Jam.View
         private void UpdateLoss(float target, float deltaTime)
         {
             if (patienceLoss == null) return;
+            patienceLoss.maskInteraction = lossMask;
             if (lossTime >= lossFlashSeconds || lossFrom <= target)
             {
                 patienceLoss.enabled = false;
@@ -267,11 +276,43 @@ namespace Jam.View
         /// Draws the patience bar as the tutorial stages it (how full, 0 to 1, and at which level)
         /// instead of as the user has it; null hands the bar back to the user.
         /// </summary>
-        internal void StagePatience(float? fraction, PatienceLevel level = PatienceLevel.High)
+        /// <param name="flash">How far the bar's colour is washed to white, 0 to 1: a flash as its level changes.</param>
+        internal void StagePatience(float? fraction, PatienceLevel level = PatienceLevel.High, float flash = 0f)
         {
             patienceStaged = fraction.HasValue;
             stagedPatience = Mathf.Clamp01(fraction ?? 0f);
             stagedLevel = level;
+            stagedFlash = Mathf.Clamp01(flash);
+            if (!patienceStaged) stagedLossFrom = -1f;
+        }
+
+        /// <summary>
+        /// While the bar is staged: the piece between the staged patience and <paramref name="from"/>
+        /// breaks off and falls away as <paramref name="fall"/> goes 0 to 1 (a bad match's lost
+        /// seconds, acted out by the tutorial). A negative from shows none.
+        /// </summary>
+        internal void StagePatienceLoss(float from, float fall)
+        {
+            stagedLossFrom = from;
+            stagedLossFall = Mathf.Clamp01(fall);
+        }
+
+        private void StagedLoss()
+        {
+            if (patienceLoss == null) return;
+            bool show = stagedLossFrom > stagedPatience && stagedLossFall < 1f;
+            patienceLoss.enabled = show;
+            // Out of the bar's mask while it falls, so it can leave the bar.
+            patienceLoss.maskInteraction = show ? SpriteMaskInteraction.None : lossMask;
+            if (!show) return;
+            PlaceSegment(patienceLoss, stagedPatience, stagedLossFrom);
+            float height = patienceFill.drawMode == SpriteDrawMode.Simple ? 1f : patienceFullSize.y;
+            float fall = stagedLossFall;
+            patienceLoss.transform.localPosition += new Vector3(0f, -fall * fall * height * 4f, 0f);
+            patienceLoss.transform.localRotation = Quaternion.Euler(0f, 0f, -fall * 25f);
+            var colour = patienceLoss.color;
+            colour.a = 1f - fall * fall;
+            patienceLoss.color = colour;
         }
 
         /// <summary>
@@ -355,6 +396,7 @@ namespace Jam.View
         {
             if (patienceFromRight) (from, to) = (1f - to, 1f - from);
             float length = to - from, middle = (from + to) * 0.5f - 0.5f;
+            piece.transform.localRotation = Quaternion.identity;
             if (piece.drawMode == SpriteDrawMode.Simple)
             {
                 piece.transform.localScale = new Vector3(length, 1f, 1f);

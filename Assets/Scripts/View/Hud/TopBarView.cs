@@ -54,7 +54,7 @@ namespace Jam.View
         [SerializeField] CanvasGroup starsGroup;
         [Tooltip("Fades the money pill. Falls back to a CanvasGroup on the money pill.")]
         [SerializeField] CanvasGroup moneyGroup;
-        [Tooltip("Opacity of a pill the tutorial isn't talking about while Cupid talks.")]
+        [Tooltip("Opacity of a pill the tutorial's moment isn't about.")]
         [SerializeField, Range(0, 1)] float dimmedAlpha = 0.3f;
         [SerializeField, Min(0.01f)] float fadeSeconds = 0.3f;
 
@@ -63,7 +63,9 @@ namespace Jam.View
         float lastReputation;
         float shownFraction;
         float shownMoney;
-        float pulse;
+        float pulse, moneyPulse;
+        float? heldReputation;
+        double? heldMoney;
 
         /// <summary>The tutorial hides money until it introduces it; the pill fades in when shown.</summary>
         public void SetMoneyVisible(bool visible, bool instant = false)
@@ -72,12 +74,45 @@ namespace Jam.View
             if (instant && moneyGroup != null) moneyGroup.alpha = visible ? 1f : 0f;
         }
 
-        /// <summary>Dims the pills Cupid isn't talking about.</summary>
+        /// <summary>Dims the pills the tutorial's moment isn't about.</summary>
         public void SetDimmed(bool stars, bool money)
         {
             dimStars = stars;
             dimMoney = money;
         }
+
+        /// <summary>
+        /// The tutorial shows the stars at this reputation, and the bar at this money, until its star
+        /// or bill reaches the pill; null shows the run's own. Letting go swells the pill as it changes.
+        /// </summary>
+        internal void Hold(float? reputation, double? money)
+        {
+            heldReputation = reputation;
+            if (heldMoney.HasValue && !money.HasValue) moneyPulse = 1f;
+            heldMoney = money;
+        }
+
+        /// <summary>Swells a pill once, as reputation changing does: the tutorial pointing at it.</summary>
+        internal void Pulse(bool stars, bool money)
+        {
+            if (stars) pulse = 1f;
+            if (money) moneyPulse = 1f;
+        }
+
+        /// <summary>Where on the screen the star holding this much reputation (0–1) is: the one a gain fills or a loss empties.</summary>
+        internal Vector3 StarScreenPosition(float reputation01)
+        {
+            var rect = starsFill.rectTransform;
+            var corners = new Vector3[4];
+            rect.GetWorldCorners(corners);
+            int star = Mathf.Clamp(Mathf.CeilToInt(Mathf.Clamp01(reputation01) * starCount - 0.001f) - 1, 0, starCount - 1);
+            float pitch = starCount > 1 ? (1f - starWidth) / (starCount - 1) : 0f;
+            float x = star * pitch + starWidth * 0.5f;
+            return Vector3.Lerp(Vector3.Lerp(corners[0], corners[3], x), Vector3.Lerp(corners[1], corners[2], x), 0.5f);
+        }
+
+        /// <summary>Where on the screen the money pill is.</summary>
+        internal Vector3 MoneyScreenPosition() => moneyPill.position;
 
         public void Bind(GameState state)
         {
@@ -91,9 +126,9 @@ namespace Jam.View
         public void Show(GameState state, float? goal = null)
         {
             var delta = Time.unscaledDeltaTime;
-            ShowMoney(state.Money, goal, delta);
+            ShowMoney(heldMoney ?? state.Money, goal, delta);
 
-            var reputation = state.Reputation;
+            var reputation = heldReputation ?? state.Reputation;
             if (reputation != lastReputation)
             {
                 pulse = 1f;
@@ -103,6 +138,7 @@ namespace Jam.View
             shownFraction = Mathf.MoveTowards(shownFraction, reputation / state.MaxReputation, delta / fillSeconds);
             starsFill.fillAmount = StarsFill(shownFraction);
             pulse = Mathf.MoveTowards(pulse, 0f, delta / pulseSeconds);
+            moneyPulse = Mathf.MoveTowards(moneyPulse, 0f, delta / pulseSeconds);
         }
 
         void ShowMoney(double amount, float? goal, float delta)
@@ -139,7 +175,7 @@ namespace Jam.View
             if (board == null || view == null) return;
 
             Place(starsPill, board.StarsPillAnchor, Vector2.Lerp(Vector2.one, pulseScale, pulse));
-            Place(moneyPill, board.MoneyPillAnchor, Vector2.one);
+            Place(moneyPill, board.MoneyPillAnchor, Vector2.Lerp(Vector2.one, pulseScale, moneyPulse));
 
             if (starsGroup == null && starsPill != null) starsGroup = starsPill.GetComponent<CanvasGroup>();
             if (moneyGroup == null && moneyPill != null) moneyGroup = moneyPill.GetComponent<CanvasGroup>();

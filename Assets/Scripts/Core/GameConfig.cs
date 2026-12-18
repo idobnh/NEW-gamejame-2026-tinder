@@ -125,16 +125,21 @@ namespace Jam.Core
         [Min(1)] public float adaptiveSpawnMaxMultiplier = 3f;
 
         [Header("Tutorial")]
-        [Tooltip("Patience of the customer the tutorial's patience scene shows running out, in seconds.")]
+        [Tooltip("Patience of the customer the tutorial's last board shows walking out, in seconds.")]
         [Min(1)] public float tutorialPatienceSeconds = 8f;
 
-        [Tooltip("Seconds between the moment Cupid has something to say and the freeze that brings him in. " +
-                 "0 freezes the moment itself.")]
+        [Tooltip("How full that customer's bar is when they arrive (0–1), so the wait is short.")]
+        [Range(0.05f, 1)] public float tutorialWalkOutPatience = 0.6f;
+
+        [Tooltip("How full the bars of the tutorial's two partial-match boards start (0–1), so the match's refill shows.")]
+        [Range(0.05f, 1)] public float tutorialPartialPatience = 0.5f;
+
+        [Tooltip("Seconds between a tutorial match (or walk-out) and the freeze that shows why. 0 freezes the moment itself.")]
         [Min(0)] public float cupidDelaySeconds = 0f;
-        [Tooltip("Seconds the first customer with more than one shape is on the board before Cupid explains them, " +
+        [Tooltip("Seconds the first customer with more than one shape is on the board before their moment, " +
                  "so their card has popped in.")]
         [Min(0)] public float tutorialArrivalDelaySeconds = 0.8f;
-        [Tooltip("Seconds between the end of the partial-match scene's chat and the next scene.")]
+        [Tooltip("Seconds between the end of the first partial-match board's chat and the next board.")]
         [Min(0)] public float tutorialAfterChatSeconds = 0.6f;
 
         [Header("Pause")]

@@ -1,42 +1,35 @@
-using System;
 using System.Collections.Generic;
-using System.Text.RegularExpressions;
 using Jam.Core;
-using TMPro;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.UI;
 
 namespace Jam.View
 {
     /// <summary>
-    /// Shows the tutorial (GameManager.Tutorial). Hides the patience bars until the tutorial
-    /// introduces them, and money until the partial-match scene. When Cupid has something to say,
-    /// the moment freezes: time slows to a stop with a soft flash, the board dims, and the cards he
-    /// talks about glide to the right half of the screen, side by side and whole, with the scene's
-    /// icon (a star, money, a cross) above them. Cupid slides in on the
-    /// left, and the HUD pill he isn't talking about dims. A click (after a short reading delay) glides the cards
-    /// back to where they were, time picks up again, and the run goes on. On the Tutorial prefab,
-    /// placed in Game.unity.
+    /// Shows the tutorial (GameManager.Tutorial), "Cupid's ladder", without a word. Hides the patience
+    /// bars and the money until the ladder brings them in. When the tutorial holds the run
+    /// (Tutorial.Showing), the moment freezes: time slows to a stop with a soft flash, the board dims,
+    /// and the cards it is about glide to the right half of the screen and grow. Under them a
+    /// pictogram equation (MatchPictogram) builds up piece by piece: colour = or ≠, shapes = or ≠,
+    /// an arrow, and the outcome. A partial match then acts out its cost on the cards' own bars (they
+    /// fill up, then drop to orange with a ▼); a bad match's lost seconds break off the bars and fall.
+    /// Cupid, on the left, reacts with an emoji in a speech bubble and a croak. A click (after a short
+    /// pause) sends a gained star or bill flying into its HUD pill, which only then fills, glides the
+    /// cards back, and time picks up again. A walk-out runs the other way: a star leaves the stars pill
+    /// and breaks under the card. Cupid's introduction, on the empty board, has his frog hand point at
+    /// the two pills in turn while his bubble shows a star, then a bill. After a few seconds of waiting,
+    /// a tapping frog hand shows that a click moves on. On the Tutorial prefab, placed in Game.unity.
     /// </summary>
-    // After the board and drag code, so the click that dismisses Cupid can't also pick up a card.
+    // After the board and drag code, so the click that moves on can't also pick up a card.
     [DefaultExecutionOrder(200)]
     public sealed class TutorialView : MonoBehaviour
     {
-        private enum Phase { Idle, Freezing, GlidingOut, Talking, GlidingBack, Resuming }
-
-        /// <summary>A word Cupid's lines colour, with a small icon after it.</summary>
-        [Serializable]
-        private struct Keyword
-        {
-            [Tooltip("Matched as a whole word, any case; \"money\" also matches \"Money\" but not \"moneybags\".")]
-            public string word;
-            public Color colour;
-            [Tooltip("Name of a sprite in the line's TMP sprite asset, shown after the word; empty for none.")]
-            public string icon;
-        }
+        private enum Phase { Idle, Freezing, GlidingOut, Showing, GlidingBack, Resuming }
 
         private struct ShownCard
         {
+            public Transform Root;
             public CardView Card;
             public Vector3 Home;
             public Vector3 HomeScale;
@@ -50,175 +43,172 @@ namespace Jam.View
         [SerializeField] private BoardView board;
         [Tooltip("Falls back to the TopBarView in the scene when empty.")]
         [SerializeField] private TopBarView topBar;
+        [SerializeField] private MatchPictogram pictogram;
 
         [Header("Freeze")]
-        [Tooltip("Seconds time takes to slow to a stop when Cupid steps in.")]
+        [Tooltip("Seconds time takes to slow to a stop when the tutorial steps in.")]
         [SerializeField, Min(0.01f)] private float freezeSeconds = 0.35f;
         [Tooltip("A soft full-screen flash as time stops.")]
         [SerializeField] private Image flash;
         [SerializeField, Range(0, 1)] private float flashAlpha = 0.35f;
         [SerializeField, Min(0.01f)] private float flashSeconds = 0.5f;
-        [Tooltip("Seconds time takes to get back to full speed after Cupid.")]
+        [Tooltip("Seconds time takes to get back to full speed afterwards.")]
         [SerializeField, Min(0.01f)] private float resumeSeconds = 0.3f;
         [Tooltip("Seconds after time is back to full speed before the run goes on, so exits that were frozen finish first.")]
         [SerializeField, Min(0)] private float settleSeconds = 0.35f;
 
         [Header("Dimmer")]
-        [Tooltip("Covers the camera's view while Cupid talks. Keep its sorting order below CardView's Spotlight Sorting Order.")]
+        [Tooltip("Covers the camera's view while the run is held. Keep its sorting order below CardView's Spotlight Sorting Order.")]
         [SerializeField] private SpriteRenderer dimmer;
         [SerializeField, Range(0, 1)] private float dimAlpha = 0.82f;
+        [Tooltip("The lighter dim of the short multi-shape moment in normal play.")]
+        [SerializeField, Range(0, 1)] private float lightDimAlpha = 0.6f;
         [SerializeField, Min(0.01f)] private float dimFadeSeconds = 0.3f;
 
         [Header("Cards on show")]
-        [Tooltip("Middle of the cards Cupid talks about, as a point on the screen (0–1): the right half.")]
-        [SerializeField] private Vector2 showAt = new Vector2(0.75f, 0.44f);
+        [Tooltip("Middle of the cards on show, as a point on the screen (0–1): the right half, high enough for the equation under them.")]
+        [SerializeField] private Vector2 showAt = new Vector2(0.75f, 0.63f);
         [Tooltip("Height of a card on show, as a share of the screen's height, unless the row needs to be smaller to fit.")]
-        [SerializeField, Range(0.1f, 0.9f)] private float showHeight = 0.42f;
-        [Tooltip("Space between cards on show, as a share of the screen's height.")]
-        [SerializeField, Range(0, 0.5f)] private float showGap = 0.05f;
+        [SerializeField, Range(0.1f, 0.9f)] private float showHeight = 0.34f;
+        [Tooltip("Space between the two cards on show, as a share of the screen's height: room for the = or ≠ between them.")]
+        [SerializeField, Range(0, 0.5f)] private float showGap = 0.17f;
         [Tooltip("The most width the row of cards on show takes, as a share of the screen's width.")]
-        [SerializeField, Range(0.1f, 1f)] private float showWidth = 0.44f;
-
-        [Header("Icon on show")]
-        [Tooltip("Shown above the cards for each line; empty for none. The match effects' popups, held still.")]
-        [SerializeField] private Popup perfectMatchIcon;
-        [SerializeField] private Popup partialMatchIcon;
-        [SerializeField] private Popup churnIcon;
-        [SerializeField] private Popup badMatchIcon;
-        [Tooltip("Size of the icon, compared with the popup's size next to a card of normal size.")]
-        [SerializeField, Min(0)] private float iconScale = 1f;
-        [Tooltip("Space between the top of the cards and the icon's middle, as a share of the screen's height.")]
-        [SerializeField] private float iconGap = 0.12f;
+        [SerializeField, Range(0.1f, 1f)] private float showWidth = 0.46f;
         [Tooltip("Seconds the cards take to glide over, and back.")]
         [SerializeField, Min(0.01f)] private float glideSeconds = 0.5f;
+        [Tooltip("How see-through the twin of the first multi-shape customer is.")]
+        [SerializeField, Range(0, 1)] private float twinAlpha = 0.7f;
 
-        [Header("Patience lesson")]
-        [Tooltip("While Cupid explains the patience bar, the bars of the cards on show run down and fill back up " +
-                 "orange, as the date did to them. Seconds into his line before they start to run down.")]
-        [SerializeField, Min(0)] private float demoDelay = 0.2f;
-        [Tooltip("Seconds the bars take to run down.")]
-        [SerializeField, Min(0.01f)] private float demoDrainSeconds = 1.2f;
-        [Tooltip("How full the bars are at their lowest.")]
-        [SerializeField, Range(0, 1)] private float demoLowest = 0.25f;
-        [Tooltip("Seconds the bars stay at their lowest.")]
-        [SerializeField, Min(0)] private float demoHoldSeconds = 0.25f;
-        [Tooltip("Seconds the bars take to fill back up, now orange.")]
-        [SerializeField, Min(0.01f)] private float demoRefillSeconds = 0.5f;
+        [Header("Acting it out")]
+        [Tooltip("Partial match, after the outcome pops in: the bars fill up from where they were (seconds), hold, " +
+                 "then drop a level (orange) with a flash and a ▼ beside each bar.")]
+        [SerializeField, Min(0.01f)] private float refillSeconds = 0.45f;
+        [SerializeField, Min(0)] private float refillHoldSeconds = 0.2f;
+        [SerializeField, Min(0.01f)] private float levelDropSeconds = 0.4f;
+        [Tooltip("Height of the ▼ beside a bar, as a share of the screen's height.")]
+        [SerializeField] private float chevronSize = 0.045f;
+        [Tooltip("Bad match: seconds the lost piece of each bar takes to break off and fall, starting this long before the outcome is in.")]
+        [SerializeField, Min(0.01f)] private float lossFallSeconds = 0.7f;
+        [SerializeField, Min(0)] private float lossLead = 0.15f;
+        [Tooltip("Walk-out: seconds the star takes from the stars pill down to the equation, and to break once there.")]
+        [SerializeField, Min(0.01f)] private float starFallSeconds = 0.7f;
+        [SerializeField, Min(0.01f)] private float starBreakSeconds = 0.25f;
+        [Tooltip("Seconds a gained star or bill takes to fly into its pill, and how high its path arcs (share of the screen's height).")]
+        [SerializeField, Min(0.01f)] private float flightSeconds = 0.55f;
+        [SerializeField] private float flightArc = 0.12f;
+
+        [Header("Moving on")]
+        [Tooltip("Seconds after everything is shown before a click moves on.")]
+        [SerializeField, Min(0)] private float continueDelay = 0.6f;
+        [Tooltip("Seconds after everything is shown before the tapping hand appears, if the player hasn't clicked.")]
+        [SerializeField, Min(0)] private float tapHintAfter = 2.5f;
+        [Tooltip("A frog hand that taps, in the corner: a click moves on.")]
+        [SerializeField] private RectTransform tapHint;
+        [Tooltip("Seconds of the tap's loop, and how far it presses down (canvas units).")]
+        [SerializeField, Min(0.1f)] private float tapCycleSeconds = 0.9f;
+        [SerializeField] private float tapPress = 14f;
+        [Tooltip("The multi-shape moment moves on by itself this long after it is shown (a click is quicker).")]
+        [SerializeField, Min(0)] private float multiShapeHoldSeconds = 1f;
+        [Tooltip("How much faster the multi-shape moment's equation builds than the ladder's.")]
+        [SerializeField, Min(0.1f)] private float multiShapeSpeed = 1.6f;
 
         [Header("Cupid")]
-        [Tooltip("Cupid and his line, in the left half of the screen.")]
+        [Tooltip("Cupid, his speech bubble and his hand, in the left half of the screen.")]
         [SerializeField] private CanvasGroup dialogue;
         [SerializeField] private RectTransform cupid;
-        [SerializeField] private TMP_Text lineText;
+        [SerializeField] private RectTransform bubble;
+        [SerializeField] private Image bubbleIcon;
         [Tooltip("How far Cupid slides in from the left, in canvas units.")]
         [SerializeField] private float cupidSlide = 420f;
-        [Tooltip("Seconds Cupid takes to slide in. His line starts being written halfway through.")]
-        [SerializeField, Min(0.01f)] private float dialogueInSeconds = 0.4f;
-        [Tooltip("Seconds Cupid and his line take to fade away.")]
+        [SerializeField, Min(0.01f)] private float dialogueInSeconds = 0.35f;
         [SerializeField, Min(0.01f)] private float dialogueOutSeconds = 0.2f;
-        [Tooltip("How fast Cupid's line is written, in letters per second. 0 shows it all at once.")]
-        [SerializeField, Min(0)] private float lettersPerSecond = 22f;
-        [Tooltip("Seconds the writing stops after a full stop, ! or ?, and after a comma, so Cupid speaks in phrases.")]
-        [SerializeField, Min(0)] private float sentencePause = 0.3f;
-        [SerializeField, Min(0)] private float commaPause = 0.12f;
-        [Tooltip("A click while the line is still being written shows the rest of it at once.")]
-        [SerializeField] private bool clickFinishesLine = true;
-        [Tooltip("Breaks each sentence of a line into lines of about the same length, instead of filling each " +
-                 "line and leaving a word or two alone on the last. Same number of lines either way.")]
-        [SerializeField] private bool balanceLines = true;
-        [Tooltip("Seconds after the whole line is written before a click moves on, so the player reads it first.")]
-        [SerializeField, Min(0)] private float continueDelay = 1.2f;
-
-        [Header("Cupid's voice")]
-        [Tooltip("Cupid makes a short talking sound as his line is written: one for every this many letters, and one " +
-                 "at the start of each phrase. Spaces, punctuation and icons make none. 0 for a silent Cupid. " +
-                 "The sounds, their volume and their pitch are on the Audio prefab (Cupid Talk).")]
-        [SerializeField, Min(0)] private int lettersPerSound = 2;
-
-        [Header("Words")]
-        [Tooltip("Words coloured in Cupid's lines, each with a small icon after it.")]
-        [SerializeField] private Keyword[] keywords =
-        {
-            new Keyword { word = "money", colour = new Color32(0x7C, 0xE0, 0x8E, 255), icon = "money" },
-            new Keyword { word = "rating", colour = new Color32(0xFF, 0xC9, 0x3C, 255), icon = "rating" },
-        };
-        [Tooltip("Space between a word and its icon, in ems.")]
-        [SerializeField] private float iconSpace = 0.12f;
-
-        [Header("Lines")]
-        [Tooltip("Cupid introduces himself before the first scene, on an empty board.")]
-        [TextArea(2, 4)] [SerializeField] private string introLine =
-            "Welcome! I'm Cupid, the boss around here.\nAnd in this dating app, there are only two things we care about...";
-        [Tooltip("Revealed on its own, bigger, by the first click after the intro line.")]
-        [SerializeField] private string introPunchline = "RATING AND MONEY!";
-        [Tooltip("Size of the punchline, compared with the rest of the line, in percent.")]
-        [SerializeField, Min(10)] private float punchlineSize = 130f;
-        [Tooltip("Seconds after the punchline appears before a click moves on.")]
-        [SerializeField, Min(0)] private float punchlineDelay = 0.6f;
-        [Tooltip("How high Cupid hops when he delivers the punchline, in canvas units, and for how long.")]
+        [Tooltip("Seconds after Cupid starts to come in that his bubble pops up with his reaction.")]
+        [SerializeField, Min(0)] private float bubbleAt = 0.25f;
+        [Tooltip("His reaction to each moment: an emoji in his bubble.")]
+        [SerializeField] private Sprite perfectReaction;
+        [SerializeField] private Sprite partialReaction;
+        [SerializeField] private Sprite badReaction;
+        [SerializeField] private Sprite walkOutReaction;
+        [Tooltip("How high Cupid hops (canvas units) and for how long, on a perfect match; half on a partial one.")]
         [SerializeField] private float hopHeight = 40f;
-        [SerializeField, Min(0.01f)] private float hopSeconds = 0.5f;
-        [TextArea(2, 4)] [SerializeField] private string perfectMatchLine =
-            "True love! Same color AND same shape.\nThey leave happy and our rating goes up. It's the only way to win stars back. Sadly.";
-        [TextArea(2, 4)] [SerializeField] private string partialMatchLine =
-            "Same color or same shape. Close enough!\nThat's how we make money and keep them in the app!";
-        [TextArea(2, 4)] [SerializeField] private string churnLine =
-            "Out of patience! That customer walked out, and our rating took a hit.\nKeep them dating, or we lose every star and you're fired!";
-        [Tooltip("Straight after the partial-match line, about the same two cards: their patience bars.")]
-        [TextArea(2, 4)] [SerializeField] private string impatientLine =
-            "That bar is their patience. A so-so date fills it right back up!\n" +
-            "But string them along and it turns orange, then red, and drains faster.";
-        [TextArea(2, 4)] [SerializeField] private string badMatchLine =
-            "Nothing in common? Yikes.\nBad dates burn their patience and make us no money.";
-        [Tooltip("In normal play, about the first customer who arrives with more than one shape.")]
-        [TextArea(2, 4)] [SerializeField] private string multiTraitLine =
-            "More shapes, same rules!\n" +
-            "True love: same color AND all the same shapes.\n" +
-            "Close enough: the same color, or just one shape in common. Still money!";
+        [SerializeField, Min(0.01f)] private float hopSeconds = 0.45f;
+        [Tooltip("On a walk-out he shakes: this far (canvas units), for this long.")]
+        [SerializeField] private float shakeDistance = 14f;
+        [SerializeField, Min(0.01f)] private float shakeSeconds = 0.6f;
+        [Tooltip("On a bad match he sinks and turns away a little (canvas units, degrees).")]
+        [SerializeField] private float droopDistance = 24f;
+        [SerializeField] private float droopDegrees = 8f;
+        [Tooltip("Croaks with each reaction (his talking sound, Audio prefab → Cupid Talk), this far apart in seconds. 0 for a silent Cupid.")]
+        [SerializeField, Min(0)] private int croaks = 3;
+        [SerializeField, Min(0.01f)] private float croakGap = 0.11f;
+
+        [Header("Introduction")]
+        [Tooltip("Cupid's frog hand that points at the HUD pills.")]
+        [SerializeField] private RectTransform pointer;
+        [Tooltip("Shown in his bubble while the hand points at the stars, then at the money.")]
+        [SerializeField] private Sprite starIcon;
+        [SerializeField] private Sprite moneyIcon;
+        [Tooltip("Seconds into the introduction: the hand reaches the stars, then the money, then is done.")]
+        [SerializeField] private float pointStarsAt = 0.9f;
+        [SerializeField] private float pointMoneyAt = 1.8f;
+        [SerializeField] private float pointerDoneAt = 2.4f;
+        [Tooltip("Seconds the hand takes from one place to the next.")]
+        [SerializeField, Min(0.01f)] private float pointerMoveSeconds = 0.4f;
+        [Tooltip("Where the fingertip stops, from the pill's middle, in canvas units.")]
+        [SerializeField] private Vector2 pointerOffset = new Vector2(10f, -40f);
+        [Tooltip("For the introduction Cupid is centred on the screen, this much lower (canvas units), so his hand has room to reach up to the pills.")]
+        [SerializeField] private float introDrop = 170f;
+        [Tooltip("Seconds after the hand is done before the first board comes by itself.")]
+        [SerializeField, Min(0)] private float introAutoSeconds = 2.5f;
 
         private readonly List<ShownCard> shown = new();
         private readonly List<GameObject> hiddenPopups = new();
-        private Popup icon;
-        private Vector3 iconScaleShown;
+        private readonly List<(SpriteRenderer renderer, float alpha)> twinSprites = new();
+        private GameObject twin;
         private Phase phase;
         private float phaseTime;
         private float sinceFreeze = float.PositiveInfinity;
         private Tutorial tutorial;
-        private Vector2 cupidHome;
-        private float written;
-        private float writtenAt;
-        private int letters;
-        private int allLetters;
-        private Vector2 lineHome;
+        private TutorialMoment moment;
+        private Vector2 cupidHome, bubbleHome;
         private Vector2 columnAnchorMin, columnAnchorMax, columnPosition;
-        private bool autoSizeLine;
-        private bool punchlinePending;
-        private float readingDelay;
-        private float pauseLeft;
-        private float hopAt = float.NegativeInfinity;
+        private Vector2 tapHome;
         private float dim;
-        private float demoTime;
-        private bool demoOver;
-        private int lettersUntilSound;
-        private int talkedOnFrame = -1;
+        private float readyAt;
+        private float actAt;
+        private int croaksLeft;
+        private float nextCroak;
+        private bool flying;
+        private Vector3 flightFrom;
+        private float? heldReputation;
+        private double? heldMoney;
+        private bool introMoney;
+        private bool starLanded;
+        private float unit;
+        private float lastPhaseTime;
+
+        /// <summary>
+        /// Real time since the last frame, at most a tenth of a second: a hitch, or a browser tab that
+        /// was in the background, doesn't skip the moment it is showing.
+        /// </summary>
+        private static float Step => Mathf.Min(Time.unscaledDeltaTime, 0.1f);
 
         private void Awake()
         {
             if (cupid != null) cupidHome = cupid.anchoredPosition;
+            if (bubble != null) bubbleHome = bubble.anchoredPosition;
+            if (tapHint != null) tapHome = tapHint.anchoredPosition;
             if (dialogue != null)
             {
                 var column = (RectTransform)dialogue.transform;
                 columnAnchorMin = column.anchorMin;
                 columnAnchorMax = column.anchorMax;
                 columnPosition = column.anchoredPosition;
+                dialogue.gameObject.SetActive(false);
             }
-            if (lineText != null)
-            {
-                lineHome = lineText.rectTransform.anchoredPosition;
-                autoSizeLine = lineText.enableAutoSizing;
-            }
-            if (dialogue != null) dialogue.gameObject.SetActive(false);
             if (dimmer != null) dimmer.enabled = false;
+            SetActive(pointer, false);
+            SetActive(tapHint, false);
             SetFlash(0f);
         }
 
@@ -231,40 +221,22 @@ namespace Jam.View
             if (topBar == null) topBar = FindAnyObjectByType<TopBarView>(FindObjectsInactive.Include);
             if (manager == null || board == null) return;
 
-            // A new run, or the tutorial turned off mid-sentence: put everything back at once.
+            // A new run, or the tutorial turned off mid-moment: put everything back at once.
             bool newRun = manager.Tutorial != tutorial;
-            if (newRun || (phase != Phase.Idle && (tutorial == null || !tutorial.IsSpeaking)))
+            if (newRun || (phase != Phase.Idle && (tutorial == null || !tutorial.IsShowing)))
                 Abort();
             tutorial = manager.Tutorial;
-            if (newRun)
-            {
-                demoTime = 0f;
-                demoOver = false;
-            }
 
             bool showPatience = tutorial == null || tutorial.ShowPatience;
-            float? stagedPatience = StagedPatience(out var stagedLevel);
             foreach (var card in board.Cards)
-            {
                 card.SetPatienceVisible(showPatience);
-                card.StagePatience(stagedPatience, stagedLevel);
-            }
-            if (topBar != null) topBar.SetMoneyVisible(tutorial == null || tutorial.ShowMoney, instant: newRun);
+            if (topBar != null) topBar.SetMoneyVisible(tutorial == null || tutorial.ShowMoney || introMoney, instant: newRun);
 
-            if (phase == Phase.Idle && tutorial != null && tutorial.IsSpeaking)
-            {
-                // Nothing happened to freeze before the introduction: it just opens dimmed.
-                if (tutorial.Speaking == CupidLine.Intro)
-                {
-                    Time.timeScale = 0f;
-                    LayOutShownCards();
-                    Enter(Phase.GlidingOut);
-                }
-                else
-                    Enter(Phase.Freezing);
-            }
-            phaseTime += Time.unscaledDeltaTime;
-            sinceFreeze += Time.unscaledDeltaTime;
+            if (phase == Phase.Idle && tutorial != null && tutorial.IsShowing)
+                Begin();
+            lastPhaseTime = phaseTime;
+            phaseTime += Step;
+            sinceFreeze += Step;
 
             switch (phase)
             {
@@ -278,51 +250,17 @@ namespace Jam.View
 
                 case Phase.GlidingOut:
                     Glide(Ease.InOutSine(Mathf.Clamp01(phaseTime / glideSeconds)));
-                    ShowIcon(Mathf.Clamp01(phaseTime / glideSeconds), 1f);
                     if (phaseTime < glideSeconds) break;
-                    ShowDialogue();
-                    Enter(Phase.Talking);
+                    StartShowing();
                     break;
 
-                case Phase.Talking:
-                    // Held in place: the board would otherwise keep big cards inside its edges.
+                case Phase.Showing:
                     Glide(1f);
-                    AnimateDialogueIn(Mathf.Clamp01(phaseTime / dialogueInSeconds));
-                    bool click = PointerInput.WasPressedThisFrame;
-                    if (!IsLineWritten)
-                    {
-                        // Written letter by letter once Cupid is half in.
-                        if (phaseTime >= dialogueInSeconds * 0.5f)
-                            Write(Time.unscaledDeltaTime);
-                        if (click && clickFinishesLine && phaseTime >= dialogueInSeconds)
-                            written = letters;
-                        if (lineText != null) lineText.maxVisibleCharacters = Mathf.Min(letters, Mathf.FloorToInt(written));
-                        if (IsLineWritten) writtenAt = Time.unscaledTime;
-                    }
-                    else if (click && Time.unscaledTime - writtenAt >= readingDelay && !IsDemoPlaying)
-                    {
-                        if (punchlinePending) RevealPunchline();
-                        else if (tutorial.HasMoreToSay)
-                        {
-                            // The next lesson is about the same cards: they stay, only his line changes.
-                            tutorial.Dismiss();
-                            WriteLine();
-                        }
-                        else Enter(Phase.GlidingBack);
-                    }
+                    Show(phaseTime);
                     break;
 
                 case Phase.GlidingBack:
-                    if (dialogue != null)
-                    {
-                        dialogue.alpha = 1f - Mathf.Clamp01(phaseTime / dialogueOutSeconds);
-                        if (dialogue.alpha <= 0f) dialogue.gameObject.SetActive(false);
-                    }
-                    Glide(1f - Ease.InOutSine(Mathf.Clamp01(phaseTime / glideSeconds)));
-                    ShowIcon(1f, 1f - Mathf.Clamp01(phaseTime / dialogueOutSeconds));
-                    if (phaseTime < glideSeconds) break;
-                    ReleaseShownCards();
-                    Enter(Phase.Resuming);
+                    GlideBack(phaseTime);
                     break;
 
                 case Phase.Resuming:
@@ -330,15 +268,14 @@ namespace Jam.View
                     if (phaseTime < resumeSeconds + settleSeconds) break;
                     Time.timeScale = 1f;
                     Enter(Phase.Idle);
-                    tutorial.Dismiss();
+                    moment = TutorialMoment.None;
+                    tutorial?.Dismiss();
                     break;
             }
 
-            // The pills Cupid isn't talking about dim while he talks.
-            var focus = phase is Phase.GlidingOut or Phase.Talking && tutorial != null ? tutorial.Focus : TutorialFocus.None;
-            if (topBar != null)
-                topBar.SetDimmed(focus != TutorialFocus.None && (focus & TutorialFocus.Reputation) == 0,
-                                 focus != TutorialFocus.None && (focus & TutorialFocus.Money) == 0);
+            StageBars();
+            if (topBar != null) topBar.Hold(heldReputation, heldMoney);
+            Croak();
         }
 
         private void LateUpdate()
@@ -346,13 +283,13 @@ namespace Jam.View
             SetFlash(sinceFreeze < flashSeconds ? flashAlpha * FlashCurve(sinceFreeze / flashSeconds) : 0f);
 
             if (dimmer == null) return;
-            bool dimmed = phase is Phase.Freezing or Phase.GlidingOut or Phase.Talking or Phase.GlidingBack;
+            bool dimmed = phase is Phase.Freezing or Phase.GlidingOut or Phase.Showing or Phase.GlidingBack;
             dim = Mathf.MoveTowards(dim, dimmed ? 1f : 0f, Time.unscaledDeltaTime / dimFadeSeconds);
             dimmer.enabled = dim > 0f;
             if (!dimmer.enabled) return;
 
             var colour = dimmer.color;
-            colour.a = dimAlpha * dim;
+            colour.a = (moment == TutorialMoment.MultiShape ? lightDimAlpha : dimAlpha) * dim;
             dimmer.color = colour;
 
             // Cover the whole view, whatever the board's size and the window's shape.
@@ -365,31 +302,22 @@ namespace Jam.View
             dimmer.transform.localScale = new Vector3(height * view.aspect / size.x, height / size.y, 1f);
         }
 
-        private bool IsDemoPlaying => tutorial != null && tutorial.Speaking == CupidLine.Impatient && !demoOver;
-
-        /// <summary>
-        /// How full the tutorial draws the patience bars, and at which level; null when the cards
-        /// draw their own. In the partial-match scene nothing drains, so the match's refill wouldn't
-        /// show: the bars stay green and full until Cupid's patience lesson, where they run down and
-        /// fill back up orange. That is how the match left them, so the cards then take over unseen.
-        /// </summary>
-        private float? StagedPatience(out PatienceLevel level)
+        /// <summary>The tutorial has just started holding the run: freeze, or for the introduction just open dimmed.</summary>
+        private void Begin()
         {
-            level = PatienceLevel.High;
-            if (tutorial == null || tutorial.Current != Tutorial.Scene.PartialMatch || demoOver) return null;
-            if (tutorial.Speaking != CupidLine.Impatient || phase != Phase.Talking) return 1f;
-
-            demoTime += Time.unscaledDeltaTime;
-            float refillAt = demoDelay + demoDrainSeconds + demoHoldSeconds;
-            if (demoTime >= refillAt + demoRefillSeconds)
+            moment = tutorial.Showing;
+            heldReputation = moment is TutorialMoment.PerfectMatch or TutorialMoment.WalkOut ? tutorial.ReputationBefore : null;
+            heldMoney = moment == TutorialMoment.PartialMatch ? tutorial.MoneyBefore : null;
+            starLanded = false;
+            if (moment == TutorialMoment.Intro)
             {
-                demoOver = true;
-                return null;
+                // Nothing happened to freeze: it just opens dimmed, on the empty board.
+                Time.timeScale = 0f;
+                LayOutShownCards();
+                Enter(Phase.GlidingOut);
             }
-            if (demoTime < refillAt)
-                return Mathf.Lerp(1f, demoLowest, Mathf.Clamp01((demoTime - demoDelay) / demoDrainSeconds));
-            level = PatienceLevel.Mid;
-            return Mathf.Lerp(demoLowest, 1f, Ease.OutQuad((demoTime - refillAt) / demoRefillSeconds));
+            else
+                Enter(Phase.Freezing);
         }
 
         private void Enter(Phase next)
@@ -397,6 +325,325 @@ namespace Jam.View
             phase = next;
             phaseTime = 0f;
             if (next == Phase.Freezing) sinceFreeze = 0f;
+        }
+
+        /// <summary>The cards are in place: Cupid comes in and the equation starts to build.</summary>
+        private void StartShowing()
+        {
+            Enter(Phase.Showing);
+            ShowDialogue();
+            croaksLeft = croaks;
+            nextCroak = bubbleAt;
+            readyAt = 0f;
+            if (moment == TutorialMoment.Intro)
+            {
+                readyAt = pointerDoneAt;
+                return;
+            }
+
+            var cards = new List<ShownCard>(shown);
+            if (cards.Count == 0 || pictogram == null) return;
+            var view = Camera.main;
+            unit = view.orthographicSize * 2f;
+            float bottom = cards[0].Target.y - board.Config.cardSize.y * 0.5f * cards[0].TargetScale.y;
+            var users = tutorial.Spotlight;
+            User a = users.Count > 0 ? users[0] : null;
+            User b = moment == TutorialMoment.MultiShape ? a : users.Count > 1 ? users[1] : null;
+            // Left to right as shown.
+            if (b != null && moment != TutorialMoment.MultiShape && cards[0].Card != null && cards[0].Card.User != a)
+                (a, b) = (b, a);
+            float left = cards[0].Target.x, right = cards[cards.Count - 1].Target.x;
+            pictogram.Show(moment, a, b, left, right, bottom, unit, board.Config,
+                moment == TutorialMoment.MultiShape ? multiShapeSpeed : 1f);
+
+            actAt = pictogram.RowsDoneAt;
+            readyAt = moment switch
+            {
+                TutorialMoment.PartialMatch => actAt + refillSeconds + refillHoldSeconds + levelDropSeconds,
+                TutorialMoment.BadMatch => actAt - lossLead + lossFallSeconds,
+                _ => actAt,
+            };
+        }
+
+        /// <summary>One frame of the moment on show, t seconds in.</summary>
+        private void Show(float t)
+        {
+            AnimateDialogue(t);
+            if (moment == TutorialMoment.Intro)
+                Introduce(t);
+            else if (pictogram != null)
+            {
+                pictogram.Animate(t);
+                // The match's own sound again as its outcome pops in, so the sound means the outcome.
+                float pop = pictogram.RowsDoneAt - 0.2f;
+                if (lastPhaseTime < pop && t >= pop) PlayOutcomeSound();
+                if (moment == TutorialMoment.WalkOut) StarLeavesThePill(t);
+                if (moment == TutorialMoment.PartialMatch) ShowChevrons(t);
+            }
+            if (moment == TutorialMoment.MultiShape) ShowTwin(1f);
+
+            float waited = t - readyAt;
+            ShowTapHint(moment != TutorialMoment.MultiShape && waited >= tapHintAfter ? waited - tapHintAfter : -1f);
+            bool done = waited >= continueDelay && PointerInput.WasPressedThisFrame
+                        || moment == TutorialMoment.MultiShape && waited >= multiShapeHoldSeconds
+                        || moment == TutorialMoment.Intro && waited >= introAutoSeconds;
+            if (!done) return;
+
+            ShowTapHint(-1f);
+            flying = pictogram != null && moment is TutorialMoment.PerfectMatch or TutorialMoment.PartialMatch && pictogram.Outcome.enabled;
+            if (flying) flightFrom = pictogram.Outcome.transform.position;
+            Enter(Phase.GlidingBack);
+        }
+
+        private void GlideBack(float t)
+        {
+            float fade = 1f - Mathf.Clamp01(t / dialogueOutSeconds);
+            if (dialogue != null)
+            {
+                dialogue.alpha = fade;
+                if (fade <= 0f) dialogue.gameObject.SetActive(false);
+            }
+            SetActive(pointer, false);
+            if (pictogram != null) pictogram.SetAlpha(fade, includeOutcome: !flying);
+            Glide(1f - Ease.InOutSine(Mathf.Clamp01(t / glideSeconds)));
+            if (moment == TutorialMoment.MultiShape) ShowTwin(fade);
+            if (flying) Fly(Mathf.Clamp01(t / flightSeconds));
+            if (t < glideSeconds || flying) return;
+
+            ReleaseShownCards();
+            heldReputation = null;
+            heldMoney = null;
+            introMoney = false;
+            if (pictogram != null) pictogram.Hide();
+            if (topBar != null) topBar.SetDimmed(false, false);
+            Enter(Phase.Resuming);
+        }
+
+        /// <summary>The gained star or bill flies along an arc into its pill, which then fills and swells.</summary>
+        private void Fly(float t)
+        {
+            var outcome = pictogram.Outcome;
+            var to = PillWorldPosition(moment == TutorialMoment.PerfectMatch);
+            float e = Ease.InOutSine(t);
+            var position = Vector3.Lerp(flightFrom, to, e) + Vector3.up * (Mathf.Sin(e * Mathf.PI) * flightArc * unit);
+            outcome.transform.position = new Vector3(position.x, position.y, flightFrom.z);
+            outcome.transform.localScale = pictogram.OutcomeScale * Mathf.Lerp(1f, 0.55f, e);
+            if (t < 1f) return;
+            outcome.enabled = false;
+            flying = false;
+            heldReputation = null;
+            heldMoney = null;
+        }
+
+        /// <summary>A walk-out: a whole star leaves the stars pill (which drops as it goes), falls to the equation and breaks.</summary>
+        private void StarLeavesThePill(float t)
+        {
+            var outcome = pictogram.Outcome;
+            float leaveAt = actAt - starFallSeconds - starBreakSeconds;
+            if (t < leaveAt)
+            {
+                outcome.enabled = false;
+                return;
+            }
+            heldReputation = null;
+            outcome.enabled = true;
+            float fall = Mathf.Clamp01((t - leaveAt) / starFallSeconds);
+            if (fall < 1f)
+            {
+                var from = StarWorldPosition(tutorial.ReputationBefore / Mathf.Max(manager.State.MaxReputation, 1e-4f));
+                var to = pictogram.OutcomeHome;
+                float e = Ease.InQuad(fall);
+                var position = Vector3.Lerp(from, to, e) + Vector3.right * (Mathf.Sin(fall * Mathf.PI) * 0.06f * unit);
+                outcome.sprite = pictogram.WholeStar;
+                outcome.transform.position = new Vector3(position.x, position.y, to.z);
+                outcome.transform.localScale = FitScale(outcome.sprite, pictogram.OutcomeScale, pictogram.BrokenStar) * Mathf.Lerp(0.6f, 1f, e);
+                outcome.transform.rotation = Quaternion.Euler(0f, 0f, fall * 200f);
+                return;
+            }
+            if (!starLanded)
+            {
+                starLanded = true;
+                GameAudio.Play(SoundEvent.UserLeft);
+            }
+            float crack = Mathf.Clamp01((t - leaveAt - starFallSeconds) / starBreakSeconds);
+            outcome.sprite = pictogram.BrokenStar;
+            outcome.transform.position = pictogram.OutcomeHome + Vector3.right * (Mathf.Sin(crack * Mathf.PI * 6f) * (1f - crack) * 0.012f * unit);
+            outcome.transform.rotation = Quaternion.identity;
+            outcome.transform.localScale = pictogram.OutcomeScale * (1f + 0.25f * Mathf.Sin(crack * Mathf.PI));
+        }
+
+        /// <summary>The scale that gives this sprite the height another sprite has at that scale.</summary>
+        private static Vector3 FitScale(Sprite sprite, Vector3 scale, Sprite like)
+        {
+            if (sprite == null || like == null) return scale;
+            return scale * (like.bounds.size.y / Mathf.Max(sprite.bounds.size.y, 1e-4f));
+        }
+
+        private void ShowChevrons(float t)
+        {
+            float drop = (t - actAt - refillSeconds - refillHoldSeconds) / levelDropSeconds;
+            for (int i = 0; i < 2; i++)
+            {
+                if (i >= shown.Count || shown[i].Card == null)
+                {
+                    pictogram.ShowChevron(i, Vector3.zero, 0f, 0f);
+                    continue;
+                }
+                var entry = shown[i];
+                var size = board.Config.cardSize * entry.TargetScale.y;
+                // Beside the bar's right end; the bar is the bottom 9% of the card's height.
+                var position = entry.Target + new Vector3(size.x * 0.5f + chevronSize * 0.6f * unit, -size.y * 0.5f + size.y * 0.045f, 0f);
+                pictogram.ShowChevron(i, position, chevronSize * unit, Mathf.Clamp01(drop * 1.5f));
+            }
+        }
+
+        /// <summary>
+        /// Draws the shown cards' patience bars as the moment acts them out; every other bar draws itself.
+        /// Partial: the bars wait where they were, fill up, then drop to orange with a flash. Bad: they
+        /// wait full, then the lost seconds break off and fall. Each hands back to the user's own
+        /// patience, which by then matches, so nothing jumps.
+        /// </summary>
+        private void StageBars()
+        {
+            foreach (var card in board.Cards)
+                card.StagePatience(null);
+            if (tutorial == null || phase is Phase.Idle or Phase.Resuming or Phase.GlidingBack) return;
+            if (moment is not (TutorialMoment.PartialMatch or TutorialMoment.BadMatch)) return;
+
+            float t = phase == Phase.Showing ? phaseTime : -1f;
+            var users = tutorial.Spotlight;
+            for (int i = 0; i < users.Count; i++)
+            {
+                var card = board.FindCard(users[i]);
+                if (card == null || i >= tutorial.PatienceBefore.Count) continue;
+                float before = tutorial.PatienceBefore[i];
+                var user = users[i];
+                if (moment == TutorialMoment.PartialMatch)
+                {
+                    float fill = (t - actAt) / refillSeconds;
+                    float drop = (t - actAt - refillSeconds - refillHoldSeconds) / levelDropSeconds;
+                    if (drop >= 1f) continue;
+                    if (drop >= 0f)
+                        card.StagePatience(user.Patience01, user.PatienceLevel, 1f - drop);
+                    else
+                        card.StagePatience(Mathf.Lerp(before, user.Patience01, Ease.OutQuad(Mathf.Clamp01(fill))), PatienceLevel.High);
+                }
+                else
+                {
+                    float fall = (t - actAt + lossLead) / lossFallSeconds;
+                    if (fall >= 1f) continue;
+                    if (fall < 0f)
+                        card.StagePatience(before, user.PatienceLevel);
+                    else
+                    {
+                        card.StagePatience(user.Patience01, user.PatienceLevel);
+                        card.StagePatienceLoss(before, fall);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// The introduction: Cupid hops in, then his frog hand points at the stars pill (his bubble shows a
+        /// star, the pill lights up and swells), then at the money pill (a bill; the pill fades in).
+        /// </summary>
+        private void Introduce(float t)
+        {
+            bool atStars = t >= pointStarsAt;
+            bool atMoney = t >= pointMoneyAt;
+            introMoney = t >= pointMoneyAt - pointerMoveSeconds * 0.5f;
+            if (topBar != null)
+            {
+                topBar.SetDimmed(!atStars, !atMoney);
+                if (atStars && lastPhaseTime < pointStarsAt) { topBar.Pulse(true, false); CroakOnce(); }
+                if (atMoney && lastPhaseTime < pointMoneyAt) { topBar.Pulse(false, true); CroakOnce(); }
+            }
+            if (bubbleIcon != null)
+            {
+                bubbleIcon.sprite = atMoney ? moneyIcon : starIcon;
+                bubbleIcon.enabled = atStars;
+            }
+            if (bubble != null) bubble.localScale = Vector3.one * (atStars ? PopScale((t - pointStarsAt) / 0.25f) : 0f);
+            if (atMoney && bubble != null && t - pointMoneyAt < 0.25f) bubble.localScale = Vector3.one * PopScale((t - pointMoneyAt) / 0.25f);
+
+            if (pointer == null || topBar == null || cupid == null) return;
+            float start = pointStarsAt - pointerMoveSeconds;
+            SetActive(pointer, t >= start && t < pointerDoneAt + 0.25f);
+            if (!pointer.gameObject.activeSelf) return;
+            var canvas = pointer.GetComponentInParent<Canvas>().rootCanvas;
+            float s = canvas.scaleFactor;
+            var stars = topBar.StarScreenPosition(0.5f) + (Vector3)(pointerOffset * s);
+            var money = topBar.MoneyScreenPosition() + (Vector3)(pointerOffset * s);
+            var home = cupid.position + new Vector3(140f, 40f, 0f) * s;
+            Vector3 at;
+            if (t < pointStarsAt) at = Vector3.Lerp(home, stars, Ease.InOutSine((t - start) / pointerMoveSeconds));
+            else if (t < pointMoneyAt - pointerMoveSeconds) at = stars;
+            else if (t < pointMoneyAt) at = Vector3.Lerp(stars, money, Ease.InOutSine((t - pointMoneyAt + pointerMoveSeconds) / pointerMoveSeconds));
+            else at = money;
+            // A little poke each time it arrives.
+            float poke = Mathf.Max(Poke(t - pointStarsAt), Poke(t - pointMoneyAt));
+            pointer.position = at + Vector3.up * (poke * 10f * s);
+            var group = pointer.GetComponent<CanvasGroup>();
+            if (group != null) group.alpha = Mathf.Clamp01((pointerDoneAt + 0.25f - t) / 0.25f);
+        }
+
+        private void PlayOutcomeSound()
+        {
+            switch (moment)
+            {
+                case TutorialMoment.PerfectMatch:
+                case TutorialMoment.MultiShape:
+                    GameAudio.Play(SoundEvent.PerfectMatch);
+                    break;
+                case TutorialMoment.PartialMatch:
+                    GameAudio.Play(SoundEvent.PartialMatch);
+                    break;
+                case TutorialMoment.BadMatch:
+                    GameAudio.Play(SoundEvent.BadMatch);
+                    break;
+            }
+        }
+
+        private static float Poke(float t) => t >= 0f && t < 0.3f ? Mathf.Sin(t / 0.3f * Mathf.PI) : 0f;
+
+        /// <summary>Grows past full size and settles, as t goes 0 to 1; 0 before.</summary>
+        private static float PopScale(float t)
+        {
+            if (t <= 0f) return 0f;
+            if (t >= 1f) return 1f;
+            return t < 0.6f ? Mathf.Lerp(0f, 1.15f, Ease.OutQuad(t / 0.6f)) : Mathf.Lerp(1.15f, 1f, Ease.InOutSine((t - 0.6f) / 0.4f));
+        }
+
+        private void ShowTapHint(float t)
+        {
+            if (tapHint == null) return;
+            SetActive(tapHint, t >= 0f);
+            if (t < 0f) return;
+            float cycle = t % tapCycleSeconds / tapCycleSeconds;
+            float press = cycle < 0.25f ? Mathf.Sin(cycle / 0.25f * Mathf.PI) : 0f;
+            tapHint.anchoredPosition = tapHome + Vector2.down * (press * tapPress);
+            tapHint.localScale = Vector3.one * (1f - 0.08f * press);
+            var group = tapHint.GetComponent<CanvasGroup>();
+            if (group != null) group.alpha = Mathf.Clamp01(t / 0.3f);
+        }
+
+        /// <summary>Where on the board (world) a HUD pill is: the star the reputation fills, or the money bar.</summary>
+        private Vector3 PillWorldPosition(bool stars)
+        {
+            if (topBar == null) return flightFrom;
+            if (stars) return StarWorldPosition(manager.State.Reputation / Mathf.Max(manager.State.MaxReputation, 1e-4f));
+            return ScreenToWorld(topBar.MoneyScreenPosition());
+        }
+
+        private Vector3 StarWorldPosition(float reputation01) =>
+            topBar != null ? ScreenToWorld(topBar.StarScreenPosition(reputation01)) : Vector3.zero;
+
+        private static Vector3 ScreenToWorld(Vector3 screen)
+        {
+            var view = Camera.main;
+            var world = view.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -view.transform.position.z));
+            world.z = 0f;
+            return world;
         }
 
         /// <summary>A quick rise and a long, soft fall.</summary>
@@ -412,16 +659,17 @@ namespace Jam.View
         }
 
         /// <summary>
-        /// Finds the cards Cupid talks about (on the board or frozen on their way out) and lines them
-        /// up side by side in the right half of the screen, left to right as they were, whole and at
-        /// a size that reads well. Also puts the scene's icon above them and hides the effects caught
-        /// mid-air.
+        /// Finds the cards the moment is about (on the board or frozen on their way out) and lines them
+        /// up side by side in the right half of the screen, left to right as they were, whole and at a
+        /// size that reads well, with room under them for the equation. The first multi-shape customer
+        /// gets a see-through twin beside them. Also hides the effects caught mid-air.
         /// </summary>
         private void LayOutShownCards()
         {
             shown.Clear();
+            HideEffectsInFlight();
             var view = Camera.main;
-            if (view == null) return;
+            if (view == null || tutorial == null) return;
 
             var cards = new List<CardView>();
             foreach (var user in tutorial.Spotlight)
@@ -430,101 +678,88 @@ namespace Jam.View
                 if (card != null && !cards.Contains(card)) cards.Add(card);
             }
             cards.Sort((a, b) => a.transform.position.x.CompareTo(b.transform.position.x));
-
-            HideEffectsInFlight();
             if (cards.Count == 0) return;
 
+            bool withTwin = moment == TutorialMoment.MultiShape;
+            int slots = cards.Count + (withTwin ? 1 : 0);
             float screenHeight = view.orthographicSize * 2f;
             float screenWidth = screenHeight * view.aspect;
             var cardSize = board.Config.cardSize;
             float gap = showGap * screenHeight;
             float scale = showHeight * screenHeight / cardSize.y;
-            // Narrow enough for the whole row to fit its half of the screen.
-            float gaps = Mathf.Max(0, cards.Count - 1) * gap;
-            scale = Mathf.Min(scale, Mathf.Max(showWidth * screenWidth - gaps, 0.01f) / (cards.Count * cardSize.x));
+            float gaps = Mathf.Max(0, slots - 1) * gap;
+            scale = Mathf.Min(scale, Mathf.Max(showWidth * screenWidth - gaps, 0.01f) / (slots * cardSize.x));
             float width = cardSize.x * scale;
-            float rowWidth = cards.Count * width + gaps;
+            float rowWidth = slots * width + gaps;
             var centre = view.ViewportToWorldPoint(new Vector3(showAt.x, showAt.y, 0f));
 
-            for (int i = 0; i < cards.Count; i++)
+            for (int i = 0; i < slots; i++)
             {
-                var card = cards[i];
+                var card = cards[Mathf.Min(i, cards.Count - 1)];
+                bool isTwin = i >= cards.Count;
                 var home = card.transform.position;
                 float x = centre.x - rowWidth * 0.5f + width * (i + 0.5f) + gap * i;
-                card.SetSpotlit(true);
+                Transform root = card.transform;
+                if (isTwin)
+                {
+                    twin = DragHint.CopyLook(card, 31000 - 1, twinSprites);
+                    twin.name = "Tutorial Twin";
+                    twin.transform.position = home;
+                    twin.SetActive(true);
+                    ShowTwin(0f);
+                    root = twin.transform;
+                }
+                else
+                    card.SetSpotlit(true);
                 shown.Add(new ShownCard
                 {
-                    Card = card,
+                    Root = root,
+                    Card = isTwin ? null : card,
                     Home = home,
                     HomeScale = card.transform.localScale,
                     Target = new Vector3(x, centre.y, home.z),
-                    TargetScale = card.transform.localScale * scale,
+                    // Whole, even if caught shrinking away on its way out.
+                    TargetScale = Vector3.one * scale,
                 });
             }
-
-            var iconPrefab = IconFor(tutorial.Speaking);
-            if (iconPrefab == null) return;
-            icon = Instantiate(iconPrefab, transform);
-            // Held still: the popup's own animation never runs.
-            icon.enabled = false;
-            icon.transform.position = new Vector3(centre.x, centre.y + cardSize.y * 0.5f * scale + iconGap * screenHeight, 0f);
-            iconScaleShown = iconPrefab.transform.localScale * (scale * iconScale);
-            ShowIcon(0f, 1f);
         }
 
-        /// <summary>Pops the icon in as t goes 0 to 1, and fades it by alpha.</summary>
-        private void ShowIcon(float t, float alpha)
+        private void ShowTwin(float alpha)
         {
-            if (icon == null) return;
-            float size = t < 0.6f ? Mathf.Lerp(0f, 1.15f, Ease.OutQuad(t / 0.6f)) : Mathf.Lerp(1.15f, 1f, Ease.InOutSine((t - 0.6f) / 0.4f));
-            icon.transform.localScale = iconScaleShown * size;
-            foreach (var sprite in icon.GetComponentsInChildren<SpriteRenderer>())
+            foreach (var (renderer, own) in twinSprites)
             {
-                var colour = sprite.color;
-                colour.a = alpha;
-                sprite.color = colour;
+                if (renderer == null) continue;
+                var colour = renderer.color;
+                colour.a = own * alpha * twinAlpha;
+                renderer.color = colour;
             }
-            foreach (var text in icon.GetComponentsInChildren<TMP_Text>())
-                text.alpha = alpha;
         }
 
         /// <summary>
-        /// Hides the effects' popups caught mid-air by the freeze: the icon above the cards stands in
-        /// for them, and they're removed when Cupid is done.
+        /// Hides the effects' popups caught mid-air by the freeze: the equation's outcome stands in for
+        /// them, and they're removed when the moment is over.
         /// </summary>
         private void HideEffectsInFlight()
         {
-            foreach (var popup in FindObjectsByType<Popup>(FindObjectsSortMode.None))
+            foreach (var popup in FindObjectsByType<Popup>())
             {
-                if (popup == icon || !popup.gameObject.activeSelf) continue;
+                if (!popup.gameObject.activeSelf) continue;
                 popup.gameObject.SetActive(false);
                 hiddenPopups.Add(popup.gameObject);
             }
         }
 
-        private Popup IconFor(CupidLine line) => line switch
-        {
-            CupidLine.PerfectMatch => perfectMatchIcon,
-            CupidLine.PartialMatch => partialMatchIcon,
-            CupidLine.Churn => churnIcon,
-            CupidLine.BadMatch => badMatchIcon,
-            _ => null,
-        };
-
         private void Glide(float t)
         {
             foreach (var entry in shown)
             {
-                if (entry.Card == null) continue;
-                entry.Card.transform.position = Vector3.LerpUnclamped(entry.Home, entry.Target, t);
-                entry.Card.transform.localScale = Vector3.LerpUnclamped(entry.HomeScale, entry.TargetScale, t);
+                if (entry.Root == null) continue;
+                entry.Root.position = Vector3.LerpUnclamped(entry.Home, entry.Target, t);
+                entry.Root.localScale = Vector3.LerpUnclamped(entry.HomeScale, entry.TargetScale, t);
             }
         }
 
-        /// <summary>
-        /// Puts every card exactly back where it was, at its own size and sorting, and removes the
-        /// icon and the effects it stood in for.
-        /// </summary>
+        /// <summary>Puts every card exactly back where it was, at its own size and sorting, and removes the twin and the effects the equation stood in for.</summary>
         private void ReleaseShownCards()
         {
             foreach (var entry in shown)
@@ -535,112 +770,103 @@ namespace Jam.View
                 entry.Card.SetSpotlit(false);
             }
             shown.Clear();
+            if (twin != null) Destroy(twin);
+            twin = null;
+            twinSprites.Clear();
 
-            // The icon stood in for them, so they don't play again.
             foreach (var popup in hiddenPopups)
                 if (popup != null) Destroy(popup);
             hiddenPopups.Clear();
-            if (icon != null) Destroy(icon.gameObject);
-            icon = null;
         }
 
         private void ShowDialogue()
         {
             if (dialogue == null) return;
             dialogue.gameObject.SetActive(true);
-            PlaceColumn(centred: shown.Count == 0);
-            WriteLine();
-            AnimateDialogueIn(0f);
-        }
-
-        /// <summary>Starts writing what Cupid says now, from its first letter.</summary>
-        private void WriteLine()
-        {
-            written = 0f;
-            pauseLeft = 0f;
-            lettersUntilSound = 0;
-            letters = 0;
-            readingDelay = continueDelay;
-            punchlinePending = tutorial.Speaking == CupidLine.Intro && !string.IsNullOrWhiteSpace(introPunchline);
-            if (lineText != null)
+            PlaceColumn(centred: moment == TutorialMoment.Intro);
+            if (bubbleIcon != null)
             {
-                var raw = Line(tutorial.Speaking);
-                if (balanceLines) raw = Balanced(raw, punchlinePending ? Punchline() : string.Empty);
-                var line = Styled(raw);
-                // Icons count as one letter each; tags don't count.
-                lineText.text = line;
-                lineText.ForceMeshUpdate();
-                letters = lineText.textInfo.characterCount;
-                // The whole line, punchline and all, is laid out now and only revealed bit by bit, so
-                // nothing already written moves.
-                lineText.text = punchlinePending ? line + Punchline() : line;
-                PlaceLine();
-                allLetters = lineText.textInfo.characterCount;
-                lineText.maxVisibleCharacters = 0;
+                bubbleIcon.sprite = Reaction(moment);
+                bubbleIcon.enabled = bubbleIcon.sprite != null;
             }
-            if (IsLineWritten) writtenAt = Time.unscaledTime;
-        }
-
-        private bool IsLineWritten => written >= letters;
-
-        /// <summary>Writes on by this much time, stopping for a moment at the end of each phrase.</summary>
-        private void Write(float deltaTime)
-        {
-            if (pauseLeft > 0f)
+            if (bubble != null) bubble.localScale = Vector3.zero;
+            if (topBar != null)
             {
-                pauseLeft -= deltaTime;
-                return;
+                // The pills the moment isn't about dim (the introduction lights them itself).
+                bool stars = moment is TutorialMoment.PerfectMatch or TutorialMoment.WalkOut or TutorialMoment.MultiShape;
+                bool money = moment == TutorialMoment.PartialMatch;
+                if (moment != TutorialMoment.Intro) topBar.SetDimmed(!stars, !money);
             }
-            int before = Mathf.FloorToInt(written);
-            written += deltaTime * (lettersPerSecond > 0f ? lettersPerSecond : float.PositiveInfinity);
-            if (lineText == null) return;
-            int after = Mathf.Min(letters, Mathf.FloorToInt(written));
-            var characters = lineText.textInfo.characterInfo;
-            for (int i = before; i < after; i++)
+            AnimateDialogue(0f);
+        }
+
+        private Sprite Reaction(TutorialMoment shownMoment) => shownMoment switch
+        {
+            TutorialMoment.PerfectMatch or TutorialMoment.MultiShape => perfectReaction,
+            TutorialMoment.PartialMatch => partialReaction,
+            TutorialMoment.BadMatch => badReaction,
+            TutorialMoment.WalkOut => walkOutReaction,
+            _ => null,
+        };
+
+        /// <summary>Cupid slides in, his bubble pops up, and he acts his reaction out: hops, a nod, a droop or a shake.</summary>
+        private void AnimateDialogue(float t)
+        {
+            if (dialogue == null) return;
+            float slide = Mathf.Clamp01(t / dialogueInSeconds);
+            dialogue.alpha = Mathf.Clamp01(slide * 2f);
+            if (cupid == null) return;
+            var position = cupidHome + Vector2.left * (cupidSlide * (1f - Ease.OutQuad(slide)));
+            float angle = 0f;
+            float r = t - bubbleAt;
+            switch (moment)
             {
-                Voice(characters[i]);
-                float pause = PauseAfter(characters, i);
-                if (pause <= 0f) continue;
-                // Stop just after the punctuation; the next letter waits for the pause.
-                written = i + 1;
-                pauseLeft = pause;
-                // The next phrase starts with a sound, like a breath taken.
-                lettersUntilSound = 0;
-                return;
+                case TutorialMoment.Intro:
+                case TutorialMoment.PerfectMatch:
+                case TutorialMoment.MultiShape:
+                    position += Vector2.up * Hops(r, 2);
+                    break;
+                case TutorialMoment.PartialMatch:
+                    position += Vector2.up * (Hops(r, 1) * 0.5f);
+                    break;
+                case TutorialMoment.BadMatch:
+                    float droop = Ease.OutQuad(Mathf.Clamp01(r / 0.4f));
+                    position += Vector2.down * (droop * droopDistance);
+                    angle = -droopDegrees * droop;
+                    break;
+                case TutorialMoment.WalkOut:
+                    float shake = Mathf.Clamp01((t - (actAt - starBreakSeconds)) / shakeSeconds);
+                    if (shake > 0f && shake < 1f) position += Vector2.right * (Mathf.Sin(shake * Mathf.PI * 8f) * shakeDistance * (1f - shake));
+                    break;
+            }
+            cupid.anchoredPosition = position;
+            cupid.localRotation = Quaternion.Euler(0f, 0f, angle);
+            if (bubble != null && moment != TutorialMoment.Intro)
+            {
+                bubble.localScale = Vector3.one * PopScale(r / 0.25f);
+                bubble.anchoredPosition = bubbleHome + (position - cupidHome);
             }
         }
 
-        /// <summary>Cupid's talking sound for a letter just written: every few letters, never for a space, punctuation or an icon.</summary>
-        private void Voice(TMP_CharacterInfo character)
+        private float Hops(float t, int count)
         {
-            if (lettersPerSound <= 0 || character.elementType != TMP_TextElementType.Character
-                || !char.IsLetterOrDigit(character.character))
-                return;
-            if (lettersUntilSound-- > 0) return;
-            lettersUntilSound = lettersPerSound - 1;
-            Talk();
+            float hop = t / hopSeconds;
+            if (hop < 0f || hop >= count) return 0f;
+            return hopHeight * Mathf.Abs(Mathf.Sin(Mathf.PI * hop)) * (hop < 1f ? 1f : 0.5f);
         }
 
-        /// <summary>One talking sound; at most one a frame, however many letters the frame wrote.</summary>
-        private void Talk()
+        /// <summary>Cupid's croaks: a few, one after another, as his bubble pops up.</summary>
+        private void Croak()
         {
-            if (lettersPerSound <= 0 || talkedOnFrame == Time.frameCount) return;
-            talkedOnFrame = Time.frameCount;
+            if (phase != Phase.Showing || moment == TutorialMoment.Intro || croaksLeft <= 0 || phaseTime < nextCroak) return;
+            croaksLeft--;
+            nextCroak += croakGap;
             GameAudio.Play(SoundEvent.CupidTalk);
         }
 
-        /// <summary>The pause after letter i: at a full stop, !, ? or comma that ends a phrase, not mid "...".</summary>
-        private float PauseAfter(TMP_CharacterInfo[] characters, int i)
+        private void CroakOnce()
         {
-            if (i + 1 >= letters) return 0f;
-            char next = characters[i + 1].character;
-            if (next != ' ' && next != '\n') return 0f;
-            return characters[i].character switch
-            {
-                '.' or '!' or '?' or '\u2026' => sentencePause,
-                ',' or ';' or ':' or '\u2014' => commaPause,
-                _ => 0f,
-            };
+            if (croaks > 0) GameAudio.Play(SoundEvent.CupidTalk);
         }
 
         /// <summary>
@@ -657,210 +883,40 @@ namespace Jam.View
                 column.anchoredPosition = columnPosition;
                 return;
             }
-            // The same width, moved to the middle; Cupid and his line are offset inside it, so undo that too.
             float width = columnAnchorMax.x - columnAnchorMin.x;
             column.anchorMin = new Vector2(0.5f - width * 0.5f, columnAnchorMin.y);
             column.anchorMax = new Vector2(0.5f + width * 0.5f, columnAnchorMax.y);
-            column.anchoredPosition = columnPosition + Vector2.left * cupidHome.x;
+            column.anchoredPosition = columnPosition + Vector2.left * cupidHome.x + Vector2.down * introDrop;
         }
 
-        /// <summary>
-        /// The line with its own breaks kept and more added, so every sentence of it is set in as few
-        /// lines as it needs, of about the same length: no word left alone on a short last line.
-        /// Measured with the line's own font, at the size it will be written in, icons and all.
-        /// </summary>
-        private string Balanced(string raw, string suffix)
+        private static void SetActive(Component component, bool active)
         {
-            // The size the whole line will be written at, as PlaceLine settles it.
-            lineText.text = Styled(raw) + suffix;
-            PlaceLine();
-            // A hair narrower than the box, so a line measured to fit is never wrapped again.
-            float width = lineText.rectTransform.rect.width - lineText.margin.x - lineText.margin.z - 1f;
-            var paragraphs = raw.Split('\n');
-            for (int i = 0; i < paragraphs.Length; i++)
-                paragraphs[i] = BalancedParagraph(paragraphs[i], width);
-            return string.Join("\n", paragraphs);
+            if (component != null && component.gameObject.activeSelf != active) component.gameObject.SetActive(active);
         }
 
-        private string BalancedParagraph(string paragraph, float width)
-        {
-            var words = paragraph.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            int n = words.Length;
-            if (n < 2) return paragraph;
-            // spans[i, j]: the width of words i to j-1 on one line; NaN once they no longer fit.
-            var spans = new float[n + 1, n + 1];
-            for (int i = 0; i < n; i++)
-            {
-                for (int j = i + 1; j <= n; j++)
-                {
-                    float w = j == i + 1 || !float.IsNaN(spans[i, j - 1])
-                        ? lineText.GetPreferredValues(Styled(string.Join(" ", words, i, j - i)), float.PositiveInfinity, float.PositiveInfinity).x
-                        : float.NaN;
-                    spans[i, j] = w <= width ? w : float.NaN;
-                }
-            }
-            if (!float.IsNaN(spans[0, n])) return paragraph;
-
-            // As few lines as filling them would take...
-            int lines = 0;
-            for (int i = 0; i < n; lines++)
-            {
-                int j = i + 1;
-                while (j < n && !float.IsNaN(spans[i, j + 1])) j++;
-                if (float.IsNaN(spans[i, j])) return paragraph; // A word wider than the line: leave it to wrap.
-                i = j;
-            }
-
-            // ...each as close as can be to an even share of the words' width, preferring to break
-            // where a reader pauses (after a full stop, then a comma) and never right after "a" or "the".
-            float target = 0f;
-            for (int i = 0; i < n; i++) target += spans[i, i + 1];
-            target /= lines;
-            var cost = new float[n + 1, lines + 1];
-            var from = new int[n + 1, lines + 1];
-            for (int j = 0; j <= n; j++)
-                for (int m = 0; m <= lines; m++)
-                    cost[j, m] = float.PositiveInfinity;
-            cost[0, 0] = 0f;
-            for (int m = 1; m <= lines; m++)
-                for (int j = 1; j <= n; j++)
-                    for (int i = 0; i < j; i++)
-                    {
-                        float w = spans[i, j];
-                        if (float.IsNaN(w) || float.IsPositiveInfinity(cost[i, m - 1])) continue;
-                        float c = cost[i, m - 1] + (w - target) * (w - target);
-                        if (j < n) c += BreakCost(words[j - 1], words[j], target);
-                        if (c < cost[j, m]) { cost[j, m] = c; from[j, m] = i; }
-                    }
-            if (float.IsPositiveInfinity(cost[n, lines])) return paragraph;
-
-            var broken = new string[lines];
-            for (int m = lines, j = n; m > 0; m--)
-            {
-                int i = from[j, m];
-                broken[m - 1] = string.Join(" ", words, i, j - i);
-                j = i;
-            }
-            return string.Join("\n", broken);
-        }
-
-        // Short words that read badly at the end of a line, cut off from the words they lead into.
-        private static readonly HashSet<string> LeadingWords = new(StringComparer.OrdinalIgnoreCase)
-        {
-            "a", "an", "the", "for", "and", "or", "but", "of", "to", "in", "on", "at", "by", "with",
-            "our", "your", "their", "we", "it", "is", "if", "so", "than", "that",
-        };
-
-        /// <summary>
-        /// What a break between these two words costs, in the same units as an uneven line (pixels
-        /// squared): less than nothing after the end of a sentence or a comma; a lot after a word that
-        /// leads into the next, or before a word that ends a clause ("walked / out, and").
-        /// </summary>
-        private static float BreakCost(string lastWord, string nextWord, float target)
-        {
-            float unit = target * target;
-            if (EndsSentence(lastWord)) return -0.09f * unit;
-            if (EndsClause(lastWord)) return -0.05f * unit;
-            float cost = LeadingWords.Contains(lastWord) ? 0.09f * unit : 0f;
-            if (EndsSentence(nextWord) || EndsClause(nextWord)) cost += 0.09f * unit;
-            return cost;
-        }
-
-        private static bool EndsSentence(string word) => word[word.Length - 1] is '.' or '!' or '?' or '\u2026';
-
-        private static bool EndsClause(string word) => word[word.Length - 1] is ',' or ';' or ':' or '\u2014';
-
-        private string Punchline() => $"\n<size={punchlineSize}%>{Styled(introPunchline)}</size>";
-
-        /// <summary>
-        /// Top-aligned under Cupid, so the line is written downwards from a fixed first line and
-        /// always starts the same distance below him.
-        /// </summary>
-        private void PlaceLine()
-        {
-            var rect = lineText.rectTransform;
-            rect.anchoredPosition = lineHome;
-            lineText.alignment = TextAlignmentOptions.Top;
-            lineText.maxVisibleCharacters = int.MaxValue;
-            // Auto-size picks the size for the whole line, then the size is held: auto-size would
-            // otherwise settle on a slightly different size as letters appear, nudging the text.
-            if (autoSizeLine) lineText.enableAutoSizing = true;
-            lineText.ForceMeshUpdate();
-            if (autoSizeLine)
-            {
-                float size = lineText.fontSize;
-                lineText.enableAutoSizing = false;
-                lineText.fontSize = size;
-                lineText.ForceMeshUpdate();
-            }
-        }
-
-        /// <summary>The intro's punchline: all at once, big, under the line, with a hop from Cupid.</summary>
-        private void RevealPunchline()
-        {
-            punchlinePending = false;
-            readingDelay = punchlineDelay;
-            writtenAt = Time.unscaledTime;
-            hopAt = Time.unscaledTime;
-            // Shown all at once, so one sound, not one per letter.
-            Talk();
-            if (lineText == null) return;
-            // Already laid out in its place; just shown.
-            letters = allLetters;
-            written = letters;
-            lineText.maxVisibleCharacters = letters;
-        }
-
-        /// <summary>The link round each keyword and its icon: TextReveal waves them once written.</summary>
-        private const string KeywordLink = "keyword";
-
-        /// <summary>Colours each keyword and puts its icon after it.</summary>
-        private string Styled(string line)
-        {
-            foreach (var keyword in keywords)
-            {
-                if (string.IsNullOrWhiteSpace(keyword.word)) continue;
-                var colour = ColorUtility.ToHtmlStringRGBA(keyword.colour);
-                var icon = string.IsNullOrEmpty(keyword.icon) ? "" : $"<space={iconSpace}em><sprite name=\"{keyword.icon}\">";
-                line = Regex.Replace(line, $@"\b{Regex.Escape(keyword.word.Trim())}\b",
-                    match => $"<link=\"{KeywordLink}\"><color=#{colour}>{match.Value}</color>{icon}</link>", RegexOptions.IgnoreCase);
-            }
-            return line;
-        }
-
-        private void AnimateDialogueIn(float t)
-        {
-            if (dialogue == null) return;
-            dialogue.alpha = Mathf.Clamp01(t * 2f);
-            if (cupid == null) return;
-            cupid.anchoredPosition = cupidHome + Vector2.left * (cupidSlide * (1f - Ease.OutQuad(t)));
-            // Two quick hops after the punchline.
-            float hop = (Time.unscaledTime - hopAt) / hopSeconds;
-            if (hop >= 0f && hop < 2f)
-                cupid.anchoredPosition += Vector2.up * (hopHeight * Mathf.Abs(Mathf.Sin(Mathf.PI * hop)) * (hop < 1f ? 1f : 0.5f));
-
-        }
-
-        /// <summary>Ends whatever was playing and puts the cards, time and Cupid back at once.</summary>
+        /// <summary>Ends whatever was playing and puts the cards, time, the HUD and Cupid back at once.</summary>
         private void Abort()
         {
             ReleaseShownCards();
             if (phase != Phase.Idle) Time.timeScale = 1f;
             phase = Phase.Idle;
+            moment = TutorialMoment.None;
+            flying = false;
+            heldReputation = null;
+            heldMoney = null;
+            introMoney = false;
+            if (pictogram != null) pictogram.Hide();
             if (dialogue != null) dialogue.gameObject.SetActive(false);
-            if (topBar != null) topBar.SetDimmed(false, false);
+            SetActive(pointer, false);
+            SetActive(tapHint, false);
+            if (topBar != null)
+            {
+                topBar.SetDimmed(false, false);
+                topBar.Hold(null, null);
+            }
+            if (board != null)
+                foreach (var card in board.Cards)
+                    card.StagePatience(null);
         }
-
-        private string Line(CupidLine line) => line switch
-        {
-            CupidLine.Intro => introLine,
-            CupidLine.PerfectMatch => perfectMatchLine,
-            CupidLine.PartialMatch => partialMatchLine,
-            CupidLine.Churn => churnLine,
-            CupidLine.Impatient => impatientLine,
-            CupidLine.BadMatch => badMatchLine,
-            CupidLine.MultiTrait => multiTraitLine,
-            _ => string.Empty,
-        };
     }
 }
