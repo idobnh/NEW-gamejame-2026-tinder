@@ -4,7 +4,7 @@ using UnityEngine.Serialization;
 namespace Jam.Core
 {
     public enum PartialRefillMode { Full, FixedSeconds }
-    public enum SpawnRampMode { Interval, Rate }
+    public enum SpawnRampMode { Interval, Rate, Curve }
 
     /// <summary>Every balance value. Change these, never the rules code, to rebalance.</summary>
     [CreateAssetMenu(fileName = "GameConfig", menuName = "Jam/Game Config")]
@@ -88,42 +88,48 @@ namespace Jam.Core
         public bool banRepeatPairs;
 
         [Header("Spawning")]
+        [Tooltip("Click to edit the graph. X is minutes of active play and Y is new cards per second. " +
+                 "The first and last rates hold outside the graph. Zero pauses arrivals. Rates above 20 are capped.")]
+        public AnimationCurve spawnRateOverMinutes = new();
+
+        // Older configs keep their serialized spawn modes and settings.
+        [HideInInspector]
         [Tooltip("Interval: the gap between arrivals shrinks in steps. Rate: arrivals per second rise steadily.")]
         public SpawnRampMode spawnRamp = SpawnRampMode.Interval;
 
         [Tooltip("Seconds between arrivals at the start of a run.")]
-        [Min(0.05f)] public float initialSpawnInterval = 5f;
+        [HideInInspector, Min(0.05f)] public float initialSpawnInterval = 5f;
 
         [Tooltip("Interval mode: seconds taken off the gap at each step.")]
-        [Min(0)] public float spawnIntervalReduction = 0.5f;
+        [HideInInspector, Min(0)] public float spawnIntervalReduction = 0.5f;
 
         [Tooltip("Interval mode: seconds of play between steps.")]
-        [Min(1)] public float spawnIntervalReductionEvery = 30f;
+        [HideInInspector, Min(1)] public float spawnIntervalReductionEvery = 30f;
 
         [Tooltip("Interval mode: the gap never drops below this.")]
-        [Min(0.05f)] public float minSpawnInterval = 0.5f;
+        [HideInInspector, Min(0.05f)] public float minSpawnInterval = 0.5f;
 
         [Tooltip("Rate mode: arrivals per second added each minute.")]
-        [Min(0)] public float spawnRateIncreasePerMinute = 0.2f;
+        [HideInInspector, Min(0)] public float spawnRateIncreasePerMinute = 0.2f;
 
         [Tooltip("Rate mode: arrivals per second never go above this.")]
-        [Min(0.01f)] public float maxSpawnRate = 2f;
+        [HideInInspector, Min(0.01f)] public float maxSpawnRate = 2f;
 
-        [Header("Spawning: board size")]
+        [HideInInspector]
         [Tooltip("When on, arrivals slow down while the board holds more than targetBoardUsers and speed up while it holds fewer, on top of the ramp above.")]
         public bool adaptiveSpawn;
 
         [Tooltip("The board size adaptive spawning steers towards.")]
-        [Min(1)] public int targetBoardUsers = 10;
+        [HideInInspector, Min(1)] public int targetBoardUsers = 10;
 
         [Tooltip("How hard board size pushes. The gap between arrivals is multiplied by 1 + strength × (users − target) / target.")]
-        [Min(0)] public float adaptiveSpawnStrength = 1f;
+        [HideInInspector, Min(0)] public float adaptiveSpawnStrength = 1f;
 
         [Tooltip("The gap is never multiplied by less than this (fastest arrivals, on a near-empty board).")]
-        [Range(0.05f, 1f)] public float adaptiveSpawnMinMultiplier = 0.5f;
+        [HideInInspector, Range(0.05f, 1f)] public float adaptiveSpawnMinMultiplier = 0.5f;
 
         [Tooltip("The gap is never multiplied by more than this (slowest arrivals, on a crowded board).")]
-        [Min(1)] public float adaptiveSpawnMaxMultiplier = 3f;
+        [HideInInspector, Min(1)] public float adaptiveSpawnMaxMultiplier = 3f;
 
         [Header("Tutorial")]
         [Tooltip("Patience of the two customers on the tutorial's last board (one green, one orange), in seconds when full.")]

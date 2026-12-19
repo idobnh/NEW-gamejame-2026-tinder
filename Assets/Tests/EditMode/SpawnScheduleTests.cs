@@ -38,6 +38,28 @@ namespace Jam.Core.Tests
         }
 
         [Test]
+        public void CurveUsesMinutesAndKeepsItsLastRate()
+        {
+            config.spawnRateOverMinutes = AnimationCurve.Linear(0f, 0.2f, 8f, 1f);
+            config.spawnRateOverMinutes.postWrapMode = WrapMode.Loop;
+            config.adaptiveSpawn = true;
+
+            Assert.That(SpawnSchedule.Interval(config, 0f, 0), Is.EqualTo(5f).Within(1e-4f));
+            Assert.That(SpawnSchedule.Interval(config, 240f, 0), Is.EqualTo(1f / 0.6f).Within(1e-4f));
+            Assert.That(SpawnSchedule.Interval(config, 540f, 0), Is.EqualTo(1f).Within(1e-4f));
+        }
+
+        [TestCase(0f)]
+        [TestCase(-1f)]
+        public void NonPositiveCurveRatesPauseArrivals(float rate)
+        {
+            config.spawnRamp = SpawnRampMode.Curve;
+            config.spawnRateOverMinutes = AnimationCurve.Constant(0f, 1f, rate);
+
+            Assert.That(SpawnSchedule.Interval(config, 30f), Is.EqualTo(float.PositiveInfinity));
+        }
+
+        [Test]
         public void BoardSize_DoesNothingWhenAdaptiveSpawnIsOff()
         {
             config.adaptiveSpawn = false;
