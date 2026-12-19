@@ -3,6 +3,20 @@
 Short notes on changes players will notice, newest first. The full reasoning and the settings are
 in [`DESIGN-DECISIONS.md`](DESIGN-DECISIONS.md).
 
+## 2026-12-19: The tutorial, clearer at a glance
+
+- **The tutorial's last board races a red customer against a green one**: the red one, marked
+  ▼▼ (two levels down), runs out at 4 s while the green one still has a third of its bar.
+- **A bad match shows its cost**: a red broken bar beside the red ✗, and the piece of each card's
+  bar breaks off and stays lying under the gap.
+- **The colour in the tutorial's picture equation is a little card** whose window has the card's
+  colour, instead of a paint drop.
+- **Every tutorial customer has a face of their own.**
+- **The "tap to go on" hand taps the empty table**, with a ripple, instead of pointing at the result.
+- **Why.** Someone who had never played read the tutorial's screenshots alone: they couldn't tell
+  what orange meant, what a bad match cost or what the drop stood for, took the hand to mean "tap
+  the star", and thought faces came back with new symbols.
+
 ## 2026-12-19: The wordless tutorial covers every rule
 
 - **The tutorial's pairs are dealt side by side in the middle**, and the next pair only once the

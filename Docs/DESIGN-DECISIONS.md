@@ -453,29 +453,34 @@ chatting pairs could stay on top of each other until their chats ended.)
 
 ## Tutorial
 
-**Cupid's ladder** (2026-12-18, reworked 2026-12-19 after a review against every rule; replaces the
+**Cupid's ladder** (2026-12-18, reworked twice on 2026-12-19 after a review against every rule and
+a blind read of its screenshots; replaces the
 written tutorial of 2026-12-10 to 2026-12-16). No words explain a mechanic: Cupid never talks, he
 reacts with an emoji in a speech bubble and a croak. Each rule is a small board the player acts on,
 then a **picture equation** under the two cards says why it came out that way. Five tiny boards,
 each changing one thing, then the real game. About 45 s from the first card to free play for a
-player who matches at once (measured: 45.2 s with each match 1.5 s after the deal and every click
-as soon as it counts; 50 s with the introduction).
+player who matches at once (measured: 44.4 s with each match 1.5 s after the deal and every click
+as soon as it counts; 49 s with the introduction).
 
 - **The equation** (`MatchPictogram`, a child of the Tutorial prefab, drawn on the table above the
   dimmer): under the two cards, a row per trait, built one row at a time (0.5 s each, popping in):
-  - the colour row: a paint drop in each card's colour, **=** and a green **✓**, or **≠** and a grey
-    **✗**;
+  - the colour row: under each card a **little card** whose portrait window is that card's colour
+    (as the colour fills the window behind a portrait), **=** and a green **✓**, or **≠** and a grey
+    **✗**. A paint drop was read as "the coloured dot on the card", not "this card's colour";
   - the shape row: each card's shapes in cream, what the two share lit and pulsing, the rest
     greyed. **=** and a green ✓ when the shapes are the very same, **≈** and an **orange ✓** when
     they share some but not all (only cards with several shapes), **≠** and a grey ✗ when they
     share none;
   - a **↓**, then what the match is worth, from the game's own rule (`MatchRules`): **+★** (every ✓
-    green), **+$** (any ✓), a red **✗** (no ✓).
+    green), **+$** (any ✓), a red **✗** and beside it a red **broken patience bar** (no ✓: lost
+    seconds).
   Every board uses the same equation, so after the first one the player reads only what changed.
 - **Ladder boards are dealt side by side in the middle of the table** (`BoardView` → Ladder
   Spacing, 1.6 card widths from middle to middle), so both cards are taken in at once. Each board
   is dealt 0.6 s after the last one's cards have gone (`tutorialNextBoardSeconds`), never on top of
-  cards still leaving.
+  cards still leaving. **Every ladder customer has a face of their own**: the ladder hands out the
+  portrait used longest ago (`PortraitPicker.Take`, least recent), so no one seems to come back
+  with other traits (with 11 portraits, the shift then reuses them).
 - **Beat 0, the two pills** (about 2.5 s): the empty, dimmed board, Cupid in the middle. The
   frog's own hand (the cursor art, `Art/Tutorial/Cupid Hand.png`) points at the stars pill as a
   star pops in his bubble, then at the money pill as a dollar bill does, each with a croak; the
@@ -494,15 +499,19 @@ as soon as it counts; 50 s with the introduction).
   then chats as in the game and logs off quietly.
 - **Beat 3, same shape only.** The same with the shape shared instead (≠ ✗, = ✓), so the player
   sees that **either** trait is enough for money.
-- **Beat 4, nothing in common.** Full bars; ≠ ✗, ≠ ✗, ↓, red ✗. A chunk of each bar breaks off and
-  falls; Cupid **Hands Over Face**.
-- **Beat 5, walking out, and what "fired" is.** Two customers with full bars, one **green** and one
-  **orange** (as a partial match leaves them), with nothing in common (matching them only costs
-  patience). Their bars drain side by side for the first time (6 s when full,
-  `tutorialPatienceSeconds`; full at the start, `tutorialWalkOutPatience`): the orange one drains
-  1.25× as fast and walks out first, after about 5 s, while the green one still has a fifth left.
-  Time freezes on both cards: a star leaves the stars pill (a red burst where it was), falls under
-  the empty card and breaks; Cupid **Angry**, shaking. Then, as a "what if", the other stars blink
+- **Beat 4, nothing in common.** Full bars; ≠ ✗, ≠ ✗, ↓, red ✗ and a red broken bar. The lost
+  seconds (`badMatchPatiencePenaltySeconds`) break off the end of each bar, turn red and drop to lie
+  just under the gap they left, and stay there until the moment is over, so both the shorter bar
+  and the missing piece show (`TutorialView` → Loss Piece Colour); Cupid **Hands Over Face**.
+- **Beat 5, walking out, and what "fired" is.** Two customers with full bars, one **red** (on the
+  left; the Low level two partial matches leave) and one **green**, with nothing in common (matching
+  them only costs patience). The red card wears **▼▼** beside its bar, the same mark (twice) that
+  appeared when the partial matches dropped a bar to orange. Their bars drain side by side for the
+  first time (6 s when full, `tutorialPatienceSeconds`; full at the start,
+  `tutorialWalkOutPatience`): the red one drains 1.5× as fast and walks out after 4 s, while the
+  green one still has a third left. A red bar against an orange one was too close a race to read.
+  Time freezes on both cards, the ▼▼ still beside the empty bar: a star leaves the stars pill (a
+  red burst where it was), falls under the empty card and breaks; Cupid **Angry**, shaking. Then, as a "what if", the other stars blink
   out one at a time, the stars pill turns red, the board darkens to red and Cupid shows a
   **Skull**: no stars, no job. The stars come back (`TutorialView` → What if the stars run out).
   A click starts the run; the green customer logs off quietly first.
@@ -523,8 +532,10 @@ as soon as it counts; 50 s with the introduction).
   that isn't involved dims. Nothing on the board moves, dragging and Space are off, and the pause
   button hides.
 - **Moving on:** a click anywhere, once the moment is built and 0.6 s more have passed
-  (`TutorialView` → Continue Delay). If nobody clicks for 1.2 s more, Cupid's frog hand taps,
-  pulsing, right beside the outcome (`Tap Hint After`, `Tap Offset`). The cards glide back and time
+  (`TutorialView` → Continue Delay). If nobody clicks for 1.2 s more, Cupid's frog hand taps the
+  **empty table** low on the left, under Cupid, a ring rippling out from under its fingertip with
+  each tap (`Tap Hint After`, `Tap Ring`; where it sits is the Tap Hint's anchor on the prefab).
+  Beside the outcome it read as "tap the star". The cards glide back and time
   eases back up, so frozen exits finish. The HUD shows the stars and money from before the match
   until the outcome lands in its pill.
 - **Stuck on a board:** if a pair isn't matched, a see-through copy of one card glides onto the
@@ -539,7 +550,7 @@ as soon as it counts; 50 s with the introduction).
   pause between boards, `cupidDelaySeconds`); the look and timing on the Tutorial prefab:
   `TutorialView` (freeze, dimmer, where the cards go, refill and loss timings, star fall, flight,
   burst, the "what if", the warning's threshold, continue delay, tap hint, intro pointer,
-  multi-shape timing) and `MatchPictogram` (sizes, colours, row timing). The ghost drag is
+  multi-shape timing, the ▼ marks' size) and `MatchPictogram` (sizes, colours, row timing). The ghost drag is
   `DragHint` on the same prefab. `AgentScripts/BuildTutorial.cs` builds the prefab's bubble, hand,
   tap hint, burst and equation (safe to re-run); `AgentScripts/tutorial_glyphs.py` draws the
   glyphs.

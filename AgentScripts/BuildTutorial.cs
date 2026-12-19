@@ -25,7 +25,7 @@ public static class BuildTutorial
 
     public static string All()
     {
-        foreach (var name in new[] { "Equals", "Not Equal", "Almost Equal", "Check", "Cross Mark", "Arrow Down", "Chevron Down", "Paint Drop" })
+        foreach (var name in new[] { "Equals", "Not Equal", "Almost Equal", "Check", "Cross Mark", "Arrow Down", "Chevron Down", "Card Frame", "Card Window", "Broken Bar", "Tap Ring" })
             Import(Glyphs + name + ".png", 256, 256f);
         Import(HandPath, 256, 256f, point: true);
         LinkPatienceBar();
@@ -99,17 +99,28 @@ public static class BuildTutorial
             Get<CanvasGroup>(pointer).blocksRaycasts = false;
             pointer.gameObject.SetActive(false);
 
-            // The tapping hand: a click moves on. TutorialView puts it beside the moment's outcome;
-            // this is where it waits otherwise, low in the right-hand corner.
+            // The tapping hand: a click moves on. It taps the empty table low on the left, under
+            // Cupid and clear of the cards and the equation, so it isn't taken for "tap this".
             var tap = Child(canvas.transform, "Tap Hint");
-            tap.anchorMin = tap.anchorMax = new Vector2(1f, 0f);
+            tap.anchorMin = tap.anchorMax = new Vector2(0.25f, 0.27f);
             tap.pivot = new Vector2(15f / 64f, 1f - 17f / 64f);
-            tap.anchoredPosition = new Vector2(-170f, 200f);
+            tap.anchoredPosition = Vector2.zero;
             tap.sizeDelta = new Vector2(180f, 180f);
             var tapImage = Get<Image>(tap);
             tapImage.sprite = hand;
             tapImage.raycastTarget = false;
             Get<CanvasGroup>(tap).blocksRaycasts = false;
+            // The ring that ripples out from under the fingertip, behind the hand.
+            var ring = Child(tap, "Ring");
+            ring.anchorMin = ring.anchorMax = tap.pivot;
+            ring.pivot = new Vector2(0.5f, 0.5f);
+            ring.anchoredPosition = Vector2.zero;
+            ring.sizeDelta = new Vector2(110f, 110f);
+            ring.SetAsFirstSibling();
+            var ringImage = Get<Image>(ring);
+            ringImage.sprite = Sprite(Glyphs + "Tap Ring.png");
+            ringImage.color = new Color(1f, 1f, 1f, 0.9f);
+            ringImage.raycastTarget = false;
             tap.gameObject.SetActive(false);
 
             var pictogram = BuildPictogram(root.transform);
@@ -121,6 +132,7 @@ public static class BuildTutorial
             so.FindProperty("bubbleIcon").objectReferenceValue = iconImage;
             so.FindProperty("pointer").objectReferenceValue = pointer;
             so.FindProperty("tapHint").objectReferenceValue = tap;
+            so.FindProperty("tapRing").objectReferenceValue = ringImage;
             so.FindProperty("perfectReaction").objectReferenceValue = Sprite("Assets/Art/Chat/Emoji/Heart Eyes.png");
             so.FindProperty("partialReaction").objectReferenceValue = Sprite("Assets/Art/Chat/Emoji/Thumbs Up.png");
             so.FindProperty("badReaction").objectReferenceValue = Sprite("Assets/Art/Chat/Emoji/Hands Over Face.png");
@@ -143,6 +155,7 @@ public static class BuildTutorial
             so.FindProperty("refillSeconds").floatValue = 0.6f;
             so.FindProperty("refillHoldSeconds").floatValue = 0.7f;
             so.FindProperty("levelDropSeconds").floatValue = 0.45f;
+            so.FindProperty("chevronShare").floatValue = 0.16f;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             // The drag hint: almost at once on the first board, after a while on the later ones.
@@ -167,7 +180,8 @@ public static class BuildTutorial
         var holder = new GameObject("Pictogram");
         holder.transform.SetParent(parent, false);
         var pictogram = holder.AddComponent<MatchPictogram>();
-        var drop = Sprite(Glyphs + "Paint Drop.png");
+        var frame = Sprite(Glyphs + "Card Frame.png");
+        var window = Sprite(Glyphs + "Card Window.png");
 
         SpriteRenderer Piece(string name, Sprite sprite = null, Transform under = null)
         {
@@ -191,9 +205,16 @@ public static class BuildTutorial
         var shapeRow = Row("Shape Row");
         var traitSprite = Sprite("Assets/Art/Cards/Traits/Circle.png");
         var so = new SerializedObject(pictogram);
-        so.FindProperty("colourA").objectReferenceValue = Piece("Colour A", drop, colourRow);
+        // A little card under each card: its frame, and over it its window in the card's colour.
+        so.FindProperty("colourFrameA").objectReferenceValue = Piece("Card A", frame, colourRow);
+        var windowA = Piece("Colour A", window, colourRow);
+        windowA.sortingOrder = PictogramOrder + 1;
+        so.FindProperty("colourA").objectReferenceValue = windowA;
         so.FindProperty("colourSign").objectReferenceValue = Piece("Sign", null, colourRow);
-        so.FindProperty("colourB").objectReferenceValue = Piece("Colour B", drop, colourRow);
+        so.FindProperty("colourFrameB").objectReferenceValue = Piece("Card B", frame, colourRow);
+        var windowB = Piece("Colour B", window, colourRow);
+        windowB.sortingOrder = PictogramOrder + 1;
+        so.FindProperty("colourB").objectReferenceValue = windowB;
         so.FindProperty("colourMark").objectReferenceValue = Piece("Mark", null, colourRow);
         var a = so.FindProperty("shapesA");
         var b = so.FindProperty("shapesB");
@@ -209,6 +230,10 @@ public static class BuildTutorial
         var outcome = Piece("Outcome");
         outcome.sortingOrder = PictogramOrder + 1;
         so.FindProperty("outcome").objectReferenceValue = outcome;
+        var badPiece = Piece("Bad Piece", Sprite(Glyphs + "Broken Bar.png"));
+        badPiece.sortingOrder = PictogramOrder + 1;
+        so.FindProperty("badPiece").objectReferenceValue = badPiece;
+        so.FindProperty("brokenBar").objectReferenceValue = badPiece.sprite;
         var chevrons = so.FindProperty("chevrons");
         chevrons.arraySize = 2;
         for (int i = 0; i < 2; i++)

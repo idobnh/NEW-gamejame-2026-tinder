@@ -13,7 +13,9 @@ namespace Jam.View
     /// and the cards it is about glide to the right half of the screen and grow. Under them a
     /// pictogram equation (MatchPictogram) builds up piece by piece: colour = or ≠, shapes = or ≠,
     /// an arrow, and the outcome. A partial match then acts out its cost on the cards' own bars (they
-    /// fill up, then drop to orange with a ▼); a bad match's lost seconds break off the bars and fall.
+    /// fill up, then drop to orange with a ▼); a bad match's lost seconds break off the bars, turn red
+    /// and stay lying under them, beside the cross and a broken bar in the equation. On the walk-out
+    /// board the red card (two levels down) wears ▼▼ beside its bar, on the board and on show.
     /// Cupid, on the left, reacts with an emoji in a speech bubble and a croak. A click (after a short
     /// pause) sends a gained star or bill flying into its HUD pill, which only then fills, glides the
     /// cards back, and time picks up again; the star it fills or empties bursts. A walk-out runs the
@@ -22,8 +24,8 @@ namespace Jam.View
     /// turns red and Cupid shows a skull, before they come back. The first multi-shape customer is shown
     /// beside a see-through twin (a star), which then loses a shape (only money). Cupid's
     /// introduction, on the empty board, has his frog hand point at the two pills in turn while his
-    /// bubble shows a star, then a bill. Soon after a moment is built, a tapping frog hand beside its
-    /// outcome shows that a click moves on. In play, the first time the stars are nearly gone, the
+    /// bubble shows a star, then a bill. Soon after a moment is built, a frog hand taps the empty
+    /// table low on the left, a ring rippling out from each tap: a click anywhere moves on. In play, the first time the stars are nearly gone, the
     /// stars pill flashes red and shakes. On the Tutorial prefab, placed in Game.unity.
     /// </summary>
     // After the board and drag code, so the click that moves on can't also pick up a card.
@@ -88,11 +90,13 @@ namespace Jam.View
         [SerializeField, Min(0.01f)] private float refillSeconds = 0.6f;
         [SerializeField, Min(0)] private float refillHoldSeconds = 0.7f;
         [SerializeField, Min(0.01f)] private float levelDropSeconds = 0.45f;
-        [Tooltip("Height of the ▼ beside a bar, as a share of the screen's height.")]
-        [SerializeField] private float chevronSize = 0.045f;
-        [Tooltip("Bad match: seconds the lost piece of each bar takes to break off and fall, starting this long before the outcome is in.")]
+        [Tooltip("Height of a ▼ beside a bar, as a share of the card's height.")]
+        [SerializeField] private float chevronShare = 0.16f;
+        [Tooltip("Bad match: seconds the lost piece of each bar takes to break off and drop under the bar, starting this long before the outcome is in.")]
         [SerializeField, Min(0.01f)] private float lossFallSeconds = 0.7f;
         [SerializeField, Min(0)] private float lossLead = 0.15f;
+        [Tooltip("The colour the broken-off piece turns as it drops.")]
+        [SerializeField] private Color lossPieceColour = new Color(0.95f, 0.35f, 0.35f);
         [Tooltip("Walk-out: seconds the star takes from the stars pill down to the equation, and to break once there.")]
         [SerializeField, Min(0.01f)] private float starFallSeconds = 0.7f;
         [SerializeField, Min(0.01f)] private float starBreakSeconds = 0.25f;
@@ -131,14 +135,14 @@ namespace Jam.View
         [SerializeField, Min(0)] private float continueDelay = 0.6f;
         [Tooltip("Seconds after everything is shown before the tapping hand appears, if the player hasn't clicked.")]
         [SerializeField, Min(0)] private float tapHintAfter = 1.2f;
-        [Tooltip("A frog hand that taps beside the outcome: a click moves on.")]
+        [Tooltip("A frog hand that taps the empty table (where the prefab puts it, clear of Cupid, the cards and the equation): a click anywhere moves on.")]
         [SerializeField] private RectTransform tapHint;
-        [Tooltip("Where the fingertip taps, from the outcome's middle, as shares of the screen's height.")]
-        [SerializeField] private Vector2 tapOffset = new Vector2(0.1f, -0.01f);
-        [Tooltip("Seconds of the tap's loop, how far it presses down (canvas units), and how much it swells and shrinks.")]
+        [Tooltip("A ring under the fingertip that ripples out from each tap.")]
+        [SerializeField] private Image tapRing;
+        [Tooltip("Seconds of the tap's loop, how far it presses down (canvas units), and how big the ring grows.")]
         [SerializeField, Min(0.1f)] private float tapCycleSeconds = 0.9f;
         [SerializeField] private float tapPress = 18f;
-        [SerializeField, Range(0, 0.5f)] private float tapPulse = 0.12f;
+        [SerializeField] private float tapRingScale = 1.6f;
         [Tooltip("The multi-shape moment moves on by itself this long after it is shown (a click is quicker).")]
         [SerializeField, Min(0)] private float multiShapeHoldSeconds = 1.6f;
         [Tooltip("How much faster the multi-shape moment's equation builds than the ladder's.")]
@@ -326,6 +330,7 @@ namespace Jam.View
             }
 
             StageBars();
+            ShowLevelMarks();
             if (topBar != null) topBar.Hold(heldReputation, heldMoney);
             Croak();
             AnimateBurst();
@@ -502,7 +507,7 @@ namespace Jam.View
                     StarLeavesThePill(t);
                     Doom(t);
                 }
-                if (moment == TutorialMoment.PartialMatch) ShowChevrons(t);
+                if (moment == TutorialMoment.PartialMatch) ThudAtLevelDrop(t);
             }
             if (moment == TutorialMoment.MultiShape)
             {
@@ -724,31 +729,65 @@ namespace Jam.View
             return scale * (like.bounds.size.y / Mathf.Max(sprite.bounds.size.y, 1e-4f));
         }
 
-        private void ShowChevrons(float t)
+        private void ThudAtLevelDrop(float t)
         {
             float dropAt = actAt + refillSeconds + refillHoldSeconds;
             if (lastPhaseTime < dropAt && t >= dropAt) GameAudio.Play(SoundEvent.CardDropEmpty);
-            float drop = (t - dropAt) / levelDropSeconds;
-            for (int i = 0; i < 2; i++)
+        }
+
+        /// <summary>
+        /// The ▼ marks beside a patience bar, one for each level it is down, in the bar's colour: as a
+        /// partial match drops the shown cards a level; and on the walk-out board, beside the red card's
+        /// bar while it races the green one, and beside its empty bar on show. Left alone while the
+        /// moment fades out (the equation fades them).
+        /// </summary>
+        private void ShowLevelMarks()
+        {
+            if (pictogram == null || phase == Phase.GlidingBack) return;
+            int next = 0;
+            if (phase == Phase.Showing && moment == TutorialMoment.PartialMatch)
             {
-                if (i >= shown.Count || shown[i].Card == null)
-                {
-                    pictogram.ShowChevron(i, Vector3.zero, 0f, 0f);
-                    continue;
-                }
-                var entry = shown[i];
-                var size = board.Config.cardSize * entry.TargetScale.y;
-                // Beside the bar's right end; the bar is the bottom 9% of the card's height.
-                var position = entry.Target + new Vector3(size.x * 0.5f + chevronSize * 0.6f * unit, -size.y * 0.5f + size.y * 0.045f, 0f);
-                pictogram.ShowChevron(i, position, chevronSize * unit, Mathf.Clamp01(drop * 1.5f));
+                float drop = (phaseTime - actAt - refillSeconds - refillHoldSeconds) / levelDropSeconds;
+                foreach (var entry in shown)
+                    if (entry.Card != null)
+                        Mark(ref next, entry.Root.position, entry.Root.localScale.y, entry.Card.User, Mathf.Clamp01(drop * 1.5f));
             }
+            else if (phase is Phase.Freezing or Phase.GlidingOut or Phase.Showing && moment == TutorialMoment.WalkOut && tutorial.Spotlight.Count > 0)
+            {
+                // The one who walked out, frozen on the way out, then on show.
+                var card = board.FindCard(tutorial.Spotlight[0]);
+                if (card != null) Mark(ref next, card.transform.position, card.transform.localScale.y, card.User, 1f);
+            }
+            else if (phase == Phase.Idle && tutorial != null && tutorial.Current == Tutorial.Board.WalkOut)
+            {
+                foreach (var card in board.Cards)
+                    if (card.User != null && card.enabled)
+                        Mark(ref next, card.transform.position, card.transform.localScale.y, card.User, 1f);
+            }
+            for (int i = next; i < pictogram.ChevronCount; i++)
+                pictogram.ShowChevron(i, Vector3.zero, 0f, 0f, Color.clear);
+        }
+
+        /// <summary>The user's level marks beside the bar of a card at this place and scale, from mark index on.</summary>
+        private void Mark(ref int index, Vector3 centre, float scale, User user, float t)
+        {
+            int count = user.PatienceLevel == PatienceLevel.Low ? 2 : user.PatienceLevel == PatienceLevel.Mid ? 1 : 0;
+            if (count == 0) return;
+            var card = board.FindCard(user);
+            var colour = card != null ? card.PatienceColour(user.PatienceLevel) : Color.white;
+            var size = board.Config.cardSize * scale;
+            float height = size.y * chevronShare;
+            // Beside the bar's right end; the bar is the bottom 9% of the card's height.
+            var first = centre + new Vector3(size.x * 0.5f + height * 0.6f, -size.y * 0.5f + size.y * 0.045f, 0f);
+            for (int i = 0; i < count; i++)
+                pictogram.ShowChevron(index++, first + Vector3.right * (height * 0.95f * i), height, t, colour);
         }
 
         /// <summary>
         /// Draws the shown cards' patience bars as the moment acts them out; every other bar draws itself.
         /// Partial: the bars wait where they were, fill up, then drop to orange with a flash. Bad: they
-        /// wait full, then the lost seconds break off and fall. Each hands back to the user's own
-        /// patience, which by then matches, so nothing jumps.
+        /// wait full, then the lost seconds break off and drop, red, to lie under the bar. Each hands
+        /// back to the user's own patience, which by then matches, so nothing jumps.
         /// </summary>
         private void StageBars()
         {
@@ -778,13 +817,13 @@ namespace Jam.View
                 else
                 {
                     float fall = (t - actAt + lossLead) / lossFallSeconds;
-                    if (fall >= 1f) continue;
                     if (fall < 0f)
                         card.StagePatience(before, user.PatienceLevel);
                     else
                     {
+                        // The piece stays where it dropped until the moment is over.
                         card.StagePatience(user.Patience01, user.PatienceLevel);
-                        card.StagePatienceLoss(before, fall);
+                        card.StagePatienceLoss(before, fall, lossPieceColour);
                     }
                 }
             }
@@ -861,6 +900,7 @@ namespace Jam.View
             return t < 0.6f ? Mathf.Lerp(0f, 1.15f, Ease.OutQuad(t / 0.6f)) : Mathf.Lerp(1.15f, 1f, Ease.InOutSine((t - 0.6f) / 0.4f));
         }
 
+        /// <summary>The hand taps the empty table where the prefab puts it, and a ring ripples out from each tap.</summary>
         private void ShowTapHint(float t)
         {
             if (tapHint == null) return;
@@ -868,19 +908,18 @@ namespace Jam.View
             if (t < 0f) return;
             float cycle = t % tapCycleSeconds / tapCycleSeconds;
             float press = cycle < 0.25f ? Mathf.Sin(cycle / 0.25f * Mathf.PI) : 0f;
-            var canvas = tapHint.GetComponentInParent<Canvas>().rootCanvas;
-            if (moment != TutorialMoment.Intro && pictogram != null && Camera.main != null)
-            {
-                // Beside the outcome, where the eye already is.
-                var at = pictogram.OutcomeHome + new Vector3(tapOffset.x, tapOffset.y, 0f) * unit;
-                tapHint.position = Camera.main.WorldToScreenPoint(at) + Vector3.down * (press * tapPress * canvas.scaleFactor);
-            }
-            else
-                tapHint.anchoredPosition = tapHome + Vector2.down * (press * tapPress);
-            float swell = 1f + tapPulse * Mathf.Sin(t / (tapCycleSeconds * 2f) * Mathf.PI * 2f);
-            tapHint.localScale = Vector3.one * (swell * (1f - 0.08f * press));
+            tapHint.anchoredPosition = tapHome + Vector2.down * (press * tapPress);
+            tapHint.localScale = Vector3.one * (1f - 0.08f * press);
             var group = tapHint.GetComponent<CanvasGroup>();
             if (group != null) group.alpha = Mathf.Clamp01(t / 0.3f);
+            if (tapRing == null) return;
+            // From the moment the finger is down, for most of the loop.
+            float ripple = Mathf.Repeat(cycle - 0.125f, 1f) / 0.7f;
+            tapRing.enabled = ripple < 1f && t > tapCycleSeconds * 0.125f;
+            tapRing.rectTransform.localScale = Vector3.one * Mathf.Lerp(0.3f, tapRingScale, Ease.OutQuad(Mathf.Clamp01(ripple)));
+            var colour = tapRing.color;
+            colour.a = 1f - Mathf.Clamp01(ripple);
+            tapRing.color = colour;
         }
 
         /// <summary>Where on the board (world) a HUD pill is: the star the reputation fills, or the money bar.</summary>

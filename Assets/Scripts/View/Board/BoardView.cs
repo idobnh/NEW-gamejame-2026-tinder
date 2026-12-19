@@ -95,14 +95,16 @@ namespace Jam.View
 
         private void Spawn(User user)
         {
-            var position = manager.Tutorial != null && manager.Tutorial.OnLadder ? LadderSpot() : FindSpot();
+            bool ladder = manager.Tutorial != null && manager.Tutorial.OnLadder;
+            var position = ladder ? LadderSpot() : FindSpot();
             var card = Instantiate(cardPrefab, transform);
             card.transform.localPosition = position;
             card.Bind(user);
-            // A user keeps its portrait for life.
+            // A user keeps its portrait for life. On the tutorial's ladder no face comes back, so no
+            // one seems to return with other traits.
             if (portraitLibrary != null)
             {
-                var portrait = portraitPicker.Take(portraitLibrary.Pool);
+                var portrait = portraitPicker.Take(portraitLibrary.Pool, leastRecent: ladder);
                 portraits[user.Id] = portrait;
                 card.SetPortrait(portrait);
             }

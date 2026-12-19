@@ -75,13 +75,13 @@ namespace Jam.Core.Tests
             DismissAndWait();
         }
 
-        /// <summary>Seconds until the orange customer on the walk-out board runs out.</summary>
-        float OrangeRunsOut => config.tutorialPatienceSeconds * config.tutorialWalkOutPatience / config.midPatienceDrain;
+        /// <summary>Seconds until the red customer on the walk-out board runs out.</summary>
+        float RedRunsOut => config.tutorialPatienceSeconds * config.tutorialWalkOutPatience / config.lowPatienceDrain;
 
         void PlayToFreePlay()
         {
             PlayToWalkOut();
-            Play(OrangeRunsOut + 1f);
+            Play(RedRunsOut + 1f);
             DismissAndWait();
         }
 
@@ -213,7 +213,7 @@ namespace Jam.Core.Tests
         }
 
         [Test]
-        public void BadMatch_ShowsTheBarsBeforeTheLoss_ThenTheWalkOutBoard_GreenAndOrange()
+        public void BadMatch_ShowsTheBarsBeforeTheLoss_ThenTheWalkOutBoard_GreenAndRed()
         {
             PlayToShapePartial();
             MatchTheOnlyPair();
@@ -229,10 +229,11 @@ namespace Jam.Core.Tests
             Assert.That(tutorial.Current, Is.EqualTo(Tutorial.Board.WalkOut));
             Assert.That(tutorial.AwaitsMatch, Is.False);
             Assert.That(state.Users, Has.Count.EqualTo(2));
-            var (green, orange) = (state.Users[0], state.Users[1]);
+            var (red, green) = (state.Users[0], state.Users[1]);
             Assert.That(green.PatienceLevel, Is.EqualTo(PatienceLevel.High));
-            Assert.That(orange.PatienceLevel, Is.EqualTo(PatienceLevel.Mid), "as a partial match leaves them");
-            Assert.That(state.Preview(green, orange), Is.EqualTo(MatchResult.Bad), "nothing to gain by matching them");
+            Assert.That(red.PatienceLevel, Is.EqualTo(PatienceLevel.Low), "as two partial matches leave them");
+            Assert.That(red.PartialMatches, Is.EqualTo(config.lowPatienceAfterPartialMatches));
+            Assert.That(state.Preview(green, red), Is.EqualTo(MatchResult.Bad), "nothing to gain by matching them");
             foreach (var user in state.Users)
             {
                 Assert.That(user.PatienceDuration, Is.EqualTo(config.tutorialPatienceSeconds));
@@ -241,22 +242,22 @@ namespace Jam.Core.Tests
         }
 
         [Test]
-        public void WalkOut_TheOrangeCustomerRunsOutFirst_AStarGoes_ThenTheShiftStarts()
+        public void WalkOut_TheRedCustomerRunsOutFirst_AStarGoes_ThenTheShiftStarts()
         {
             var finished = 0;
             tutorial.OpeningFinished += () => finished++;
             PlayToWalkOut();
-            var (green, orange) = (state.Users[0], state.Users[1]);
+            var (red, green) = (state.Users[0], state.Users[1]);
             var reputation = state.Reputation;
 
-            Play(OrangeRunsOut * 0.9f);
+            Play(RedRunsOut * 0.9f);
             Assert.That(tutorial.IsShowing, Is.False);
-            Assert.That(orange.Patience01, Is.LessThan(green.Patience01), "orange drains faster");
+            Assert.That(red.Patience01, Is.LessThan(green.Patience01), "red drains faster");
 
-            Play(OrangeRunsOut * 0.1f + 0.5f);
+            Play(RedRunsOut * 0.1f + 0.5f);
             Assert.That(tutorial.Showing, Is.EqualTo(TutorialMoment.WalkOut));
-            Assert.That(tutorial.Spotlight, Is.EqualTo(new[] { orange, green }), "the one who left, then the one still waiting");
-            Assert.That(green.Patience01, Is.GreaterThan(0.1f), "green still has patience left");
+            Assert.That(tutorial.Spotlight, Is.EqualTo(new[] { red, green }), "the one who left, then the one still waiting");
+            Assert.That(green.Patience01, Is.GreaterThan(0.25f), "green still has a third left");
             Assert.That(state.Reputation, Is.EqualTo(reputation - config.churnReputationLoss));
             Assert.That(tutorial.ReputationBefore, Is.EqualTo(reputation), "the star leaves the pill on show");
             Assert.That(state.Stats.UsersChurned, Is.EqualTo(1));

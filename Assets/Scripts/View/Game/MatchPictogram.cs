@@ -6,11 +6,13 @@ namespace Jam.View
 {
     /// <summary>
     /// The tutorial's wordless "equation" under the cards on show: why a match came out as it did. A
-    /// row for colour (a paint drop in each card's colour, = and a green ✓, or ≠ and a grey ✗) and a
+    /// row for colour (a little card under each card, its portrait window in that card's colour, = and
+    /// a green ✓, or ≠ and a grey ✗) and a
     /// row for shapes (each card's shapes in plain cream, the ones they share lit, the others greyed:
     /// = and a green ✓ when the shapes are the very same, ≈ and an orange ✓ when they share some but
     /// not all, ≠ and a grey ✗ when they share none), then an arrow down to the outcome: the +star
-    /// (every ✓ green), the +money (any ✓), the red cross (no ✓), or the −star of a walk-out. The pieces pop in one after another so the eye follows the reasoning; what the two
+    /// (every ✓ green), the +money (any ✓), the red cross and a broken red patience bar (no ✓: lost
+    /// seconds), or the −star of a walk-out. The pieces pop in one after another so the eye follows the reasoning; what the two
     /// cards share keeps pulsing. Drawn with the game's own art and the glyphs in Art/Tutorial/Glyphs
     /// (no letters). World-space sprites above the tutorial's dimmer. On the Tutorial prefab, driven by
     /// TutorialView; AgentScripts/BuildTutorial.cs builds its pieces.
@@ -18,8 +20,11 @@ namespace Jam.View
     public sealed class MatchPictogram : MonoBehaviour
     {
         [Header("Pieces")]
+        [Tooltip("Each card's colour: a little card (its frame), whose portrait window (Colour A, B) takes the card's colour.")]
+        [SerializeField] private SpriteRenderer colourFrameA;
         [SerializeField] private SpriteRenderer colourA;
         [SerializeField] private SpriteRenderer colourSign;
+        [SerializeField] private SpriteRenderer colourFrameB;
         [SerializeField] private SpriteRenderer colourB;
         [SerializeField] private SpriteRenderer colourMark;
         [Tooltip("Up to three shapes for each card.")]
@@ -29,7 +34,9 @@ namespace Jam.View
         [SerializeField] private SpriteRenderer shapeMark;
         [SerializeField] private SpriteRenderer arrow;
         [SerializeField] private SpriteRenderer outcome;
-        [Tooltip("The ▼ beside each card's patience bar when a partial match drops its level.")]
+        [Tooltip("Beside a bad match's red cross: a broken patience bar, the seconds it costs.")]
+        [SerializeField] private SpriteRenderer badPiece;
+        [Tooltip("The ▼ marks beside a patience bar: one for each level it has dropped.")]
         [SerializeField] private SpriteRenderer[] chevrons = new SpriteRenderer[2];
 
         [Header("Glyphs")]
@@ -45,6 +52,7 @@ namespace Jam.View
         [SerializeField] private Sprite moneyGain;
         [SerializeField] private Sprite badCross;
         [SerializeField] private Color badCrossColour = new Color(0.95f, 0.35f, 0.35f);
+        [SerializeField] private Sprite brokenBar;
         [SerializeField] private Sprite starLoss;
         [Tooltip("The whole star a walk-out takes from the stars pill, before it breaks into the −star.")]
         [SerializeField] private Sprite star;
@@ -58,15 +66,16 @@ namespace Jam.View
         [SerializeField] private Color greyColour = new Color(0.62f, 0.58f, 0.64f, 0.55f);
         [SerializeField] private Color checkColour = new Color32(0x00, 0xBC, 0x78, 255);
         [SerializeField] private Color crossMarkColour = new Color(0.62f, 0.58f, 0.64f, 0.8f);
-        [SerializeField] private Color chevronColour = new Color32(0xFF, 0x9D, 0x00, 255);
+        [Tooltip("The little card's frame, like a card's.")]
+        [SerializeField] private Color frameColour = Color.white;
         [Tooltip("≈ and its ✓: some shapes in common, which is money but not a star.")]
         [SerializeField] private Color someColour = new Color32(0xFF, 0x9D, 0x00, 255);
 
         [Header("Layout (shares of the screen's height)")]
-        [Tooltip("Height of a paint drop, a shape row's shapes, and a sign.")]
+        [Tooltip("Height of a shape row's shapes, and a sign.")]
         [SerializeField] private float chipSize = 0.075f;
-        [Tooltip("A paint drop is this much taller than the chip size: it is narrow.")]
-        [SerializeField] private float dropScale = 1.2f;
+        [Tooltip("The little card is this much taller than the chip size.")]
+        [SerializeField] private float swatchScale = 1.15f;
         [Tooltip("Space between the bottom of the cards and the top of the first row.")]
         [SerializeField] private float topGap = 0.035f;
         [Tooltip("From one row's middle to the next.")]
@@ -124,6 +133,7 @@ namespace Jam.View
         public void Hide()
         {
             pieces.Clear();
+            alpha = 1f;
             foreach (var renderer in GetComponentsInChildren<SpriteRenderer>(true))
                 renderer.enabled = false;
         }
@@ -150,13 +160,16 @@ namespace Jam.View
 
             if (b != null)
             {
-                // Colour: a paint drop in each card's colour.
+                // Colour: a little card under each card, its window in that card's colour.
                 var colourOfA = a[0].Color;
                 var colourOfB = b[0].Color;
                 bool sameColour = colourOfA == colourOfB;
                 float colourAt = keepColourRow ? shown : at;
-                Add(colourA, config.traitColors[(int)colourOfA], new Vector3(leftX, y), chipSize * dropScale * unit, colourAt, sameColour, dim: !sameColour);
-                Add(colourB, config.traitColors[(int)colourOfB], new Vector3(rightX, y), chipSize * dropScale * unit, colourAt, sameColour, dim: !sameColour);
+                float swatch = chipSize * swatchScale * unit;
+                Add(colourFrameA, frameColour, new Vector3(leftX, y), swatch, colourAt, sameColour, dim: !sameColour);
+                Add(colourA, config.traitColors[(int)colourOfA], new Vector3(leftX, y), swatch, colourAt, sameColour, dim: !sameColour);
+                Add(colourFrameB, frameColour, new Vector3(rightX, y), swatch, colourAt, sameColour, dim: !sameColour);
+                Add(colourB, config.traitColors[(int)colourOfB], new Vector3(rightX, y), swatch, colourAt, sameColour, dim: !sameColour);
                 AddSign(colourSign, colourMark, sameColour ? Overlap.All : Overlap.None, new Vector3(middle, y), new Vector3(rightX + markOffset * unit, y), unit, colourAt);
                 if (!keepColourRow) at += rowSeconds;
                 y -= rowSpacing * unit;
@@ -198,8 +211,16 @@ namespace Jam.View
                 outcome.color = colour;
                 return;
             }
+            if (result == MatchResult.Bad && badPiece != null)
+            {
+                // The cross and, beside it, the broken bar: no match, and seconds lost.
+                badPiece.sprite = brokenBar;
+                float half = outcomeSize * 0.55f * unit;
+                OutcomeHome += Vector3.left * half;
+                Add(badPiece, colour, new Vector3(middle + half, y), outcomeSize * 1.1f * unit, at + popSeconds * 0.8f, pulses: false, dim: false);
+            }
             Add(outcome, colour, OutcomeHome, outcomeSize * unit, at, pulses: false, dim: false);
-            RowsDoneAt = (at + popSeconds) / speed;
+            RowsDoneAt = (at + popSeconds * (result == MatchResult.Bad ? 1.8f : 1f)) / speed;
             Animate(0f);
         }
 
@@ -318,8 +339,11 @@ namespace Jam.View
                 }
         }
 
-        /// <summary>The ▼ beside a card's bar: popped in by t (0 to 1) at this world position and height.</summary>
-        public void ShowChevron(int index, Vector3 position, float height, float t)
+        /// <summary>How many ▼ marks there are to show at once.</summary>
+        public int ChevronCount => chevrons.Length;
+
+        /// <summary>A ▼ beside a card's bar, in the bar's colour: popped in by t (0 to 1) at this world position and height; 0 hides it.</summary>
+        public void ShowChevron(int index, Vector3 position, float height, float t, Color colour)
         {
             if (index < 0 || index >= chevrons.Length || chevrons[index] == null) return;
             var chevron = chevrons[index];
@@ -327,7 +351,6 @@ namespace Jam.View
             if (t <= 0f) return;
             chevron.transform.position = new Vector3(position.x, position.y, transform.position.z);
             chevron.transform.localScale = Fit(chevron.sprite, height) * (t < 1f ? Pop(t) : 1f);
-            var colour = chevronColour;
             colour.a *= alpha;
             chevron.color = colour;
         }

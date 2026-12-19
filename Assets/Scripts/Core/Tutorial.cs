@@ -11,7 +11,7 @@ namespace Jam.Core
     /// teaching one rule so nothing else could explain what the player sees. Cupid introduces
     /// himself on an empty board; then a perfect pair (identical cards), a colour-only partial pair,
     /// a shape-only partial pair, a pair with nothing in common, and two customers, one green and one
-    /// orange, whose patience drains side by side until the orange one walks out first. Each board's
+    /// red (two levels down), whose patience drains side by side until the red one walks out first. Each board's
     /// match (or walk-out) freezes the run while the view shows why it came out as it did
     /// (TutorialMoment); Dismiss moves on, and the next board is dealt once the last one's cards
     /// have gone. Then the normal shift starts, and the first customer with more than one shape gets
@@ -284,9 +284,9 @@ namespace Jam.Core
         }
 
         /// <summary>
-        /// Two customers with the same patience, one green and one orange (as a partial match leaves
-        /// them), with nothing in common so matching them doesn't help. Their bars drain side by side
-        /// and the orange one runs out first.
+        /// Two customers with the same patience, one red (as two partial matches leave them: the lowest
+        /// level) and one green, with nothing in common so matching them doesn't help. Their bars
+        /// drain side by side and the red one runs out first, while the green one still has a third.
         /// </summary>
         void DealWalkOut()
         {
@@ -294,14 +294,15 @@ namespace Jam.Core
             state.PatienceDrains = true;
             var first = random.Pick(Trait.All);
             var second = Other(trait => trait.Shape != first.Shape && trait.Color != first.Color);
+            // The red one first, so it sits on the left and its ▼▼ marks have room beside it.
             foreach (var trait in new[] { first, second })
             {
                 var user = state.SpawnUser(new[] { trait }, config.tutorialPatienceSeconds);
                 user.PatienceRemaining = user.PatienceDuration * config.tutorialWalkOutPatience;
-                if (trait == second)
+                if (trait == first)
                 {
-                    user.PartialMatches = config.midPatienceAfterPartialMatches;
-                    user.PatienceLevel = PatienceLevel.Mid;
+                    user.PartialMatches = config.lowPatienceAfterPartialMatches;
+                    user.PatienceLevel = PatienceLevel.Low;
                 }
             }
         }

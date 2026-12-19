@@ -108,6 +108,8 @@ namespace Jam.View
         private float stagedLossFrom = -1f;
         private float stagedLossFall;
         private SpriteMaskInteraction lossMask;
+        private Color lossColour;
+        private Color stagedLossColour;
         internal BoxCollider2D Hitbox { get; private set; }
 
         public void Bind(User user)
@@ -135,6 +137,7 @@ namespace Jam.View
             {
                 patienceLoss.enabled = false;
                 lossMask = patienceLoss.maskInteraction;
+                lossColour = patienceLoss.color;
             }
             if (lockedTint != null) lockedTint.enabled = false;
             patienceFullSize = patienceFill.drawMode == SpriteDrawMode.Simple ? Vector2.one : patienceFill.size;
@@ -166,8 +169,7 @@ namespace Jam.View
             else
                 UpdatePatience(User.Patience01, Time.deltaTime);
             var level = patienceStaged ? stagedLevel : User.PatienceLevel;
-            patienceFill.color = Color.Lerp(level == PatienceLevel.Low ? patienceLow
-                : level == PatienceLevel.Mid ? patienceMid : patienceHigh, Color.white, patienceStaged ? stagedFlash : 0f);
+            patienceFill.color = Color.Lerp(PatienceColour(level), Color.white, patienceStaged ? stagedFlash : 0f);
             UpdateWarning(User.Patience01);
             UpdateLockedTint(Time.deltaTime);
             if (displayedTraitCount == User.Traits.Count) return;
@@ -227,8 +229,8 @@ namespace Jam.View
             lossTime += deltaTime;
             float fade = 1f - Mathf.Clamp01(lossTime / lossFlashSeconds);
             PlaceSegment(patienceLoss, target, lossFrom);
-            var colour = patienceLoss.color;
-            colour.a = fade;
+            var colour = lossColour;
+            colour.a *= fade;
             patienceLoss.color = colour;
             patienceLoss.enabled = true;
         }
@@ -288,31 +290,36 @@ namespace Jam.View
 
         /// <summary>
         /// While the bar is staged: the piece between the staged patience and <paramref name="from"/>
-        /// breaks off and falls away as <paramref name="fall"/> goes 0 to 1 (a bad match's lost
-        /// seconds, acted out by the tutorial). A negative from shows none.
+        /// breaks off, turns <paramref name="colour"/> and drops to rest just under the bar as
+        /// <paramref name="fall"/> goes 0 to 1 (a bad match's lost seconds, acted out by the tutorial).
+        /// It stays there, so the gap it left and the piece itself both show. A negative from shows none.
         /// </summary>
-        internal void StagePatienceLoss(float from, float fall)
+        internal void StagePatienceLoss(float from, float fall, Color colour)
         {
             stagedLossFrom = from;
             stagedLossFall = Mathf.Clamp01(fall);
+            stagedLossColour = colour;
         }
+
+        /// <summary>The bar's colour at this patience level.</summary>
+        internal Color PatienceColour(PatienceLevel level) =>
+            level == PatienceLevel.Low ? patienceLow : level == PatienceLevel.Mid ? patienceMid : patienceHigh;
 
         private void StagedLoss()
         {
             if (patienceLoss == null) return;
-            bool show = stagedLossFrom > stagedPatience && stagedLossFall < 1f;
+            bool show = stagedLossFrom > stagedPatience;
             patienceLoss.enabled = show;
             // Out of the bar's mask while it falls, so it can leave the bar.
             patienceLoss.maskInteraction = show ? SpriteMaskInteraction.None : lossMask;
             if (!show) return;
             PlaceSegment(patienceLoss, stagedPatience, stagedLossFrom);
             float height = patienceFill.drawMode == SpriteDrawMode.Simple ? 1f : patienceFullSize.y;
+            // Drops straight down with a little bounce, and rests a bar and a half down.
             float fall = stagedLossFall;
-            patienceLoss.transform.localPosition += new Vector3(0f, -fall * fall * height * 4f, 0f);
-            patienceLoss.transform.localRotation = Quaternion.Euler(0f, 0f, -fall * 25f);
-            var colour = patienceLoss.color;
-            colour.a = 1f - fall * fall;
-            patienceLoss.color = colour;
+            float drop = fall < 0.7f ? Ease.InQuad(fall / 0.7f) : 1f - 0.12f * Mathf.Sin((fall - 0.7f) / 0.3f * Mathf.PI);
+            patienceLoss.transform.localPosition += new Vector3(0f, -drop * height * 1.6f, 0f);
+            patienceLoss.color = Color.Lerp(lossColour, stagedLossColour, Mathf.Clamp01(fall * 3f));
         }
 
         /// <summary>
