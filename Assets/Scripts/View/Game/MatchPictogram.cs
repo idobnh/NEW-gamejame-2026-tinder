@@ -6,10 +6,11 @@ namespace Jam.View
 {
     /// <summary>
     /// The tutorial's wordless "equation" under the cards on show: why a match came out as it did. A
-    /// row for colour (a paint drop in each card's colour, = or ≠ between them, ✓ or ✗ after) and a
-    /// row for shapes (each card's shapes in plain cream, the ones they share lit, the others greyed),
-    /// then an arrow down to the outcome: the +star, the +money, the red cross, or the −star of a
-    /// walk-out. The pieces pop in one after another so the eye follows the reasoning; what the two
+    /// row for colour (a paint drop in each card's colour, = and a green ✓, or ≠ and a grey ✗) and a
+    /// row for shapes (each card's shapes in plain cream, the ones they share lit, the others greyed:
+    /// = and a green ✓ when the shapes are the very same, ≈ and an orange ✓ when they share some but
+    /// not all, ≠ and a grey ✗ when they share none), then an arrow down to the outcome: the +star
+    /// (every ✓ green), the +money (any ✓), the red cross (no ✓), or the −star of a walk-out. The pieces pop in one after another so the eye follows the reasoning; what the two
     /// cards share keeps pulsing. Drawn with the game's own art and the glyphs in Art/Tutorial/Glyphs
     /// (no letters). World-space sprites above the tutorial's dimmer. On the Tutorial prefab, driven by
     /// TutorialView; AgentScripts/BuildTutorial.cs builds its pieces.
@@ -34,6 +35,8 @@ namespace Jam.View
         [Header("Glyphs")]
         [SerializeField] private Sprite equalsSprite;
         [SerializeField] private Sprite notEqualSprite;
+        [Tooltip("≈: the cards share some shapes, not all.")]
+        [SerializeField] private Sprite almostEqualSprite;
         [SerializeField] private Sprite checkSprite;
         [SerializeField] private Sprite crossMarkSprite;
 
@@ -56,6 +59,8 @@ namespace Jam.View
         [SerializeField] private Color checkColour = new Color32(0x00, 0xBC, 0x78, 255);
         [SerializeField] private Color crossMarkColour = new Color(0.62f, 0.58f, 0.64f, 0.8f);
         [SerializeField] private Color chevronColour = new Color32(0xFF, 0x9D, 0x00, 255);
+        [Tooltip("≈ and its ✓: some shapes in common, which is money but not a star.")]
+        [SerializeField] private Color someColour = new Color32(0xFF, 0x9D, 0x00, 255);
 
         [Header("Layout (shares of the screen's height)")]
         [Tooltip("Height of a paint drop, a shape row's shapes, and a sign.")]
@@ -124,12 +129,15 @@ namespace Jam.View
         }
 
         /// <summary>
-        /// Lays the equation out for this moment under the cards on show and starts it (Animate(0)).
-        /// leftX and rightX are the middles of the two cards (equal for one card), bottom the world
-        /// height of their lower edge, unit the screen's height in world units. b is null for a
-        /// walk-out, which shows only the arrow and where the star lands.
+        /// Lays the equation out under the cards on show and starts it (Animate(0)): why matching a
+        /// card with traits a to one with traits b comes out as it does. leftX and rightX are the
+        /// middles of the two cards, bottom the world height of their lower edge, unit the screen's
+        /// height in world units. b is null for a walk-out, which shows only the arrow, at leftX, and
+        /// where the star lands. keepColourRow shows the colour row and the arrow as already there and
+        /// builds only the shapes and the outcome: the same pair again, with other shapes.
         /// </summary>
-        public void Show(TutorialMoment moment, User a, User b, float leftX, float rightX, float bottom, float unit, BoardConfig config, float timeScale = 1f)
+        public void Show(TutorialMoment moment, IReadOnlyList<Trait> a, IReadOnlyList<Trait> b, float leftX, float rightX, float bottom, float unit,
+            BoardConfig config, float timeScale = 1f, bool keepColourRow = false)
         {
             Hide();
             this.config = config;
@@ -138,43 +146,49 @@ namespace Jam.View
             float middle = (leftX + rightX) * 0.5f;
             float y = bottom - (topGap + chipSize * 0.5f) * unit;
             float at = firstRowAt;
+            float shown = -10f;
 
             if (b != null)
             {
                 // Colour: a paint drop in each card's colour.
-                bool sameColour = a.Color == b.Color;
-                Add(colourA, config.traitColors[(int)a.Color], new Vector3(leftX, y), chipSize * dropScale * unit, at, sameColour, dim: !sameColour);
-                Add(colourB, config.traitColors[(int)b.Color], new Vector3(rightX, y), chipSize * dropScale * unit, at, sameColour, dim: !sameColour);
-                AddSign(colourSign, colourMark, sameColour, new Vector3(middle, y), new Vector3(rightX + markOffset * unit, y), unit, at);
-                at += rowSeconds;
+                var colourOfA = a[0].Color;
+                var colourOfB = b[0].Color;
+                bool sameColour = colourOfA == colourOfB;
+                float colourAt = keepColourRow ? shown : at;
+                Add(colourA, config.traitColors[(int)colourOfA], new Vector3(leftX, y), chipSize * dropScale * unit, colourAt, sameColour, dim: !sameColour);
+                Add(colourB, config.traitColors[(int)colourOfB], new Vector3(rightX, y), chipSize * dropScale * unit, colourAt, sameColour, dim: !sameColour);
+                AddSign(colourSign, colourMark, sameColour ? Overlap.All : Overlap.None, new Vector3(middle, y), new Vector3(rightX + markOffset * unit, y), unit, colourAt);
+                if (!keepColourRow) at += rowSeconds;
                 y -= rowSpacing * unit;
 
                 // Shapes: plain, the shared ones lit.
-                bool sameShapes = a.Traits.SetEquals(b.Traits) || ShareAShape(a, b);
+                var shapes = ShapeOverlap(a, b);
                 AddShapes(shapesA, a, b, leftX, y, unit, at);
                 AddShapes(shapesB, b, a, rightX, y, unit, at);
-                AddSign(shapeSign, shapeMark, sameShapes, new Vector3(middle, y), new Vector3(rightX + markOffset * unit, y), unit, at);
+                AddSign(shapeSign, shapeMark, shapes, new Vector3(middle, y), new Vector3(rightX + markOffset * unit, y), unit, at);
                 y -= (chipSize * 0.5f + 0.02f + arrowSize * 0.5f) * unit;
                 at += arrowAfterRow;
             }
             else
             {
+                middle = leftX;
                 y = bottom - (topGap + arrowSize * 0.5f) * unit;
             }
 
-            Add(arrow, litColour, new Vector3(middle, y), arrowSize * unit, at, pulses: false, dim: false);
+            Add(arrow, litColour, new Vector3(middle, y), arrowSize * unit, keepColourRow ? shown : at, pulses: false, dim: false);
             at += outcomeAfterArrow;
             y -= (arrowSize * 0.5f + 0.015f + outcomeSize * 0.5f) * unit;
 
-            var sprite = moment switch
+            var result = b != null ? MatchRules.Classify(a, b) : (MatchResult?)null;
+            var sprite = result switch
             {
-                TutorialMoment.PerfectMatch or TutorialMoment.MultiShape => starGain,
-                TutorialMoment.PartialMatch => moneyGain,
-                TutorialMoment.BadMatch => badCross,
+                MatchResult.Perfect => starGain,
+                MatchResult.Partial => moneyGain,
+                MatchResult.Bad => badCross,
                 _ => starLoss,
             };
             outcome.sprite = sprite;
-            var colour = moment == TutorialMoment.BadMatch ? badCrossColour : Color.white;
+            var colour = result == MatchResult.Bad ? badCrossColour : Color.white;
             OutcomeHome = new Vector3(middle, y, transform.position.z);
             OutcomeScale = Fit(sprite, outcomeSize * unit);
             if (moment == TutorialMoment.WalkOut)
@@ -189,32 +203,50 @@ namespace Jam.View
             Animate(0f);
         }
 
-        private static bool ShareAShape(User a, User b)
+        private enum Overlap { None, Some, All }
+
+        /// <summary>The very same shapes, some in common, or none.</summary>
+        private static Overlap ShapeOverlap(IReadOnlyList<Trait> a, IReadOnlyList<Trait> b)
         {
-            foreach (var x in a.Traits)
-                foreach (var y in b.Traits)
-                    if (x.Shape == y.Shape) return true;
+            bool any = false, aInB = true, bInA = true;
+            foreach (var x in a)
+            {
+                bool found = HasShape(b, x.Shape);
+                any |= found;
+                aInB &= found;
+            }
+            foreach (var y in b)
+                bInA &= HasShape(a, y.Shape);
+            return aInB && bInA ? Overlap.All : any ? Overlap.Some : Overlap.None;
+        }
+
+        private static bool HasShape(IReadOnlyList<Trait> traits, Shape shape)
+        {
+            foreach (var trait in traits)
+                if (trait.Shape == shape) return true;
             return false;
         }
 
-        private void AddSign(SpriteRenderer sign, SpriteRenderer mark, bool same, Vector3 at, Vector3 markAt, float unit, float time)
+        private void AddSign(SpriteRenderer sign, SpriteRenderer mark, Overlap overlap, Vector3 at, Vector3 markAt, float unit, float time)
         {
-            sign.sprite = same ? equalsSprite : notEqualSprite;
-            Add(sign, same ? litColour : greyColour, at, chipSize * 0.8f * unit, time + popSeconds, same, dim: false);
-            mark.sprite = same ? checkSprite : crossMarkSprite;
-            Add(mark, same ? checkColour : crossMarkColour, markAt, markSize * unit, time + popSeconds * 1.8f, pulses: false, dim: false);
+            sign.sprite = overlap switch { Overlap.All => equalsSprite, Overlap.Some => almostEqualSprite, _ => notEqualSprite };
+            var signColour = overlap switch { Overlap.All => litColour, Overlap.Some => someColour, _ => greyColour };
+            Add(sign, signColour, at, chipSize * 0.8f * unit, time + popSeconds, overlap != Overlap.None, dim: false);
+            mark.sprite = overlap == Overlap.None ? crossMarkSprite : checkSprite;
+            var markColour = overlap switch { Overlap.All => checkColour, Overlap.Some => someColour, _ => crossMarkColour };
+            Add(mark, markColour, markAt, markSize * unit, time + popSeconds * 1.8f, pulses: false, dim: false);
         }
 
         /// <summary>The card's shapes in a row centred on x: lit where the other card has the same shape, grey where not.</summary>
-        private void AddShapes(SpriteRenderer[] slots, User user, User other, float x, float y, float unit, float time)
+        private void AddShapes(SpriteRenderer[] slots, IReadOnlyList<Trait> traits, IReadOnlyList<Trait> other, float x, float y, float unit, float time)
         {
-            int count = Mathf.Min(user.Traits.Count, slots.Length);
+            int count = Mathf.Min(traits.Count, slots.Length);
             float height = chipSize * (count == 1 ? 0.9f : 0.7f) * unit;
             var widths = new float[count];
             float total = 0f;
             for (int i = 0; i < count; i++)
             {
-                slots[i].sprite = ShapeSprite(user.Traits[i]);
+                slots[i].sprite = ShapeSprite(traits[i]);
                 var size = slots[i].sprite != null ? slots[i].sprite.bounds.size : Vector3.one;
                 widths[i] = height * size.x / size.y;
                 total += widths[i] + (i > 0 ? shapeGap * unit : 0f);
@@ -222,9 +254,7 @@ namespace Jam.View
             float left = x - total * 0.5f;
             for (int i = 0; i < count; i++)
             {
-                bool shared = false;
-                foreach (var trait in other.Traits)
-                    if (trait.Shape == user.Traits[i].Shape) shared = true;
+                bool shared = HasShape(other, traits[i].Shape);
                 Add(slots[i], shapeColour, new Vector3(left + widths[i] * 0.5f, y), height, time + i * 0.06f, shared, dim: !shared);
                 left += widths[i] + shapeGap * unit;
             }

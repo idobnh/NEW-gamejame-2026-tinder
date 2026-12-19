@@ -25,7 +25,7 @@ public static class BuildTutorial
 
     public static string All()
     {
-        foreach (var name in new[] { "Equals", "Not Equal", "Check", "Cross Mark", "Arrow Down", "Chevron Down", "Paint Drop" })
+        foreach (var name in new[] { "Equals", "Not Equal", "Almost Equal", "Check", "Cross Mark", "Arrow Down", "Chevron Down", "Paint Drop" })
             Import(Glyphs + name + ".png", 256, 256f);
         Import(HandPath, 256, 256f, point: true);
         LinkPatienceBar();
@@ -99,12 +99,13 @@ public static class BuildTutorial
             Get<CanvasGroup>(pointer).blocksRaycasts = false;
             pointer.gameObject.SetActive(false);
 
-            // The tapping hand, low in the right-hand corner: a click moves on.
+            // The tapping hand: a click moves on. TutorialView puts it beside the moment's outcome;
+            // this is where it waits otherwise, low in the right-hand corner.
             var tap = Child(canvas.transform, "Tap Hint");
             tap.anchorMin = tap.anchorMax = new Vector2(1f, 0f);
             tap.pivot = new Vector2(15f / 64f, 1f - 17f / 64f);
-            tap.anchoredPosition = new Vector2(-150f, 170f);
-            tap.sizeDelta = new Vector2(112f, 112f);
+            tap.anchoredPosition = new Vector2(-170f, 200f);
+            tap.sizeDelta = new Vector2(180f, 180f);
             var tapImage = Get<Image>(tap);
             tapImage.sprite = hand;
             tapImage.raycastTarget = false;
@@ -112,6 +113,7 @@ public static class BuildTutorial
             tap.gameObject.SetActive(false);
 
             var pictogram = BuildPictogram(root.transform);
+            var burst = BuildBurst(canvas.transform);
 
             var so = new SerializedObject(view);
             so.FindProperty("pictogram").objectReferenceValue = pictogram;
@@ -123,6 +125,8 @@ public static class BuildTutorial
             so.FindProperty("partialReaction").objectReferenceValue = Sprite("Assets/Art/Chat/Emoji/Thumbs Up.png");
             so.FindProperty("badReaction").objectReferenceValue = Sprite("Assets/Art/Chat/Emoji/Hands Over Face.png");
             so.FindProperty("walkOutReaction").objectReferenceValue = Sprite("Assets/Art/Chat/Emoji/Angry.png");
+            so.FindProperty("doomReaction").objectReferenceValue = Sprite("Assets/Art/Chat/Emoji/Skull.png");
+            so.FindProperty("burst").objectReferenceValue = burst;
             so.FindProperty("starIcon").objectReferenceValue = Sprite("Assets/Art/Effects/Star.png");
             so.FindProperty("moneyIcon").objectReferenceValue = Sprite("Assets/Art/Tutorial/Dollar Bill.png");
             // The cards on show sit higher and smaller than the written tutorial had them, with room
@@ -134,7 +138,18 @@ public static class BuildTutorial
             so.FindProperty("continueDelay").floatValue = 0.6f;
             so.FindProperty("dialogueInSeconds").floatValue = 0.35f;
             so.FindProperty("hopSeconds").floatValue = 0.45f;
+            so.FindProperty("tapHintAfter").floatValue = 1.2f;
+            so.FindProperty("multiShapeHoldSeconds").floatValue = 1.6f;
+            so.FindProperty("refillSeconds").floatValue = 0.6f;
+            so.FindProperty("refillHoldSeconds").floatValue = 0.7f;
+            so.FindProperty("levelDropSeconds").floatValue = 0.45f;
             so.ApplyModifiedPropertiesWithoutUndo();
+
+            // The drag hint: almost at once on the first board, after a while on the later ones.
+            var hint = new SerializedObject(root.GetComponent<DragHint>());
+            hint.FindProperty("firstIdleSeconds").floatValue = 1.5f;
+            hint.FindProperty("laterIdleSeconds").floatValue = 6f;
+            hint.ApplyModifiedPropertiesWithoutUndo();
 
             PrefabUtility.SaveAsPrefabAsset(root, TutorialPath);
         }
@@ -201,6 +216,7 @@ public static class BuildTutorial
 
         so.FindProperty("equalsSprite").objectReferenceValue = Sprite(Glyphs + "Equals.png");
         so.FindProperty("notEqualSprite").objectReferenceValue = Sprite(Glyphs + "Not Equal.png");
+        so.FindProperty("almostEqualSprite").objectReferenceValue = Sprite(Glyphs + "Almost Equal.png");
         so.FindProperty("checkSprite").objectReferenceValue = Sprite(Glyphs + "Check.png");
         so.FindProperty("crossMarkSprite").objectReferenceValue = Sprite(Glyphs + "Cross Mark.png");
         so.FindProperty("starGain").objectReferenceValue = Sprite("Assets/Art/Effects/Star Gain.png");
@@ -210,6 +226,31 @@ public static class BuildTutorial
         so.FindProperty("star").objectReferenceValue = Sprite("Assets/Art/Effects/Star.png");
         so.ApplyModifiedPropertiesWithoutUndo();
         return pictogram;
+    }
+
+    /// <summary>The burst where a star lands in (or leaves) its pill: a big star and six sparks round it.</summary>
+    static RectTransform BuildBurst(Transform canvas)
+    {
+        var old = canvas.Find("Star Burst");
+        if (old != null) Object.DestroyImmediate(old.gameObject);
+        var star = Sprite("Assets/Art/Effects/Star.png");
+        var burst = Child(canvas, "Star Burst");
+        Place(burst, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(60f, 60f));
+        var image = Get<Image>(burst);
+        image.sprite = star;
+        image.preserveAspect = true;
+        image.raycastTarget = false;
+        for (int i = 0; i < 6; i++)
+        {
+            var spark = Child(burst, $"Spark {i + 1}");
+            Place(spark, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(26f, 26f));
+            var sparkImage = Get<Image>(spark);
+            sparkImage.sprite = star;
+            sparkImage.preserveAspect = true;
+            sparkImage.raycastTarget = false;
+        }
+        burst.gameObject.SetActive(false);
+        return burst;
     }
 
     static RectTransform Child(Transform parent, string name)

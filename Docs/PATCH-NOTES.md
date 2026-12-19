@@ -3,6 +3,25 @@
 Short notes on changes players will notice, newest first. The full reasoning and the settings are
 in [`DESIGN-DECISIONS.md`](DESIGN-DECISIONS.md).
 
+## 2026-12-19: The wordless tutorial covers every rule
+
+- **The tutorial's pairs are dealt side by side in the middle**, and the next pair only once the
+  last one has gone.
+- **The star you win bursts** where it lands in the stars pill (and a star you lose bursts red as
+  it leaves), so a quarter of a star shows.
+- **A partial match acts out its cost in two steps**: the bars fill back up green, then drop to
+  orange with a thud.
+- **The last tutorial board has two customers**, one green and one orange, draining side by side:
+  the orange one runs out first. Then Cupid shows what happens with no stars left: they blink out,
+  the pill turns red, a skull. They come back.
+- **More than one shape:** the twin that makes a star then loses a shape, and the same pair only
+  makes money (≈ and an orange ✓).
+- **The first time your stars fall to two**, the stars pill flashes red and shakes.
+- **The "tap to go on" hand** is bigger, pulses, and shows right beside the result, sooner.
+- **Why.** A review against every rule found the tutorial didn't show that losing all stars
+  ends the game, that orange drains faster, or that sharing only some shapes is not a perfect
+  match.
+
 ## 2026-12-18: A tutorial without words
 
 - **Cupid doesn't talk any more.** The tutorial is five tiny boards, each changing one thing:

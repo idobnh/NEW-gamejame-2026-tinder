@@ -10,10 +10,12 @@ namespace Jam.Core
     /// The first-time tutorial, "Cupid's ladder": a ladder of tiny boards before the shift, each
     /// teaching one rule so nothing else could explain what the player sees. Cupid introduces
     /// himself on an empty board; then a perfect pair (identical cards), a colour-only partial pair,
-    /// a shape-only partial pair, a pair with nothing in common, and one customer alone who runs out
-    /// of patience. Each board's match (or walk-out) freezes the run while the view shows why it came
-    /// out as it did (TutorialMoment); Dismiss moves on. Then the normal shift starts, and the first
-    /// customer with more than one shape gets a short moment of their own.
+    /// a shape-only partial pair, a pair with nothing in common, and two customers, one green and one
+    /// orange, whose patience drains side by side until the orange one walks out first. Each board's
+    /// match (or walk-out) freezes the run while the view shows why it came out as it did
+    /// (TutorialMoment); Dismiss moves on, and the next board is dealt once the last one's cards
+    /// have gone. Then the normal shift starts, and the first customer with more than one shape gets
+    /// a short moment of their own.
     /// While a moment shows, the run is held (GameState.IsHeld).
     /// </summary>
     public sealed class Tutorial
@@ -32,9 +34,11 @@ namespace Jam.Core
         readonly List<float> queuedPatience = new List<float>();
         float queuedDelay;
 
-        // After the colour partial: the pair chats, then the next board is dealt.
-        User advanceAfterChat;
-        float advanceDelay;
+        // The board dealt next, once the last one's cards have gone (and, after the first partial,
+        // its chat has played out), and a short pause after that.
+        Board? next;
+        User waitForChat;
+        float nextDelay;
 
         // The run as it was at the end of the last tick, before whatever happens next.
         float reputationSeen;
@@ -81,6 +85,9 @@ namespace Jam.Core
         /// <summary>A ladder board where the player has a pair to match (the drag hint's boards).</summary>
         public bool AwaitsMatch => Current >= Board.Perfect && Current <= Board.Bad;
 
+        /// <summary>Still on the ladder: its boards are dealt side by side in the middle of the table.</summary>
+        public bool OnLadder => Current != Board.FreePlay;
+
         /// <summary>The ladder is over (or was skipped) and normal play has begun.</summary>
         public event Action OpeningFinished;
 
@@ -111,18 +118,20 @@ namespace Jam.Core
         {
             if (state.IsPaused || state.IsOver || state.IsHeld)
                 return;
-            if (advanceAfterChat != null)
+            if (next != null)
             {
-                if (advanceAfterChat.IsChatting && OnBoard(advanceAfterChat))
+                if (waitForChat != null && waitForChat.IsChatting && OnBoard(waitForChat))
                     return;
-                // The chat is over: the pair leaves at once (so it can't be matched again), and
-                // the next board follows a moment later.
+                // The last board's cards leave at once (so they can't be matched again), and the
+                // next board follows once they're gone.
+                waitForChat = null;
                 ClearBoard();
-                advanceDelay -= deltaTime;
-                if (advanceDelay > 0f)
+                nextDelay -= deltaTime;
+                if (nextDelay > 0f)
                     return;
-                advanceAfterChat = null;
-                DealShapePartial();
+                var board = next.Value;
+                next = null;
+                Deal(board);
                 return;
             }
             if (queued == TutorialMoment.None || IsShowing)
@@ -166,29 +175,24 @@ namespace Jam.Core
             switch (moment)
             {
                 case TutorialMoment.Intro:
-                    DealPerfect();
+                    Deal(Board.Perfect);
                     break;
                 case TutorialMoment.PerfectMatch:
-                    DealColourPartial();
+                    DealNext(Board.ColourPartial);
                     break;
                 case TutorialMoment.PartialMatch when Current == Board.ColourPartial:
                     // The first partial's chat plays out, so the player sees what a date does.
-                    advanceAfterChat = state.Users.Count > 0 ? state.Users[0] : null;
-                    advanceDelay = config.tutorialAfterChatSeconds;
-                    if (advanceAfterChat == null)
-                        DealShapePartial();
+                    DealNext(Board.ShapePartial, afterChat: state.Users.Count > 0 ? state.Users[0] : null);
                     break;
                 case TutorialMoment.PartialMatch:
                     // The second one is known by now: straight on.
-                    ClearBoard();
-                    DealBad();
+                    DealNext(Board.Bad);
                     break;
                 case TutorialMoment.BadMatch:
-                    ClearBoard();
-                    DealWalkOut();
+                    DealNext(Board.WalkOut);
                     break;
                 case TutorialMoment.WalkOut:
-                    FinishOpening();
+                    DealNext(Board.FreePlay);
                     break;
             }
             // The new board as dealt, in case it's matched before the next tick.
@@ -202,7 +206,8 @@ namespace Jam.Core
             queued = TutorialMoment.None;
             queuedUsers.Clear();
             queuedPatience.Clear();
-            advanceAfterChat = null;
+            next = null;
+            waitForChat = null;
             Showing = TutorialMoment.None;
             spotlight.Clear();
             patienceBefore.Clear();
@@ -219,6 +224,32 @@ namespace Jam.Core
             ReputationBefore = reputationSeen;
             MoneyBefore = moneySeen;
             state.IsHeld = true;
+        }
+
+        /// <summary>
+        /// The last board's cards leave now (or once this user's chat is over), and the next board is
+        /// dealt a moment after they have gone.
+        /// </summary>
+        void DealNext(Board board, User afterChat = null)
+        {
+            next = board;
+            nextDelay = config.tutorialNextBoardSeconds;
+            waitForChat = afterChat;
+            if (afterChat == null)
+                ClearBoard();
+        }
+
+        void Deal(Board board)
+        {
+            switch (board)
+            {
+                case Board.Perfect: DealPerfect(); break;
+                case Board.ColourPartial: DealColourPartial(); break;
+                case Board.ShapePartial: DealShapePartial(); break;
+                case Board.Bad: DealBad(); break;
+                case Board.WalkOut: DealWalkOut(); break;
+                default: FinishOpening(); break;
+            }
         }
 
         // Boards. Each 1-shape card is one trait; the pair's relation is fixed, the traits random.
@@ -252,12 +283,27 @@ namespace Jam.Core
             DealPair(first, Other(trait => trait.Shape != first.Shape && trait.Color != first.Color), 1f);
         }
 
+        /// <summary>
+        /// Two customers with the same patience, one green and one orange (as a partial match leaves
+        /// them), with nothing in common so matching them doesn't help. Their bars drain side by side
+        /// and the orange one runs out first.
+        /// </summary>
         void DealWalkOut()
         {
             Current = Board.WalkOut;
             state.PatienceDrains = true;
-            var user = state.SpawnUser(new[] { random.Pick(Trait.All) }, config.tutorialPatienceSeconds);
-            user.PatienceRemaining = user.PatienceDuration * config.tutorialWalkOutPatience;
+            var first = random.Pick(Trait.All);
+            var second = Other(trait => trait.Shape != first.Shape && trait.Color != first.Color);
+            foreach (var trait in new[] { first, second })
+            {
+                var user = state.SpawnUser(new[] { trait }, config.tutorialPatienceSeconds);
+                user.PatienceRemaining = user.PatienceDuration * config.tutorialWalkOutPatience;
+                if (trait == second)
+                {
+                    user.PartialMatches = config.midPatienceAfterPartialMatches;
+                    user.PatienceLevel = PatienceLevel.Mid;
+                }
+            }
         }
 
         void DealPair(Trait first, Trait second, float patience01)
@@ -295,7 +341,7 @@ namespace Jam.Core
 
         void OnMatched(MatchOutcome outcome)
         {
-            if (skipped || IsBusy || advanceAfterChat != null)
+            if (skipped || IsBusy || next != null)
                 return;
             var expected = Current switch
             {
@@ -328,8 +374,14 @@ namespace Jam.Core
 
         void OnChurned(User user)
         {
-            if (!skipped && Current == Board.WalkOut && !IsBusy)
-                Queue(TutorialMoment.WalkOut, user);
+            if (skipped || Current != Board.WalkOut || IsBusy)
+                return;
+            // The one who walked out, then the one still waiting, to compare their bars.
+            var users = new List<User> { user };
+            foreach (var other in state.Users)
+                if (other != user)
+                    users.Add(other);
+            Queue(TutorialMoment.WalkOut, users.ToArray());
         }
 
         bool OnBoard(User user)

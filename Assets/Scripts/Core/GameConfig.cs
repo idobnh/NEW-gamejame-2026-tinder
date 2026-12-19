@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Jam.Core
 {
@@ -125,11 +126,12 @@ namespace Jam.Core
         [Min(1)] public float adaptiveSpawnMaxMultiplier = 3f;
 
         [Header("Tutorial")]
-        [Tooltip("Patience of the customer the tutorial's last board shows walking out, in seconds.")]
-        [Min(1)] public float tutorialPatienceSeconds = 8f;
+        [Tooltip("Patience of the two customers on the tutorial's last board (one green, one orange), in seconds when full.")]
+        [Min(1)] public float tutorialPatienceSeconds = 6f;
 
-        [Tooltip("How full that customer's bar is when they arrive (0–1), so the wait is short.")]
-        [Range(0.05f, 1)] public float tutorialWalkOutPatience = 0.6f;
+        [Tooltip("How full their bars are when they arrive (0–1). The orange one runs out first, after this times " +
+                 "tutorialPatienceSeconds divided by midPatienceDrain.")]
+        [Range(0.05f, 1)] public float tutorialWalkOutPatience = 1f;
 
         [Tooltip("How full the bars of the tutorial's two partial-match boards start (0–1), so the match's refill shows.")]
         [Range(0.05f, 1)] public float tutorialPartialPatience = 0.5f;
@@ -139,8 +141,9 @@ namespace Jam.Core
         [Tooltip("Seconds the first customer with more than one shape is on the board before their moment, " +
                  "so their card has popped in.")]
         [Min(0)] public float tutorialArrivalDelaySeconds = 0.8f;
-        [Tooltip("Seconds between the end of the first partial-match board's chat and the next board.")]
-        [Min(0)] public float tutorialAfterChatSeconds = 0.6f;
+        [Tooltip("Seconds between one tutorial board's cards leaving (or, after the first partial match, its chat ending) and the next board.")]
+        [FormerlySerializedAs("tutorialAfterChatSeconds")]
+        [Min(0)] public float tutorialNextBoardSeconds = 0.6f;
 
         [Header("Pause")]
         [Tooltip("When on, the player can drag and match while the game is paused.")]

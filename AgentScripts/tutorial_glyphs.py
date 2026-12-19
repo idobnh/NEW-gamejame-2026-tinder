@@ -1,6 +1,6 @@
 """
-The wordless tutorial's pictogram glyphs (Cupid's ladder): =, ≠, ✓, ✗, a down arrow, a level-drop
-chevron and a paint drop (the colour swatch). Drawn as thick white strokes with the dark outline the
+The wordless tutorial's pictogram glyphs (Cupid's ladder): =, ≠, ≈ (some shapes in common), ✓, ✗,
+a down arrow, a level-drop chevron and a paint drop (the colour swatch). Drawn as thick white strokes with the dark outline the
 artists' art uses, so they tint in Unity (the white takes the tint, the outline stays dark) and read
 as pictures, not letters. Run from the project root: python3 AgentScripts/tutorial_glyphs.py
 Writes Assets/Art/Tutorial/Glyphs/*.png (256 px, drawn at 4x and scaled down for smooth edges).
@@ -99,6 +99,11 @@ def drop():
     return image
 
 
+def wave(y, x0=52, x1=204, amplitude=13, steps=40):
+    """A wavy stroke, one full wave, for ≈."""
+    return [(x0 + (x1 - x0) * i / steps, y - amplitude * math.sin(2 * math.pi * i / steps)) for i in range(steps + 1)]
+
+
 def save(name, image):
     os.makedirs(OUT, exist_ok=True)
     image = image.resize((SIZE, SIZE), Image.LANCZOS)
@@ -108,6 +113,7 @@ def save(name, image):
 def main():
     save("Equals", strokes([[(52, 96), (204, 96)], [(52, 160), (204, 160)]]))
     save("Not Equal", strokes([[(52, 96), (204, 96)], [(52, 160), (204, 160)], [(164, 40), (92, 216)]]))
+    save("Almost Equal", strokes([wave(98), wave(162)]))
     save("Check", strokes([[(44, 136), (104, 196), (212, 64)]]))
     save("Cross Mark", strokes([[(60, 60), (196, 196)], [(196, 60), (60, 196)]]))
     save("Arrow Down", strokes([[(128, 36), (128, 214)], [(56, 146), (128, 218), (200, 146)]]))

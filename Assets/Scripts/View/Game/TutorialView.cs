@@ -16,10 +16,15 @@ namespace Jam.View
     /// fill up, then drop to orange with a ▼); a bad match's lost seconds break off the bars and fall.
     /// Cupid, on the left, reacts with an emoji in a speech bubble and a croak. A click (after a short
     /// pause) sends a gained star or bill flying into its HUD pill, which only then fills, glides the
-    /// cards back, and time picks up again. A walk-out runs the other way: a star leaves the stars pill
-    /// and breaks under the card. Cupid's introduction, on the empty board, has his frog hand point at
-    /// the two pills in turn while his bubble shows a star, then a bill. After a few seconds of waiting,
-    /// a tapping frog hand shows that a click moves on. On the Tutorial prefab, placed in Game.unity.
+    /// cards back, and time picks up again; the star it fills or empties bursts. A walk-out runs the
+    /// other way: a star leaves the stars pill and breaks under the card that ran out, beside the one
+    /// that still has patience; then, as a "what if", the other stars blink out one by one, the pill
+    /// turns red and Cupid shows a skull, before they come back. The first multi-shape customer is shown
+    /// beside a see-through twin (a star), which then loses a shape (only money). Cupid's
+    /// introduction, on the empty board, has his frog hand point at the two pills in turn while his
+    /// bubble shows a star, then a bill. Soon after a moment is built, a tapping frog hand beside its
+    /// outcome shows that a click moves on. In play, the first time the stars are nearly gone, the
+    /// stars pill flashes red and shakes. On the Tutorial prefab, placed in Game.unity.
     /// </summary>
     // After the board and drag code, so the click that moves on can't also pick up a card.
     [DefaultExecutionOrder(200)]
@@ -61,8 +66,6 @@ namespace Jam.View
         [Tooltip("Covers the camera's view while the run is held. Keep its sorting order below CardView's Spotlight Sorting Order.")]
         [SerializeField] private SpriteRenderer dimmer;
         [SerializeField, Range(0, 1)] private float dimAlpha = 0.82f;
-        [Tooltip("The lighter dim of the short multi-shape moment in normal play.")]
-        [SerializeField, Range(0, 1)] private float lightDimAlpha = 0.6f;
         [SerializeField, Min(0.01f)] private float dimFadeSeconds = 0.3f;
 
         [Header("Cards on show")]
@@ -80,11 +83,11 @@ namespace Jam.View
         [SerializeField, Range(0, 1)] private float twinAlpha = 0.7f;
 
         [Header("Acting it out")]
-        [Tooltip("Partial match, after the outcome pops in: the bars fill up from where they were (seconds), hold, " +
-                 "then drop a level (orange) with a flash and a ▼ beside each bar.")]
-        [SerializeField, Min(0.01f)] private float refillSeconds = 0.45f;
-        [SerializeField, Min(0)] private float refillHoldSeconds = 0.2f;
-        [SerializeField, Min(0.01f)] private float levelDropSeconds = 0.4f;
+        [Tooltip("Partial match, after the outcome pops in: the bars fill up from where they were (seconds), hold " +
+                 "full and green, then drop a level (orange) with a flash, a thud and a ▼ beside each bar.")]
+        [SerializeField, Min(0.01f)] private float refillSeconds = 0.6f;
+        [SerializeField, Min(0)] private float refillHoldSeconds = 0.7f;
+        [SerializeField, Min(0.01f)] private float levelDropSeconds = 0.45f;
         [Tooltip("Height of the ▼ beside a bar, as a share of the screen's height.")]
         [SerializeField] private float chevronSize = 0.045f;
         [Tooltip("Bad match: seconds the lost piece of each bar takes to break off and fall, starting this long before the outcome is in.")]
@@ -96,19 +99,48 @@ namespace Jam.View
         [Tooltip("Seconds a gained star or bill takes to fly into its pill, and how high its path arcs (share of the screen's height).")]
         [SerializeField, Min(0.01f)] private float flightSeconds = 0.55f;
         [SerializeField] private float flightArc = 0.12f;
+        [Tooltip("Where a star (or bill) lands in its pill, or a star leaves it: a big copy that grows and fades, " +
+                 "and sparks that fly out, so the change shows even when it is a quarter of a star.")]
+        [SerializeField] private RectTransform burst;
+        [SerializeField, Min(0.01f)] private float burstSeconds = 0.7f;
+        [SerializeField] private float burstScale = 2.6f;
+        [Tooltip("How far the sparks fly, in canvas units.")]
+        [SerializeField] private float sparkDistance = 110f;
+        [SerializeField] private Color lossBurstColour = new Color(1f, 0.35f, 0.35f);
+
+        [Header("What if the stars run out")]
+        [Tooltip("Walk-out, after the star has broken: this long, then the other stars blink out one at a time, " +
+                 "the pill turns red and Cupid shows a skull; then they come back.")]
+        [SerializeField, Min(0)] private float doomAfter = 0.5f;
+        [SerializeField, Min(0.01f)] private float doomStarSeconds = 0.2f;
+        [SerializeField, Min(0)] private float doomHoldSeconds = 0.9f;
+        [SerializeField, Min(0.01f)] private float doomBackSeconds = 0.5f;
+        [SerializeField] private Sprite doomReaction;
+        [Tooltip("The dimmed board turns this colour while the stars are out.")]
+        [SerializeField] private Color doomDimColour = new Color(0.35f, 0.02f, 0.05f);
+        [Tooltip("In play, the first time reputation falls to this share of the most (2 of 5 stars), the stars pill flashes red and shakes.")]
+        [SerializeField, Range(0, 1)] private float warnBelow = 0.4f;
+
+        [Header("More than one shape")]
+        [Tooltip("After the twin's equation (a star): this long, then the twin loses a shape (fading over the second time) and the equation shows only money.")]
+        [SerializeField, Min(0)] private float nearMissAfter = 0.9f;
+        [SerializeField, Min(0.01f)] private float nearMissFadeSeconds = 0.35f;
 
         [Header("Moving on")]
         [Tooltip("Seconds after everything is shown before a click moves on.")]
         [SerializeField, Min(0)] private float continueDelay = 0.6f;
         [Tooltip("Seconds after everything is shown before the tapping hand appears, if the player hasn't clicked.")]
-        [SerializeField, Min(0)] private float tapHintAfter = 2.5f;
-        [Tooltip("A frog hand that taps, in the corner: a click moves on.")]
+        [SerializeField, Min(0)] private float tapHintAfter = 1.2f;
+        [Tooltip("A frog hand that taps beside the outcome: a click moves on.")]
         [SerializeField] private RectTransform tapHint;
-        [Tooltip("Seconds of the tap's loop, and how far it presses down (canvas units).")]
+        [Tooltip("Where the fingertip taps, from the outcome's middle, as shares of the screen's height.")]
+        [SerializeField] private Vector2 tapOffset = new Vector2(0.1f, -0.01f);
+        [Tooltip("Seconds of the tap's loop, how far it presses down (canvas units), and how much it swells and shrinks.")]
         [SerializeField, Min(0.1f)] private float tapCycleSeconds = 0.9f;
-        [SerializeField] private float tapPress = 14f;
+        [SerializeField] private float tapPress = 18f;
+        [SerializeField, Range(0, 0.5f)] private float tapPulse = 0.12f;
         [Tooltip("The multi-shape moment moves on by itself this long after it is shown (a click is quicker).")]
-        [SerializeField, Min(0)] private float multiShapeHoldSeconds = 1f;
+        [SerializeField, Min(0)] private float multiShapeHoldSeconds = 1.6f;
         [Tooltip("How much faster the multi-shape moment's equation builds than the ladder's.")]
         [SerializeField, Min(0.1f)] private float multiShapeSpeed = 1.6f;
 
@@ -164,7 +196,14 @@ namespace Jam.View
         private readonly List<ShownCard> shown = new();
         private readonly List<GameObject> hiddenPopups = new();
         private readonly List<(SpriteRenderer renderer, float alpha)> twinSprites = new();
-        private GameObject twin;
+        private readonly List<(SpriteRenderer renderer, float alpha)> nearSprites = new();
+        private GameObject twin, nearTwin;
+        private float nearAt, nearBlend, pictogramFrom, bubbleFrom;
+        private bool warned;
+        private Color dimmerColour;
+        private float burstTime = float.PositiveInfinity;
+        private Image burstImage;
+        private Image[] sparks;
         private Phase phase;
         private float phaseTime;
         private float sinceFreeze = float.PositiveInfinity;
@@ -206,7 +245,18 @@ namespace Jam.View
                 columnPosition = column.anchoredPosition;
                 dialogue.gameObject.SetActive(false);
             }
-            if (dimmer != null) dimmer.enabled = false;
+            if (dimmer != null)
+            {
+                dimmerColour = dimmer.color;
+                dimmer.enabled = false;
+            }
+            if (burst != null)
+            {
+                burstImage = burst.GetComponent<Image>();
+                var images = burst.GetComponentsInChildren<Image>(true);
+                sparks = System.Array.FindAll(images, image => image != burstImage);
+                burst.gameObject.SetActive(false);
+            }
             SetActive(pointer, false);
             SetActive(tapHint, false);
             SetFlash(0f);
@@ -226,6 +276,8 @@ namespace Jam.View
             if (newRun || (phase != Phase.Idle && (tutorial == null || !tutorial.IsShowing)))
                 Abort();
             tutorial = manager.Tutorial;
+            if (newRun) warned = false;
+            WarnIfNearlyFired();
 
             bool showPatience = tutorial == null || tutorial.ShowPatience;
             foreach (var card in board.Cards)
@@ -276,6 +328,18 @@ namespace Jam.View
             StageBars();
             if (topBar != null) topBar.Hold(heldReputation, heldMoney);
             Croak();
+            AnimateBurst();
+        }
+
+        /// <summary>In play, the first time the stars are nearly gone: the stars pill flashes red and shakes.</summary>
+        private void WarnIfNearlyFired()
+        {
+            var state = manager.State;
+            if (warned || tutorial == null || tutorial.OnLadder || state == null || state.IsOver) return;
+            if (state.Reputation > state.MaxReputation * warnBelow) return;
+            warned = true;
+            if (topBar != null) topBar.Warn();
+            GameAudio.Play(SoundEvent.UserAboutToLeave);
         }
 
         private void LateUpdate()
@@ -288,8 +352,8 @@ namespace Jam.View
             dimmer.enabled = dim > 0f;
             if (!dimmer.enabled) return;
 
-            var colour = dimmer.color;
-            colour.a = (moment == TutorialMoment.MultiShape ? lightDimAlpha : dimAlpha) * dim;
+            var colour = Color.Lerp(dimmerColour, doomDimColour, moment == TutorialMoment.WalkOut ? doom : 0f);
+            colour.a = dimAlpha * dim;
             dimmer.color = colour;
 
             // Cover the whole view, whatever the board's size and the window's shape.
@@ -334,6 +398,11 @@ namespace Jam.View
             ShowDialogue();
             croaksLeft = croaks;
             nextCroak = bubbleAt;
+            bubbleFrom = bubbleAt;
+            pictogramFrom = 0f;
+            nearAt = float.PositiveInfinity;
+            nearBlend = 0f;
+            doom = 0f;
             readyAt = 0f;
             if (moment == TutorialMoment.Intro)
             {
@@ -347,22 +416,72 @@ namespace Jam.View
             unit = view.orthographicSize * 2f;
             float bottom = cards[0].Target.y - board.Config.cardSize.y * 0.5f * cards[0].TargetScale.y;
             var users = tutorial.Spotlight;
-            User a = users.Count > 0 ? users[0] : null;
-            User b = moment == TutorialMoment.MultiShape ? a : users.Count > 1 ? users[1] : null;
-            // Left to right as shown.
-            if (b != null && moment != TutorialMoment.MultiShape && cards[0].Card != null && cards[0].Card.User != a)
-                (a, b) = (b, a);
             float left = cards[0].Target.x, right = cards[cards.Count - 1].Target.x;
-            pictogram.Show(moment, a, b, left, right, bottom, unit, board.Config,
-                moment == TutorialMoment.MultiShape ? multiShapeSpeed : 1f);
+            if (moment == TutorialMoment.WalkOut)
+            {
+                // The arrow and the star under the one who walked out; the other is there to compare bars.
+                var leaver = cards.Find(card => card.Card != null && card.Card.User == users[0]);
+                float x = leaver.Card != null ? leaver.Target.x : left;
+                pictogram.Show(moment, users[0].Traits, null, x, x, bottom, unit, board.Config);
+            }
+            else
+            {
+                User a = users.Count > 0 ? users[0] : null;
+                User b = moment == TutorialMoment.MultiShape ? a : users.Count > 1 ? users[1] : null;
+                // Left to right as shown.
+                if (b != null && moment != TutorialMoment.MultiShape && cards[0].Card != null && cards[0].Card.User != a)
+                    (a, b) = (b, a);
+                pictogram.Show(moment, a.Traits, b.Traits, left, right, bottom, unit, board.Config,
+                    moment == TutorialMoment.MultiShape ? multiShapeSpeed : 1f);
+            }
 
             actAt = pictogram.RowsDoneAt;
             readyAt = moment switch
             {
                 TutorialMoment.PartialMatch => actAt + refillSeconds + refillHoldSeconds + levelDropSeconds,
                 TutorialMoment.BadMatch => actAt - lossLead + lossFallSeconds,
+                TutorialMoment.WalkOut => DoomStart + DoomStars * doomStarSeconds + doomHoldSeconds + doomBackSeconds,
+                // Ready once the twin has lost its shape and the equation is rebuilt (StartNearMiss).
+                TutorialMoment.MultiShape => float.PositiveInfinity,
                 _ => actAt,
             };
+            if (moment == TutorialMoment.MultiShape) nearAt = actAt + nearMissAfter;
+        }
+
+        /// <summary>
+        /// The multi-shape moment's second half: the twin fades into a copy of the card with one shape
+        /// fewer, and the equation's shapes and outcome build again for that pair: ≈, an orange ✓, money.
+        /// </summary>
+        private void StartNearMiss()
+        {
+            nearAt = phaseTime;
+            var card = shown.Count > 0 ? shown[0].Card : null;
+            var user = card != null ? card.User : null;
+            if (card == null || user == null || user.Traits.Count < 2 || twin == null)
+            {
+                readyAt = phaseTime;
+                return;
+            }
+            int count = user.Traits.Count;
+            card.SetTraitCount(count - 1);
+            nearTwin = DragHint.CopyLook(card, 31000 - 1, nearSprites);
+            card.SetTraitCount(count);
+            nearTwin.name = "Tutorial Twin, One Shape Fewer";
+            nearTwin.SetActive(true);
+
+            var fewer = new List<Trait>(user.Traits);
+            fewer.RemoveAt(count - 1);
+            float left = shown[0].Target.x, right = shown[shown.Count - 1].Target.x;
+            float bottom = shown[0].Target.y - board.Config.cardSize.y * 0.5f * shown[0].TargetScale.y;
+            pictogram.Show(moment, user.Traits, fewer, left, right, bottom, unit, board.Config, multiShapeSpeed, keepColourRow: true);
+            pictogramFrom = phaseTime;
+            readyAt = phaseTime + pictogram.RowsDoneAt;
+
+            // Cupid takes it back: a thumbs up, as for any partial match.
+            bubbleFrom = phaseTime;
+            croaksLeft = croaks;
+            nextCroak = phaseTime;
+            if (bubbleIcon != null) bubbleIcon.sprite = partialReaction;
         }
 
         /// <summary>One frame of the moment on show, t seconds in.</summary>
@@ -373,14 +492,23 @@ namespace Jam.View
                 Introduce(t);
             else if (pictogram != null)
             {
-                pictogram.Animate(t);
+                if (moment == TutorialMoment.MultiShape && t >= nearAt && lastPhaseTime < nearAt) StartNearMiss();
+                pictogram.Animate(t - pictogramFrom);
                 // The match's own sound again as its outcome pops in, so the sound means the outcome.
-                float pop = pictogram.RowsDoneAt - 0.2f;
+                float pop = pictogramFrom + pictogram.RowsDoneAt - 0.2f;
                 if (lastPhaseTime < pop && t >= pop) PlayOutcomeSound();
-                if (moment == TutorialMoment.WalkOut) StarLeavesThePill(t);
+                if (moment == TutorialMoment.WalkOut)
+                {
+                    StarLeavesThePill(t);
+                    Doom(t);
+                }
                 if (moment == TutorialMoment.PartialMatch) ShowChevrons(t);
             }
-            if (moment == TutorialMoment.MultiShape) ShowTwin(1f);
+            if (moment == TutorialMoment.MultiShape)
+            {
+                nearBlend = nearTwin != null ? Mathf.Clamp01((t - nearAt) / nearMissFadeSeconds) : 0f;
+                ShowTwin(1f);
+            }
 
             float waited = t - readyAt;
             ShowTapHint(moment != TutorialMoment.MultiShape && waited >= tapHintAfter ? waited - tapHintAfter : -1f);
@@ -391,6 +519,8 @@ namespace Jam.View
 
             ShowTapHint(-1f);
             flying = pictogram != null && moment is TutorialMoment.PerfectMatch or TutorialMoment.PartialMatch && pictogram.Outcome.enabled;
+            doom = 0f;
+            if (topBar != null) topBar.SetDanger(0f);
             if (flying) flightFrom = pictogram.Outcome.transform.position;
             Enter(Phase.GlidingBack);
         }
@@ -433,6 +563,118 @@ namespace Jam.View
             flying = false;
             heldReputation = null;
             heldMoney = null;
+            bool stars = moment == TutorialMoment.PerfectMatch;
+            Burst(stars ? topBar.StarScreenPosition(manager.State.Reputation / Mathf.Max(manager.State.MaxReputation, 1e-4f)) : topBar.MoneyScreenPosition(),
+                stars ? starIcon : moneyIcon, Color.white);
+        }
+
+        /// <summary>A big copy of the star (or bill) at this point on the screen grows and fades as sparks fly out.</summary>
+        private void Burst(Vector3 screen, Sprite sprite, Color colour)
+        {
+            if (burst == null || sprite == null) return;
+            burst.gameObject.SetActive(true);
+            burst.position = screen;
+            burstTime = 0f;
+            if (burstImage != null)
+            {
+                burstImage.sprite = sprite;
+                burstImage.color = colour;
+            }
+            // Sparks are little stars: only for a star.
+            foreach (var spark in sparks)
+            {
+                spark.color = colour;
+                spark.enabled = sprite == starIcon;
+            }
+            burst.localScale = Vector3.one * (sprite == starIcon ? 1f : 0.7f);
+        }
+
+        private void AnimateBurst()
+        {
+            if (burst == null || !burst.gameObject.activeSelf) return;
+            burstTime += Step;
+            float k = Mathf.Clamp01(burstTime / burstSeconds);
+            if (k >= 1f)
+            {
+                burst.gameObject.SetActive(false);
+                return;
+            }
+            float grow = Ease.OutQuad(k);
+            if (burstImage != null)
+            {
+                burstImage.rectTransform.localScale = Vector3.one * Mathf.Lerp(0.8f, burstScale, grow);
+                var colour = burstImage.color;
+                colour.a = 1f - k;
+                burstImage.color = colour;
+            }
+            for (int i = 0; i < sparks.Length; i++)
+            {
+                float angle = (i / (float)sparks.Length * 360f + 15f) * Mathf.Deg2Rad;
+                var spark = sparks[i].rectTransform;
+                spark.anchoredPosition = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (grow * sparkDistance);
+                spark.localScale = Vector3.one * (1f - k);
+                spark.localRotation = Quaternion.Euler(0f, 0f, k * 180f);
+                var colour = sparks[i].color;
+                colour.a = 1f - k * k;
+                sparks[i].color = colour;
+            }
+        }
+
+        // The game-over preview, 0 to 1: how far out the stars are.
+        private float doom;
+
+        private float DoomStart => actAt + starBreakSeconds + doomAfter;
+
+        private int StarCount => topBar != null ? Mathf.Max(1, topBar.StarCount) : 5;
+
+        /// <summary>The stars left after the walk-out, counting a part star as one.</summary>
+        private int DoomStars
+        {
+            get
+            {
+                var state = manager.State;
+                return Mathf.Max(1, Mathf.CeilToInt(state.Reputation / Mathf.Max(state.MaxReputation, 1e-4f) * StarCount - 0.001f));
+            }
+        }
+
+        /// <summary>
+        /// The walk-out's "what if": the stars left blink out one at a time from the right, the pill turns
+        /// red, the board darkens to red and Cupid shows a skull (no stars, no job); then they come back.
+        /// </summary>
+        private void Doom(float t)
+        {
+            float d = t - DoomStart;
+            if (d < 0f || topBar == null) return;
+            var state = manager.State;
+            int stars = DoomStars;
+            float outFor = stars * doomStarSeconds;
+            float perStar = state.MaxReputation / StarCount;
+            if (d < outFor)
+            {
+                int left = stars - 1 - Mathf.FloorToInt(d / doomStarSeconds);
+                heldReputation = Mathf.Min(state.Reputation, left * perStar);
+                doom = Mathf.Clamp01(d / outFor);
+            }
+            else if (d < outFor + doomHoldSeconds)
+            {
+                heldReputation = 0f;
+                doom = 1f;
+                if (bubbleIcon != null && bubbleIcon.sprite != doomReaction && doomReaction != null)
+                {
+                    bubbleIcon.sprite = doomReaction;
+                    bubbleFrom = t;
+                    croaksLeft = croaks;
+                    nextCroak = t;
+                    GameAudio.Play(SoundEvent.UserLeft);
+                }
+            }
+            else
+            {
+                heldReputation = null;
+                doom = 1f - Mathf.Clamp01((d - outFor - doomHoldSeconds) / doomBackSeconds);
+                if (bubbleIcon != null && bubbleIcon.sprite == doomReaction) bubbleIcon.sprite = walkOutReaction;
+            }
+            topBar.SetDanger(doom);
         }
 
         /// <summary>A walk-out: a whole star leaves the stars pill (which drops as it goes), falls to the equation and breaks.</summary>
@@ -445,7 +687,10 @@ namespace Jam.View
                 outcome.enabled = false;
                 return;
             }
-            heldReputation = null;
+            if (lastPhaseTime < leaveAt)
+                Burst(topBar != null ? topBar.StarScreenPosition(tutorial.ReputationBefore / Mathf.Max(manager.State.MaxReputation, 1e-4f)) : Vector3.zero,
+                    starIcon, lossBurstColour);
+            if (t < DoomStart) heldReputation = null;
             outcome.enabled = true;
             float fall = Mathf.Clamp01((t - leaveAt) / starFallSeconds);
             if (fall < 1f)
@@ -481,7 +726,9 @@ namespace Jam.View
 
         private void ShowChevrons(float t)
         {
-            float drop = (t - actAt - refillSeconds - refillHoldSeconds) / levelDropSeconds;
+            float dropAt = actAt + refillSeconds + refillHoldSeconds;
+            if (lastPhaseTime < dropAt && t >= dropAt) GameAudio.Play(SoundEvent.CardDropEmpty);
+            float drop = (t - dropAt) / levelDropSeconds;
             for (int i = 0; i < 2; i++)
             {
                 if (i >= shown.Count || shown[i].Card == null)
@@ -621,8 +868,17 @@ namespace Jam.View
             if (t < 0f) return;
             float cycle = t % tapCycleSeconds / tapCycleSeconds;
             float press = cycle < 0.25f ? Mathf.Sin(cycle / 0.25f * Mathf.PI) : 0f;
-            tapHint.anchoredPosition = tapHome + Vector2.down * (press * tapPress);
-            tapHint.localScale = Vector3.one * (1f - 0.08f * press);
+            var canvas = tapHint.GetComponentInParent<Canvas>().rootCanvas;
+            if (moment != TutorialMoment.Intro && pictogram != null && Camera.main != null)
+            {
+                // Beside the outcome, where the eye already is.
+                var at = pictogram.OutcomeHome + new Vector3(tapOffset.x, tapOffset.y, 0f) * unit;
+                tapHint.position = Camera.main.WorldToScreenPoint(at) + Vector3.down * (press * tapPress * canvas.scaleFactor);
+            }
+            else
+                tapHint.anchoredPosition = tapHome + Vector2.down * (press * tapPress);
+            float swell = 1f + tapPulse * Mathf.Sin(t / (tapCycleSeconds * 2f) * Mathf.PI * 2f);
+            tapHint.localScale = Vector3.one * (swell * (1f - 0.08f * press));
             var group = tapHint.GetComponent<CanvasGroup>();
             if (group != null) group.alpha = Mathf.Clamp01(t / 0.3f);
         }
@@ -726,7 +982,16 @@ namespace Jam.View
 
         private void ShowTwin(float alpha)
         {
-            foreach (var (renderer, own) in twinSprites)
+            Fade(twinSprites, alpha * (1f - nearBlend));
+            if (nearTwin == null || twin == null) return;
+            nearTwin.transform.SetPositionAndRotation(twin.transform.position, twin.transform.rotation);
+            nearTwin.transform.localScale = twin.transform.localScale;
+            Fade(nearSprites, alpha * nearBlend);
+        }
+
+        private void Fade(List<(SpriteRenderer renderer, float alpha)> sprites, float alpha)
+        {
+            foreach (var (renderer, own) in sprites)
             {
                 if (renderer == null) continue;
                 var colour = renderer.color;
@@ -771,8 +1036,11 @@ namespace Jam.View
             }
             shown.Clear();
             if (twin != null) Destroy(twin);
-            twin = null;
+            if (nearTwin != null) Destroy(nearTwin);
+            twin = nearTwin = null;
             twinSprites.Clear();
+            nearSprites.Clear();
+            nearBlend = 0f;
 
             foreach (var popup in hiddenPopups)
                 if (popup != null) Destroy(popup);
@@ -818,9 +1086,12 @@ namespace Jam.View
             if (cupid == null) return;
             var position = cupidHome + Vector2.left * (cupidSlide * (1f - Ease.OutQuad(slide)));
             float angle = 0f;
-            float r = t - bubbleAt;
+            float r = t - bubbleFrom;
             switch (moment)
             {
+                case TutorialMoment.MultiShape when nearTwin != null:
+                    position += Vector2.up * (Hops(r, 1) * 0.5f);
+                    break;
                 case TutorialMoment.Intro:
                 case TutorialMoment.PerfectMatch:
                 case TutorialMoment.MultiShape:
@@ -835,7 +1106,9 @@ namespace Jam.View
                     angle = -droopDegrees * droop;
                     break;
                 case TutorialMoment.WalkOut:
-                    float shake = Mathf.Clamp01((t - (actAt - starBreakSeconds)) / shakeSeconds);
+                    // Once as the star breaks, again at the skull.
+                    float shakeFrom = bubbleFrom > bubbleAt ? bubbleFrom : actAt - starBreakSeconds;
+                    float shake = Mathf.Clamp01((t - shakeFrom) / shakeSeconds);
                     if (shake > 0f && shake < 1f) position += Vector2.right * (Mathf.Sin(shake * Mathf.PI * 8f) * shakeDistance * (1f - shake));
                     break;
             }
@@ -843,6 +1116,7 @@ namespace Jam.View
             cupid.localRotation = Quaternion.Euler(0f, 0f, angle);
             if (bubble != null && moment != TutorialMoment.Intro)
             {
+                // A new reaction pops the bubble again.
                 bubble.localScale = Vector3.one * PopScale(r / 0.25f);
                 bubble.anchoredPosition = bubbleHome + (position - cupidHome);
             }
@@ -909,10 +1183,13 @@ namespace Jam.View
             if (dialogue != null) dialogue.gameObject.SetActive(false);
             SetActive(pointer, false);
             SetActive(tapHint, false);
+            doom = 0f;
+            if (burst != null) burst.gameObject.SetActive(false);
             if (topBar != null)
             {
                 topBar.SetDimmed(false, false);
                 topBar.Hold(null, null);
+                topBar.SetDanger(0f);
             }
             if (board != null)
                 foreach (var card in board.Cards)

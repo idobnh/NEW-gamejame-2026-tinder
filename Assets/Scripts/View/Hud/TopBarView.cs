@@ -57,8 +57,19 @@ namespace Jam.View
         [Tooltip("Opacity of a pill the tutorial's moment isn't about.")]
         [SerializeField, Range(0, 1)] float dimmedAlpha = 0.3f;
         [SerializeField, Min(0.01f)] float fadeSeconds = 0.3f;
+        [Tooltip("The stars pill's colour when the stars are about to run out: the tutorial's game-over preview, and its warning in play.")]
+        [SerializeField] Color dangerColour = new Color(1f, 0.32f, 0.32f);
+        [Tooltip("The warning: seconds it lasts, how many times the pill flashes red, and how far it shakes (canvas units).")]
+        [SerializeField, Min(0.01f)] float warnSeconds = 1.6f;
+        [SerializeField, Min(1)] int warnFlashes = 3;
+        [SerializeField] float warnShake = 10f;
+        [Tooltip("How much bigger the pill swells at each of the warning's flashes.")]
+        [SerializeField, Min(0)] float warnSwell = 0.18f;
 
         Camera view;
+        Graphic[] starsGraphics;
+        Color[] starsColours;
+        float danger, warn;
         bool moneyVisible = true, dimStars, dimMoney;
         float lastReputation;
         float shownFraction;
@@ -98,6 +109,15 @@ namespace Jam.View
             if (stars) pulse = 1f;
             if (money) moneyPulse = 1f;
         }
+
+        /// <summary>How many stars the pill shows when reputation is full.</summary>
+        internal int StarCount => starCount;
+
+        /// <summary>Tints the stars pill red, 0 to 1: the tutorial's game-over preview.</summary>
+        internal void SetDanger(float amount) => danger = Mathf.Clamp01(amount);
+
+        /// <summary>The stars are nearly gone: the pill flashes red and shakes a few times. Doesn't stop play.</summary>
+        internal void Warn() => warn = warnSeconds;
 
         /// <summary>Where on the screen the star holding this much reputation (0–1) is: the one a gain fills or a loss empties.</summary>
         internal Vector3 StarScreenPosition(float reputation01)
@@ -175,12 +195,39 @@ namespace Jam.View
             if (board == null || view == null) return;
 
             Place(starsPill, board.StarsPillAnchor, Vector2.Lerp(Vector2.one, pulseScale, pulse));
+            Warning();
             Place(moneyPill, board.MoneyPillAnchor, Vector2.Lerp(Vector2.one, pulseScale, moneyPulse));
 
             if (starsGroup == null && starsPill != null) starsGroup = starsPill.GetComponent<CanvasGroup>();
             if (moneyGroup == null && moneyPill != null) moneyGroup = moneyPill.GetComponent<CanvasGroup>();
             Fade(starsGroup, dimStars ? dimmedAlpha : 1f);
             Fade(moneyGroup, !moneyVisible ? 0f : dimMoney ? dimmedAlpha : 1f);
+        }
+
+        /// <summary>The red of the game-over preview and of the warning, and the warning's shake.</summary>
+        void Warning()
+        {
+            if (starsPill == null) return;
+            if (starsGraphics == null)
+            {
+                starsGraphics = starsPill.GetComponentsInChildren<Graphic>(true);
+                starsColours = new Color[starsGraphics.Length];
+                for (int i = 0; i < starsGraphics.Length; i++) starsColours[i] = starsGraphics[i].color;
+            }
+            float red = danger;
+            if (warn > 0f)
+            {
+                warn = Mathf.Max(0f, warn - Time.unscaledDeltaTime);
+                float t = 1f - warn / warnSeconds;
+                float flash = Mathf.Abs(Mathf.Sin(t * warnFlashes * Mathf.PI));
+                red = Mathf.Max(red, flash);
+                float shake = Mathf.Sin(t * Mathf.PI * warnFlashes * 6f) * warnShake * (1f - t) * starsPill.lossyScale.x;
+                starsPill.position += Vector3.right * shake;
+                starsPill.localScale *= 1f + warnSwell * flash;
+            }
+            for (int i = 0; i < starsGraphics.Length; i++)
+                if (starsGraphics[i] != null)
+                    starsGraphics[i].color = Color.Lerp(starsColours[i], starsColours[i] * dangerColour, red);
         }
 
         void Fade(CanvasGroup group, float alpha)

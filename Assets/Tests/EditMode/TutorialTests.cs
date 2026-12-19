@@ -48,25 +48,41 @@ namespace Jam.Core.Tests
             return (a, b);
         }
 
+        /// <summary>Moves on, and waits for the next board to be dealt once the last one's cards have gone.</summary>
+        void DismissAndWait()
+        {
+            tutorial.Dismiss();
+            Play(config.tutorialNextBoardSeconds + 0.15f);
+        }
+
+        /// <summary>Up to the shape-only partial board: the first partial's chat plays out first.</summary>
+        void PlayToShapePartial()
+        {
+            MatchTheOnlyPair();
+            DismissAndWait();
+            MatchTheOnlyPair();
+            tutorial.Dismiss();
+            Play(config.partialMatchChatSeconds + config.tutorialNextBoardSeconds + 0.5f);
+        }
+
         /// <summary>From the first board to the walk-out board, as a prompt player would.</summary>
         void PlayToWalkOut()
         {
+            PlayToShapePartial();
             MatchTheOnlyPair();
-            tutorial.Dismiss();
+            DismissAndWait();
             MatchTheOnlyPair();
-            tutorial.Dismiss();
-            Play(config.partialMatchChatSeconds + config.tutorialAfterChatSeconds + 0.5f);
-            MatchTheOnlyPair();
-            tutorial.Dismiss();
-            MatchTheOnlyPair();
-            tutorial.Dismiss();
+            DismissAndWait();
         }
+
+        /// <summary>Seconds until the orange customer on the walk-out board runs out.</summary>
+        float OrangeRunsOut => config.tutorialPatienceSeconds * config.tutorialWalkOutPatience / config.midPatienceDrain;
 
         void PlayToFreePlay()
         {
             PlayToWalkOut();
-            Play(config.tutorialPatienceSeconds + 1f);
-            tutorial.Dismiss();
+            Play(OrangeRunsOut + 1f);
+            DismissAndWait();
         }
 
         static bool SameColour(User a, User b) => a.Color == b.Color;
@@ -129,7 +145,7 @@ namespace Jam.Core.Tests
         public void ColourPartialBoard_SameColourOtherShape_BarsHalfFull_AndTheMatchCostsALevel()
         {
             MatchTheOnlyPair();
-            tutorial.Dismiss();
+            DismissAndWait();
 
             Assert.That(tutorial.Current, Is.EqualTo(Tutorial.Board.ColourPartial));
             var (a, b) = (state.Users[0], state.Users[1]);
@@ -154,7 +170,7 @@ namespace Jam.Core.Tests
         public void ColourPartial_TheChatPlaysOut_ThenTheShapePartialIsDealt()
         {
             MatchTheOnlyPair();
-            tutorial.Dismiss();
+            DismissAndWait();
             var (a, _) = MatchTheOnlyPair();
             var loggedOff = new List<User>();
             state.UserLoggedOff += loggedOff.Add;
@@ -168,7 +184,7 @@ namespace Jam.Core.Tests
             Assert.That(state.Users, Is.Empty, "the pair leaves as its chat ends, so it can't be matched again");
             Assert.That(tutorial.Current, Is.EqualTo(Tutorial.Board.ColourPartial), "the next board follows a moment later");
 
-            Play(config.tutorialAfterChatSeconds + 1f);
+            Play(config.tutorialNextBoardSeconds + 1f);
             Assert.That(loggedOff, Has.Count.EqualTo(2), "the pair leaves without a walk-out");
             Assert.That(state.Stats.UsersChurned, Is.Zero);
             Assert.That(tutorial.Current, Is.EqualTo(Tutorial.Board.ShapePartial));
@@ -177,17 +193,18 @@ namespace Jam.Core.Tests
         }
 
         [Test]
-        public void ShapePartial_MovesStraightOn_ToTheBadPair()
+        public void ShapePartial_MovesOn_ToTheBadPair_OnceItsCardsHaveGone()
         {
-            MatchTheOnlyPair();
-            tutorial.Dismiss();
-            MatchTheOnlyPair();
-            tutorial.Dismiss();
-            Play(config.partialMatchChatSeconds + config.tutorialAfterChatSeconds + 0.5f);
+            PlayToShapePartial();
 
             MatchTheOnlyPair();
             Assert.That(tutorial.Showing, Is.EqualTo(TutorialMoment.PartialMatch));
             tutorial.Dismiss();
+            Assert.That(state.Users, Is.Empty, "the pair leaves at once, no chat");
+            Assert.That(tutorial.Current, Is.EqualTo(Tutorial.Board.ShapePartial), "the next pair waits for them to go");
+            Play(config.tutorialNextBoardSeconds * 0.5f);
+            Assert.That(state.Users, Is.Empty);
+            Play(config.tutorialNextBoardSeconds);
 
             Assert.That(tutorial.Current, Is.EqualTo(Tutorial.Board.Bad));
             var (a, b) = (state.Users[0], state.Users[1]);
@@ -196,15 +213,11 @@ namespace Jam.Core.Tests
         }
 
         [Test]
-        public void BadMatch_ShowsTheBarsBeforeTheLoss_ThenTheWalkOutBoard()
+        public void BadMatch_ShowsTheBarsBeforeTheLoss_ThenTheWalkOutBoard_GreenAndOrange()
         {
+            PlayToShapePartial();
             MatchTheOnlyPair();
-            tutorial.Dismiss();
-            MatchTheOnlyPair();
-            tutorial.Dismiss();
-            Play(config.partialMatchChatSeconds + config.tutorialAfterChatSeconds + 0.5f);
-            MatchTheOnlyPair();
-            tutorial.Dismiss();
+            DismissAndWait();
 
             var (a, _) = MatchTheOnlyPair();
             Assert.That(tutorial.Showing, Is.EqualTo(TutorialMoment.BadMatch));
@@ -212,33 +225,48 @@ namespace Jam.Core.Tests
             Assert.That(a.PatienceRemaining, Is.EqualTo(a.PatienceDuration - config.badMatchPatiencePenaltySeconds).Within(1e-3f));
 
             tutorial.Dismiss();
+            Play(config.tutorialNextBoardSeconds + 0.05f, step: 0.05f);
             Assert.That(tutorial.Current, Is.EqualTo(Tutorial.Board.WalkOut));
             Assert.That(tutorial.AwaitsMatch, Is.False);
-            Assert.That(state.Users, Has.Count.EqualTo(1));
-            var alone = state.Users[0];
-            Assert.That(alone.PatienceDuration, Is.EqualTo(config.tutorialPatienceSeconds));
-            Assert.That(alone.Patience01, Is.EqualTo(config.tutorialWalkOutPatience).Within(1e-4f));
+            Assert.That(state.Users, Has.Count.EqualTo(2));
+            var (green, orange) = (state.Users[0], state.Users[1]);
+            Assert.That(green.PatienceLevel, Is.EqualTo(PatienceLevel.High));
+            Assert.That(orange.PatienceLevel, Is.EqualTo(PatienceLevel.Mid), "as a partial match leaves them");
+            Assert.That(state.Preview(green, orange), Is.EqualTo(MatchResult.Bad), "nothing to gain by matching them");
+            foreach (var user in state.Users)
+            {
+                Assert.That(user.PatienceDuration, Is.EqualTo(config.tutorialPatienceSeconds));
+                Assert.That(user.Patience01, Is.EqualTo(config.tutorialWalkOutPatience).Within(0.02f), "the same patience to start");
+            }
         }
 
         [Test]
-        public void WalkOut_TheLoneCustomerLeaves_AStarGoes_ThenTheShiftStarts()
+        public void WalkOut_TheOrangeCustomerRunsOutFirst_AStarGoes_ThenTheShiftStarts()
         {
             var finished = 0;
             tutorial.OpeningFinished += () => finished++;
             PlayToWalkOut();
-            var alone = state.Users[0];
+            var (green, orange) = (state.Users[0], state.Users[1]);
             var reputation = state.Reputation;
 
-            Play(config.tutorialPatienceSeconds * config.tutorialWalkOutPatience + 0.5f);
+            Play(OrangeRunsOut * 0.9f);
+            Assert.That(tutorial.IsShowing, Is.False);
+            Assert.That(orange.Patience01, Is.LessThan(green.Patience01), "orange drains faster");
 
+            Play(OrangeRunsOut * 0.1f + 0.5f);
             Assert.That(tutorial.Showing, Is.EqualTo(TutorialMoment.WalkOut));
-            Assert.That(tutorial.Spotlight, Is.EquivalentTo(new[] { alone }));
+            Assert.That(tutorial.Spotlight, Is.EqualTo(new[] { orange, green }), "the one who left, then the one still waiting");
+            Assert.That(green.Patience01, Is.GreaterThan(0.1f), "green still has patience left");
             Assert.That(state.Reputation, Is.EqualTo(reputation - config.churnReputationLoss));
             Assert.That(tutorial.ReputationBefore, Is.EqualTo(reputation), "the star leaves the pill on show");
             Assert.That(state.Stats.UsersChurned, Is.EqualTo(1));
 
             tutorial.Dismiss();
+            Assert.That(state.Users, Is.Empty, "green logs off quietly");
+            Assert.That(state.Stats.UsersChurned, Is.EqualTo(1));
+            Play(config.tutorialNextBoardSeconds + 0.05f, step: 0.05f);
             Assert.That(tutorial.Current, Is.EqualTo(Tutorial.Board.FreePlay));
+            Assert.That(tutorial.OnLadder, Is.False);
             Assert.That(finished, Is.EqualTo(1));
             Assert.That(state.Users, Has.Count.EqualTo(config.startingUsers));
             Assert.That(state.Stats.Arrivals, Is.EqualTo(config.startingUsers), "only the shift's cards count");
@@ -267,12 +295,9 @@ namespace Jam.Core.Tests
                     run.TryMatch(a, b);
                     ladder.Tick(0.1f);
                     ladder.Dismiss();
-                    for (int i = 0; i < 100 && run.Users.Count > 0 && run.Users[0].IsChatting; i++)
-                    {
-                        run.Tick(0.1f);
-                        ladder.Tick(0.1f);
-                    }
-                    for (int i = 0; i < 20 && ladder.Current == Tutorial.Board.ColourPartial; i++)
+                    // Until the next board is dealt (after a chat, and the pause).
+                    var was = ladder.Current;
+                    for (int i = 0; i < 200 && ladder.Current == was; i++)
                     {
                         run.Tick(0.1f);
                         ladder.Tick(0.1f);

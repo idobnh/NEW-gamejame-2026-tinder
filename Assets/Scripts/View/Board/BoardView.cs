@@ -22,6 +22,8 @@ namespace Jam.View
         [Min(0)] [SerializeField] private float pointerAvoidRadius = 2.5f;
         [Tooltip("How much a spot right under the pointer is penalised, in card sizes of distance.")]
         [Min(0)] [SerializeField] private float pointerPenalty = 1.5f;
+        [Tooltip("The tutorial's pairs: from one card's middle to the other's, in card widths.")]
+        [Min(1)] [SerializeField] private float ladderSpacing = 1.6f;
         private readonly Dictionary<int, CardView> cards = new();
         private readonly List<CardView> leaving = new();
         private readonly Dictionary<int, Sprite> portraits = new();
@@ -93,7 +95,7 @@ namespace Jam.View
 
         private void Spawn(User user)
         {
-            var position = FindSpot();
+            var position = manager.Tutorial != null && manager.Tutorial.OnLadder ? LadderSpot() : FindSpot();
             var card = Instantiate(cardPrefab, transform);
             card.transform.localPosition = position;
             card.Bind(user);
@@ -105,6 +107,16 @@ namespace Jam.View
                 card.SetPortrait(portrait);
             }
             cards.Add(user.Id, card);
+        }
+
+        /// <summary>
+        /// The tutorial's boards are a pair each, dealt side by side in the middle of the table so the
+        /// player takes both in at once: the first card left of the middle, the second right of it.
+        /// </summary>
+        private Vector3 LadderSpot()
+        {
+            float half = config.cardSize.x * ladderSpacing * 0.5f;
+            return new Vector3(cards.Count == 0 ? -half : half, 0f, 0f);
         }
 
         /// <summary>
