@@ -3,43 +3,49 @@ using System.Collections.Generic;
 
 namespace Jam.Core
 {
-    /// <summary>What Cupid is saying. The words themselves are on the Tutorial prefab.</summary>
-    public enum CupidLine { None, Intro, PerfectMatch, PartialMatch, Churn, Impatient, BadMatch, MultiTrait }
-
-    /// <summary>What Cupid points at while he talks, besides the users in the spotlight.</summary>
-    [Flags]
-    public enum TutorialFocus { None = 0, Reputation = 1, Money = 2, Patience = 4, Traits = 8 }
+    /// <summary>What the tutorial holds the run to show. The view draws each one without words.</summary>
+    public enum TutorialMoment { None, Intro, PerfectMatch, PartialMatch, BadMatch, WalkOut, MultiShape }
 
     /// <summary>
-    /// The first-time tutorial (`start screen tutorial.txt`). Cupid introduces himself, then three
-    /// scripted scenes, each a small
-    /// board the player acts on before Cupid explains what happened: a perfect match, a partial
-    /// match (two lessons, one after the other: the money, then what the date did to the pair's
-    /// patience), and a customer running out of patience. Then normal play starts, and Cupid
-    /// explains the first bad match and the first customer with more than one shape, once each.
-    /// While Cupid talks the run is held (GameState.IsHeld); Dismiss lets it go on.
+    /// The first-time tutorial, "Cupid's ladder": a ladder of tiny boards before the shift, each
+    /// teaching one rule so nothing else could explain what the player sees. Cupid introduces
+    /// himself on an empty board; then a perfect pair (identical cards), a colour-only partial pair,
+    /// a shape-only partial pair, a pair with nothing in common, and two customers, one green and one
+    /// red (two levels down), whose patience drains side by side until the red one walks out first. Each board's
+    /// match (or walk-out) freezes the run while the view shows why it came out as it did
+    /// (TutorialMoment); Dismiss moves on, and the next board is dealt once the last one's cards
+    /// have gone. Then the normal shift starts, and the first customer with more than one shape gets
+    /// a two-step lesson of their own.
+    /// While a moment shows, the run is held (GameState.IsHeld).
     /// </summary>
     public sealed class Tutorial
     {
-        public enum Scene { Intro, PerfectMatch, PartialMatch, Patience, FreePlay }
+        public enum Board { Intro, Perfect, ColourPartial, ShapePartial, Bad, WalkOut, FreePlay }
 
         readonly GameState state;
         readonly GameConfig config;
         readonly Random random;
         readonly List<User> spotlight = new List<User>();
+        readonly List<float> patienceBefore = new List<float>();
 
-        // Something Cupid will say once its delay has passed.
-        CupidLine queued;
-        TutorialFocus queuedFocus;
+        // A moment that shows once its delay has passed.
+        TutorialMoment queued;
         readonly List<User> queuedUsers = new List<User>();
+        readonly List<float> queuedPatience = new List<float>();
         float queuedDelay;
 
-        // After the partial scene's explanation: the pair chats, then the patience scene starts.
-        User advanceAfterChat;
-        float advanceDelay;
+        // The board dealt next, once the last one's cards have gone (and, after the first partial,
+        // its chat has played out), and a short pause after that.
+        Board? next;
+        User waitForChat;
+        float nextDelay;
 
-        bool badMatchTaught, multiTraitTaught, skipped;
-        User lastPair;
+        // The run as it was at the end of the last tick, before whatever happens next.
+        float reputationSeen;
+        double moneySeen;
+        readonly Dictionary<User, float> patienceSeen = new Dictionary<User, float>();
+
+        bool starsIntroduced, moneyIntroduced, multiShapeTaught, skipped;
 
         public Tutorial(GameState state, GameConfig config)
         {
@@ -48,37 +54,44 @@ namespace Jam.Core
             random = new Random(state.Seed);
         }
 
-        public Scene Current { get; private set; }
+        public Board Current { get; private set; }
 
-        /// <summary>What Cupid is saying right now; None when he is quiet.</summary>
-        public CupidLine Speaking { get; private set; }
+        /// <summary>What the run is held for right now; None while the player plays.</summary>
+        public TutorialMoment Showing { get; private set; }
 
-        public bool IsSpeaking => Speaking != CupidLine.None;
+        public bool IsShowing => Showing != TutorialMoment.None;
 
         /// <summary>
-        /// The users Cupid talks about, shown beside him. They may have just left the board (a
-        /// perfect match, a churn): the view shows them frozen on their way out.
+        /// The users the moment is about, left to right as dealt. They may have just left the board
+        /// (a perfect match, a walk-out): the view shows them frozen on their way out.
         /// </summary>
         public IReadOnlyList<User> Spotlight => spotlight;
 
-        public TutorialFocus Focus { get; private set; }
+        /// <summary>How full each spotlit user's patience was just before the moment (0–1), so the view can act the change out.</summary>
+        public IReadOnlyList<float> PatienceBefore => patienceBefore;
 
-        /// <summary>
-        /// Cupid has another lesson about the same users straight after this one: Dismiss moves on
-        /// to it, and the run stays held.
-        /// </summary>
-        public bool HasMoreToSay => Speaking == CupidLine.PartialMatch && Current == Scene.PartialMatch;
+        /// <summary>Reputation just before the moment: the view holds the stars there until the star lands or leaves.</summary>
+        public float ReputationBefore { get; private set; }
 
-        /// <summary>
-        /// Patience bars are hidden until the partial-match scene: there they are full and don't
-        /// drain, and the match turns them orange, which Cupid points out.
-        /// </summary>
-        public bool ShowPatience => Current >= Scene.PartialMatch;
+        /// <summary>Money just before the moment: the view holds the money bar there until the bill lands.</summary>
+        public double MoneyBefore { get; private set; }
 
-        /// <summary>Money is hidden until the partial-match scene introduces it.</summary>
-        public bool ShowMoney => Current >= Scene.PartialMatch;
+        /// <summary>Patience bars are hidden on the first board and show from the first partial board on.</summary>
+        public bool ShowPatience => Current >= Board.ColourPartial;
 
-        /// <summary>The three scripted scenes are over (or were skipped) and normal play has begun.</summary>
+        /// <summary>The stars pill shows once the first perfect match has earned a star: each lesson reveals its own counter.</summary>
+        public bool ShowStars => starsIntroduced || Current > Board.Perfect;
+
+        /// <summary>The money pill shows once the first partial match has made some.</summary>
+        public bool ShowMoney => moneyIntroduced || Current == Board.FreePlay;
+
+        /// <summary>A ladder board where the player has a pair to match (the drag hint's boards).</summary>
+        public bool AwaitsMatch => Current >= Board.Perfect && Current <= Board.Bad;
+
+        /// <summary>Still on the ladder: its boards are dealt side by side in the middle of the table.</summary>
+        public bool OnLadder => Current != Board.FreePlay;
+
+        /// <summary>The ladder is over (or was skipped) and normal play has begun.</summary>
         public event Action OpeningFinished;
 
         /// <summary>Starts the run with Cupid's introduction, instead of GameState.Start.</summary>
@@ -92,144 +105,238 @@ namespace Jam.Core
             // Leave room for the perfect match to raise reputation.
             state.Reputation = Math.Max(1f, Math.Min(state.Reputation, state.MaxReputation - config.perfectMatchReputationGain));
 
-            // Cupid introduces himself on an empty board; the first pair arrives when he's done.
-            Current = Scene.Intro;
-            Speaking = CupidLine.Intro;
-            Focus = TutorialFocus.None;
-            state.IsHeld = true;
+            Current = Board.Intro;
+            Remember();
+            Show(TutorialMoment.Intro);
         }
 
-        /// <summary>Advances Cupid's timing. Call after GameState.Tick, with the same time.</summary>
+        /// <summary>Advances the tutorial's timing. Call after GameState.Tick, with the same time.</summary>
         public void Tick(float deltaTime)
         {
-            if (advanceAfterChat != null && !state.IsPaused && !state.IsOver && !state.IsHeld)
+            Advance(deltaTime);
+            Remember();
+        }
+
+        void Advance(float deltaTime)
+        {
+            if (state.IsPaused || state.IsOver || state.IsHeld)
+                return;
+            if (next != null)
             {
-                if (advanceAfterChat.IsChatting && OnBoard(advanceAfterChat))
+                if (waitForChat != null && waitForChat.IsChatting && OnBoard(waitForChat))
                     return;
-                advanceDelay -= deltaTime;
-                if (advanceDelay > 0f)
+                // The last board's cards leave at once (so they can't be matched again), and the
+                // next board follows once they're gone.
+                waitForChat = null;
+                ClearBoard();
+                nextDelay -= deltaTime;
+                if (nextDelay > 0f)
                     return;
-                advanceAfterChat = null;
-                StartPatienceScene();
+                var board = next.Value;
+                next = null;
+                Deal(board);
                 return;
             }
-            if (queued == CupidLine.None || IsSpeaking || state.IsPaused || state.IsOver || state.IsHeld)
+            if (queued == TutorialMoment.None || IsShowing)
                 return;
             queuedDelay -= deltaTime;
             if (queuedDelay > 0f)
                 return;
-            if (queued == CupidLine.MultiTrait && !OnBoard(queuedUsers[0]))
+            if (queued == TutorialMoment.MultiShape && !OnBoard(queuedUsers[0]))
             {
-                // Gone before Cupid got to them: he explains the next one instead.
-                queued = CupidLine.None;
+                // Gone before the moment came: the next one gets it instead.
+                queued = TutorialMoment.None;
                 queuedUsers.Clear();
-                multiTraitTaught = false;
+                multiShapeTaught = false;
                 return;
             }
 
-            Speaking = queued;
-            Focus = queuedFocus;
             spotlight.Clear();
             spotlight.AddRange(queuedUsers);
-            queued = CupidLine.None;
+            patienceBefore.Clear();
+            patienceBefore.AddRange(queuedPatience);
+            var moment = queued;
+            queued = TutorialMoment.None;
             queuedUsers.Clear();
+            queuedPatience.Clear();
+            Show(moment);
+        }
+
+        /// <summary>The player clicked on: the run goes on, and the next board is dealt when this one is done.</summary>
+        public void Dismiss()
+        {
+            if (!IsShowing)
+                return;
+            var moment = Showing;
+            Showing = TutorialMoment.None;
+            spotlight.Clear();
+            patienceBefore.Clear();
+            state.IsHeld = false;
+            if (skipped)
+                return;
+
+            switch (moment)
+            {
+                case TutorialMoment.Intro:
+                    Deal(Board.Perfect);
+                    break;
+                case TutorialMoment.PerfectMatch:
+                    DealNext(Board.ColourPartial);
+                    break;
+                case TutorialMoment.PartialMatch when Current == Board.ColourPartial:
+                    // The first partial's chat plays out, so the player sees what a date does.
+                    DealNext(Board.ShapePartial, afterChat: state.Users.Count > 0 ? state.Users[0] : null);
+                    break;
+                case TutorialMoment.PartialMatch:
+                    // The second one is known by now: straight on.
+                    DealNext(Board.Bad);
+                    break;
+                case TutorialMoment.BadMatch:
+                    DealNext(Board.WalkOut);
+                    break;
+                case TutorialMoment.WalkOut:
+                    DealNext(Board.FreePlay);
+                    break;
+            }
+            // The new board as dealt, in case it's matched before the next tick.
+            Remember();
+        }
+
+        /// <summary>Ends the tutorial now: the ladder gives way to normal play, and nothing more is shown.</summary>
+        public void Skip()
+        {
+            skipped = true;
+            queued = TutorialMoment.None;
+            queuedUsers.Clear();
+            queuedPatience.Clear();
+            next = null;
+            waitForChat = null;
+            Showing = TutorialMoment.None;
+            spotlight.Clear();
+            patienceBefore.Clear();
+            state.IsHeld = false;
+            if (Current == Board.FreePlay)
+                return;
+            ClearBoard();
+            FinishOpening();
+        }
+
+        void Show(TutorialMoment moment)
+        {
+            Showing = moment;
+            ReputationBefore = reputationSeen;
+            MoneyBefore = moneySeen;
             state.IsHeld = true;
         }
 
         /// <summary>
-        /// The player clicked on from Cupid's line: he says the next one if he HasMoreToSay; otherwise
-        /// he goes, the run goes on, and the next scene starts.
+        /// The last board's cards leave now (or once this user's chat is over), and the next board is
+        /// dealt a moment after they have gone.
         /// </summary>
-        public void Dismiss()
+        void DealNext(Board board, User afterChat = null)
         {
-            if (!IsSpeaking)
-                return;
-            if (HasMoreToSay)
-            {
-                // The same pair stays on show: now their patience bars, which the date turned orange.
-                Speaking = CupidLine.Impatient;
-                Focus = TutorialFocus.Patience;
-                return;
-            }
-            var line = Speaking;
-            Speaking = CupidLine.None;
-            Focus = TutorialFocus.None;
-            spotlight.Clear();
-            state.IsHeld = false;
+            next = board;
+            nextDelay = config.tutorialNextBoardSeconds;
+            waitForChat = afterChat;
+            if (afterChat == null)
+                ClearBoard();
+        }
 
-            switch (line)
+        void Deal(Board board)
+        {
+            switch (board)
             {
-                case CupidLine.Intro:
-                    StartPerfectScene();
-                    break;
-                case CupidLine.PerfectMatch:
-                    StartPartialScene();
-                    break;
-                case CupidLine.Impatient:
-                    // Their chat plays out first, so the player sees what a partial match does.
-                    advanceAfterChat = lastPair;
-                    advanceDelay = config.tutorialAfterChatSeconds;
-                    if (advanceAfterChat == null)
-                        StartPatienceScene();
-                    break;
-                case CupidLine.Churn:
-                    FinishOpening();
-                    break;
+                case Board.Perfect: DealPerfect(); break;
+                case Board.ColourPartial: DealColourPartial(); break;
+                case Board.ShapePartial: DealShapePartial(); break;
+                case Board.Bad: DealBad(); break;
+                case Board.WalkOut: DealWalkOut(); break;
+                default: FinishOpening(); break;
             }
         }
 
-        /// <summary>Ends the tutorial now: the scripted scenes give way to normal play, and Cupid says nothing more.</summary>
-        public void Skip()
-        {
-            skipped = true;
-            queued = CupidLine.None;
-            queuedUsers.Clear();
-            advanceAfterChat = null;
-            Speaking = CupidLine.None;
-            Focus = TutorialFocus.None;
-            spotlight.Clear();
-            state.IsHeld = false;
-            if (Current == Scene.FreePlay)
-                return;
-            foreach (var user in new List<User>(state.Users))
-                state.LogOff(user);
-            FinishOpening();
-        }
+        // Boards. Each 1-shape card is one trait; the pair's relation is fixed, the traits random.
 
-        void StartPerfectScene()
+        void DealPerfect()
         {
-            Current = Scene.PerfectMatch;
+            Current = Board.Perfect;
             var trait = random.Pick(Trait.All);
             state.SpawnUser(new[] { trait });
             state.SpawnUser(new[] { trait });
         }
 
-        void StartPartialScene()
+        void DealColourPartial()
         {
-            Current = Scene.PartialMatch;
-            // Same colour or same shape, never both.
+            Current = Board.ColourPartial;
             var first = random.Pick(Trait.All);
-            var sameColour = random.Next(2) == 0;
-            var others = new List<Trait>();
-            foreach (var trait in Trait.All)
-                if (trait != first && (sameColour ? trait.Color == first.Color : trait.Shape == first.Shape))
-                    others.Add(trait);
-            state.SpawnUser(new[] { first });
-            state.SpawnUser(new[] { random.Pick(others) });
+            DealPair(first, Other(trait => trait.Color == first.Color && trait.Shape != first.Shape), config.tutorialPartialPatience);
         }
 
-        void StartPatienceScene()
+        void DealShapePartial()
+        {
+            Current = Board.ShapePartial;
+            var first = random.Pick(Trait.All);
+            DealPair(first, Other(trait => trait.Shape == first.Shape && trait.Color != first.Color), config.tutorialPartialPatience);
+        }
+
+        void DealBad()
+        {
+            Current = Board.Bad;
+            var first = random.Pick(Trait.All);
+            DealPair(first, Other(trait => trait.Shape != first.Shape && trait.Color != first.Color), 1f);
+        }
+
+        /// <summary>
+        /// Two customers with the same patience, one red (as two partial matches leave them: the lowest
+        /// level) and one green, with nothing in common so matching them doesn't help. Their bars
+        /// drain side by side and the red one runs out first, while the green one still has a third.
+        /// </summary>
+        void DealWalkOut()
+        {
+            Current = Board.WalkOut;
+            state.PatienceDrains = true;
+            var first = random.Pick(Trait.All);
+            var second = Other(trait => trait.Shape != first.Shape && trait.Color != first.Color);
+            // The red one first, so it sits on the left and its ▼▼ marks have room beside it.
+            foreach (var trait in new[] { first, second })
+            {
+                var user = state.SpawnUser(new[] { trait }, config.tutorialPatienceSeconds);
+                user.PatienceRemaining = user.PatienceDuration * config.tutorialWalkOutPatience;
+                if (trait == first)
+                {
+                    user.PartialMatches = config.lowPatienceAfterPartialMatches;
+                    user.PatienceLevel = PatienceLevel.Low;
+                }
+            }
+        }
+
+        void DealPair(Trait first, Trait second, float patience01)
+        {
+            foreach (var trait in new[] { first, second })
+            {
+                var user = state.SpawnUser(new[] { trait });
+                user.PatienceRemaining = user.PatienceDuration * patience01;
+            }
+        }
+
+        Trait Other(Predicate<Trait> fits)
+        {
+            var options = new List<Trait>();
+            foreach (var trait in Trait.All)
+                if (fits(trait))
+                    options.Add(trait);
+            return random.Pick(options);
+        }
+
+        void ClearBoard()
         {
             foreach (var user in new List<User>(state.Users))
                 state.LogOff(user);
-            Current = Scene.Patience;
-            state.PatienceDrains = true;
-            state.SpawnUser(new[] { random.Pick(Trait.All) }, config.tutorialPatienceSeconds);
         }
 
         void FinishOpening()
         {
-            Current = Scene.FreePlay;
+            Current = Board.FreePlay;
             state.Scripted = false;
             state.PatienceDrains = true;
             state.SpawnStartingBoard();
@@ -238,38 +345,49 @@ namespace Jam.Core
 
         void OnMatched(MatchOutcome outcome)
         {
-            if (skipped)
+            if (skipped || IsBusy || next != null)
                 return;
-            switch (Current)
+            var expected = Current switch
             {
-                case Scene.PerfectMatch when outcome.Result == MatchResult.Perfect:
-                    Queue(CupidLine.PerfectMatch, TutorialFocus.Reputation, outcome.A, outcome.B);
-                    break;
-                case Scene.PartialMatch when outcome.Result == MatchResult.Partial && !IsBusy && advanceAfterChat == null:
-                    // Before their chat: the chat plays out once Cupid is done.
-                    Queue(CupidLine.PartialMatch, TutorialFocus.Money, outcome.A, outcome.B);
-                    lastPair = outcome.A;
-                    break;
-                case Scene.FreePlay when outcome.Result == MatchResult.Bad && !badMatchTaught && !IsBusy:
-                    badMatchTaught = true;
-                    Queue(CupidLine.BadMatch, TutorialFocus.Patience, outcome.A, outcome.B);
-                    break;
-            }
+                Board.Perfect => MatchResult.Perfect,
+                Board.ColourPartial or Board.ShapePartial => MatchResult.Partial,
+                Board.Bad => MatchResult.Bad,
+                _ => (MatchResult?)null,
+            };
+            if (outcome.Result != expected)
+                return;
+            if (outcome.Result == MatchResult.Perfect)
+                starsIntroduced = true;
+            if (outcome.Result == MatchResult.Partial)
+                moneyIntroduced = true;
+            var moment = outcome.Result switch
+            {
+                MatchResult.Perfect => TutorialMoment.PerfectMatch,
+                MatchResult.Partial => TutorialMoment.PartialMatch,
+                _ => TutorialMoment.BadMatch,
+            };
+            Queue(moment, outcome.A, outcome.B);
         }
 
         void OnSpawned(User user)
         {
-            if (skipped || Current != Scene.FreePlay || multiTraitTaught || IsBusy || user.Traits.Count < 2)
+            if (skipped || Current != Board.FreePlay || multiShapeTaught || IsBusy || user.Traits.Count < 2)
                 return;
-            multiTraitTaught = true;
-            Queue(CupidLine.MultiTrait, TutorialFocus.Traits, user);
+            multiShapeTaught = true;
+            Queue(TutorialMoment.MultiShape, user);
             queuedDelay += config.tutorialArrivalDelaySeconds;
         }
 
         void OnChurned(User user)
         {
-            if (!skipped && Current == Scene.Patience && !IsBusy)
-                Queue(CupidLine.Churn, TutorialFocus.Reputation, user);
+            if (skipped || Current != Board.WalkOut || IsBusy)
+                return;
+            // The one who walked out, then the one still waiting, to compare their bars.
+            var users = new List<User> { user };
+            foreach (var other in state.Users)
+                if (other != user)
+                    users.Add(other);
+            Queue(TutorialMoment.WalkOut, users.ToArray());
         }
 
         bool OnBoard(User user)
@@ -280,15 +398,34 @@ namespace Jam.Core
             return false;
         }
 
-        bool IsBusy => IsSpeaking || queued != CupidLine.None;
+        bool IsBusy => IsShowing || queued != TutorialMoment.None;
 
-        void Queue(CupidLine line, TutorialFocus focus, params User[] users)
+        void Queue(TutorialMoment moment, params User[] users)
         {
-            queued = line;
-            queuedFocus = focus;
+            queued = moment;
             queuedDelay = config.cupidDelaySeconds;
             queuedUsers.Clear();
             queuedUsers.AddRange(users);
+            queuedPatience.Clear();
+            foreach (var user in users)
+                queuedPatience.Add(patienceSeen.TryGetValue(user, out var seen) ? seen : user.Patience01);
+        }
+
+        /// <summary>
+        /// Notes the run as it is now, so the next event can be shown from what came before it. Not
+        /// while an event waits to show: what was seen before it is what the moment needs.
+        /// </summary>
+        void Remember()
+        {
+            if (IsBusy)
+                return;
+            reputationSeen = state.Reputation;
+            moneySeen = state.Money;
+            patienceSeen.Clear();
+            if (Current == Board.FreePlay)
+                return;
+            foreach (var user in state.Users)
+                patienceSeen[user] = user.Patience01;
         }
     }
 }

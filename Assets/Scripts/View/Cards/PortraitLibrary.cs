@@ -22,7 +22,8 @@ namespace Jam.View
 
     /// <summary>
     /// Hands out portraits: a random one no card on the board is using, or, when every one is in
-    /// use, the one handed out longest ago.
+    /// use, the one handed out longest ago. Asked for the least recent, it hands out the free one
+    /// handed out longest ago, so a run of those never repeats a face before the pool is used up.
     /// </summary>
     internal sealed class PortraitPicker
     {
@@ -31,16 +32,25 @@ namespace Jam.View
         private readonly List<Sprite> free = new();
         private long clock;
 
-        public Sprite Take(IReadOnlyList<Sprite> pool)
+        public Sprite Take(IReadOnlyList<Sprite> pool, bool leastRecent = false)
         {
             free.Clear();
             Sprite oldest = null;
-            long oldestTime = long.MaxValue;
+            long oldestTime = long.MaxValue, oldestFreeTime = long.MaxValue;
             foreach (var sprite in pool)
             {
                 if (sprite == null) continue;
-                if (!inUse.ContainsKey(sprite)) free.Add(sprite);
                 long time = lastHandedOut.TryGetValue(sprite, out var t) ? t : -1;
+                if (!inUse.ContainsKey(sprite))
+                {
+                    // Least recent: only the free ones handed out longest ago (never, at first).
+                    if (leastRecent && time < oldestFreeTime) free.Clear();
+                    if (!leastRecent || time <= oldestFreeTime)
+                    {
+                        free.Add(sprite);
+                        oldestFreeTime = time;
+                    }
+                }
                 if (time < oldestTime)
                 {
                     oldestTime = time;

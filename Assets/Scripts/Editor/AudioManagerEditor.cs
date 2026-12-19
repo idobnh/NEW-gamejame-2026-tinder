@@ -61,7 +61,6 @@ namespace Jam.Editor
             Field("musicSource");
             Field("secondMusicSource");
             Field("effectSources");
-            Field("voiceSource");
 
             serializedObject.ApplyModifiedProperties();
         }

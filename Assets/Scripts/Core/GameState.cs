@@ -228,7 +228,9 @@ namespace Jam.Core
                 + (float)random.NextDouble() * (config.patienceMaxSeconds - config.patienceMinSeconds);
             var user = new User(nextUserId++, traits, duration);
             users.Add(user);
-            Stats.Arrivals++;
+            // The tutorial's ladder doesn't count, so multi-shape arrivals start when they would without it.
+            if (!Scripted)
+                Stats.Arrivals++;
             Stats.PeakUsers = Math.Max(Stats.PeakUsers, users.Count);
             UserSpawned?.Invoke(user);
             return user;

@@ -7,8 +7,8 @@ namespace Jam.View
     /// The on-screen pause button, a toggle: the pause icon while the run plays, the play icon while it
     /// is paused, and a tap switches, as Space does (for players without a keyboard, on a tablet).
     /// Sits in the notch at the table's top-left corner (BoardBounds.PauseButtonAnchor) at every board
-    /// size and window shape. Shows while a run is on, paused or not, but not while Cupid talks (a tap
-    /// then is for him), over the milestone screen or after the run. Above the pause overlay, so it can
+    /// size and window shape. Shows while a run is on, paused or not, but not while the tutorial holds the run
+    /// (a tap then moves it on), over the milestone screen or after the run. Above the pause overlay, so it can
     /// unpause. On the PauseButton in the Hud prefab, which it places and scales; the Button, with its
     /// ButtonFeel, is a child, as ButtonFeel scales its own transform. Needs a Screen Space - Overlay canvas.
     /// </summary>
@@ -44,7 +44,7 @@ namespace Jam.View
             var state = manager != null ? manager.State : null;
             return state != null && !state.IsOver
                    && (manager.Milestones == null || !manager.Milestones.IsShowing)
-                   && (manager.Tutorial == null || !manager.Tutorial.IsSpeaking);
+                   && (manager.Tutorial == null || !manager.Tutorial.IsShowing);
         }
 
         void Toggle()

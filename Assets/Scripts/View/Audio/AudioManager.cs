@@ -78,10 +78,6 @@ namespace Jam.View
         [SerializeField] AudioSource secondMusicSource;
         [Tooltip("Sound effects take turns on these, so several can overlap. Their output is the mixer's SFX group.")]
         [SerializeField] AudioSource[] effectSources = Array.Empty<AudioSource>();
-        [Tooltip("Cupid's talking sound plays here alone. It comes many times a second, each at its own pitch, and a " +
-                 "source has one pitch: on the effect sources it would bend whatever else was still playing. " +
-                 "Output: the SFX group.")]
-        [SerializeField] AudioSource voiceSource;
 
         public static AudioManager Instance { get; private set; }
 
@@ -121,14 +117,10 @@ namespace Jam.View
             if (clip == null)
                 return;
 
-            var source = sound == SoundEvent.CupidTalk ? voiceSource : null;
-            if (source == null)
-            {
-                if (effectSources.Length == 0)
-                    return;
-                source = effectSources[nextSource];
-                nextSource = (nextSource + 1) % effectSources.Length;
-            }
+            if (effectSources.Length == 0)
+                return;
+            var source = effectSources[nextSource];
+            nextSource = (nextSource + 1) % effectSources.Length;
             // Sounds saved before they had a pitch of their own read 0: as they are.
             source.pitch = (entry.pitch > 0f ? entry.pitch : 1f) + Random.Range(-entry.pitchVariation, entry.pitchVariation);
             source.PlayOneShot(clip, entry.volume);

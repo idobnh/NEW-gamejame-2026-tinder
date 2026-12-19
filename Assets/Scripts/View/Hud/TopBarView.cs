@@ -63,16 +63,29 @@ namespace Jam.View
         [SerializeField] CanvasGroup starsGroup;
         [Tooltip("Fades the money pill. Falls back to a CanvasGroup on the money pill.")]
         [SerializeField] CanvasGroup moneyGroup;
-        [Tooltip("Opacity of a pill the tutorial isn't talking about while Cupid talks.")]
+        [Tooltip("Opacity of a pill the tutorial's moment isn't about.")]
         [SerializeField, Range(0, 1)] float dimmedAlpha = 0.3f;
         [SerializeField, Min(0.01f)] float fadeSeconds = 0.3f;
+        [Tooltip("The stars pill's colour when the stars are about to run out: the tutorial's game-over preview, and its warning in play.")]
+        [SerializeField] Color dangerColour = new Color(1f, 0.32f, 0.32f);
+        [Tooltip("The warning: seconds it lasts, how many times the pill flashes red, and how far it shakes (canvas units).")]
+        [SerializeField, Min(0.01f)] float warnSeconds = 1.6f;
+        [SerializeField, Min(1)] int warnFlashes = 3;
+        [SerializeField] float warnShake = 10f;
+        [Tooltip("How much bigger the pill swells at each of the warning's flashes.")]
+        [SerializeField, Min(0)] float warnSwell = 0.18f;
 
         Camera view;
-        bool moneyVisible = true, dimStars, dimMoney;
+        Graphic[] starsGraphics;
+        Color[] starsColours;
+        float danger, warn;
+        bool starsVisible = true, moneyVisible = true, dimStars, dimMoney;
         float lastReputation;
         float shownFraction;
         float shownMoney;
-        float pulse;
+        float pulse, moneyPulse;
+        float? heldReputation;
+        double? heldMoney;
         [Header("Reward arrival")]
         [SerializeField, Min(0.01f)] float rewardPunchSeconds = 0.32f;
         [SerializeField, Range(0, 0.3f)] float rewardPunchAmount = 0.12f;
@@ -91,19 +104,64 @@ namespace Jam.View
             return 1f + Mathf.Sin(t * Mathf.PI * 3f) * (1f - t) * rewardPunchAmount;
         }
 
-        /// <summary>The tutorial hides money until it introduces it; the pill fades in when shown.</summary>
-        public void SetMoneyVisible(bool visible, bool instant = false)
+        /// <summary>The tutorial hides the stars and the money until it introduces them; a pill fades in when shown.</summary>
+        public void SetVisible(bool stars, bool money, bool instant = false)
         {
-            moneyVisible = visible;
-            if (instant && moneyGroup != null) moneyGroup.alpha = visible ? 1f : 0f;
+            starsVisible = stars;
+            moneyVisible = money;
+            if (!instant) return;
+            if (starsGroup != null) starsGroup.alpha = stars ? 1f : 0f;
+            if (moneyGroup != null) moneyGroup.alpha = money ? 1f : 0f;
         }
 
-        /// <summary>Dims the pills Cupid isn't talking about.</summary>
+        /// <summary>Dims the pills the tutorial's moment isn't about.</summary>
         public void SetDimmed(bool stars, bool money)
         {
             dimStars = stars;
             dimMoney = money;
         }
+
+        /// <summary>
+        /// The tutorial shows the stars at this reputation, and the bar at this money, until its star
+        /// or bill reaches the pill; null shows the run's own. Letting go swells the pill as it changes.
+        /// </summary>
+        internal void Hold(float? reputation, double? money)
+        {
+            heldReputation = reputation;
+            if (heldMoney.HasValue && !money.HasValue) moneyPulse = 1f;
+            heldMoney = money;
+        }
+
+        /// <summary>Swells a pill once, as reputation changing does: the tutorial pointing at it.</summary>
+        internal void Pulse(bool stars, bool money)
+        {
+            if (stars) pulse = 1f;
+            if (money) moneyPulse = 1f;
+        }
+
+        /// <summary>How many stars the pill shows when reputation is full.</summary>
+        internal int StarCount => starCount;
+
+        /// <summary>Tints the stars pill red, 0 to 1: the tutorial's game-over preview.</summary>
+        internal void SetDanger(float amount) => danger = Mathf.Clamp01(amount);
+
+        /// <summary>The stars are nearly gone: the pill flashes red and shakes a few times. Doesn't stop play.</summary>
+        internal void Warn() => warn = warnSeconds;
+
+        /// <summary>Where on the screen the star holding this much reputation (0–1) is: the one a gain fills or a loss empties.</summary>
+        internal Vector3 StarScreenPosition(float reputation01)
+        {
+            var rect = starsFill.rectTransform;
+            var corners = new Vector3[4];
+            rect.GetWorldCorners(corners);
+            int star = Mathf.Clamp(Mathf.CeilToInt(Mathf.Clamp01(reputation01) * starCount - 0.001f) - 1, 0, starCount - 1);
+            float pitch = starCount > 1 ? (1f - starWidth) / (starCount - 1) : 0f;
+            float x = star * pitch + starWidth * 0.5f;
+            return Vector3.Lerp(Vector3.Lerp(corners[0], corners[3], x), Vector3.Lerp(corners[1], corners[2], x), 0.5f);
+        }
+
+        /// <summary>Where on the screen the money pill is.</summary>
+        internal Vector3 MoneyScreenPosition() => moneyPill.position;
 
         public void Bind(GameState state)
         {
@@ -120,9 +178,9 @@ namespace Jam.View
         public void Show(GameState state, float? goal = null)
         {
             var delta = Time.unscaledDeltaTime;
-            ShowMoney(state.Money, goal, delta);
+            ShowMoney(heldMoney ?? state.Money, goal, delta);
 
-            var reputation = state.Reputation;
+            var reputation = heldReputation ?? state.Reputation;
             lowStars = !state.IsOver && reputation > 0
                 && reputation * starCount <= state.MaxReputation * warningAtStars;
             if (reputation != lastReputation)
@@ -134,6 +192,7 @@ namespace Jam.View
             shownFraction = Mathf.MoveTowards(shownFraction, reputation / state.MaxReputation, delta / fillSeconds);
             starsFill.fillAmount = StarsFill(shownFraction);
             pulse = Mathf.MoveTowards(pulse, 0f, delta / pulseSeconds);
+            moneyPulse = Mathf.MoveTowards(moneyPulse, 0f, delta / pulseSeconds);
         }
 
         void ShowMoney(double amount, float? goal, float delta)
@@ -175,12 +234,39 @@ namespace Jam.View
             float warning = lowStars ? 1f + warningPulseAmount *
                 (0.5f - 0.5f * Mathf.Cos(warningTime * Mathf.PI * 2f / warningPulseSeconds)) : 1f;
             Place(starsPill, board.StarsPillAnchor, Vector2.Lerp(Vector2.one, pulseScale, pulse) * (RewardScale(starsPunchAge) * warning));
-            Place(moneyPill, board.MoneyPillAnchor, Vector2.one * RewardScale(moneyPunchAge));
+            Warning();
+            Place(moneyPill, board.MoneyPillAnchor, Vector2.Lerp(Vector2.one, pulseScale, moneyPulse) * RewardScale(moneyPunchAge));
 
             if (starsGroup == null && starsPill != null) starsGroup = starsPill.GetComponent<CanvasGroup>();
             if (moneyGroup == null && moneyPill != null) moneyGroup = moneyPill.GetComponent<CanvasGroup>();
-            Fade(starsGroup, dimStars ? dimmedAlpha : 1f);
+            Fade(starsGroup, !starsVisible ? 0f : dimStars ? dimmedAlpha : 1f);
             Fade(moneyGroup, !moneyVisible ? 0f : dimMoney ? dimmedAlpha : 1f);
+        }
+
+        /// <summary>The red of the game-over preview and of the warning, and the warning's shake.</summary>
+        void Warning()
+        {
+            if (starsPill == null) return;
+            if (starsGraphics == null)
+            {
+                starsGraphics = starsPill.GetComponentsInChildren<Graphic>(true);
+                starsColours = new Color[starsGraphics.Length];
+                for (int i = 0; i < starsGraphics.Length; i++) starsColours[i] = starsGraphics[i].color;
+            }
+            float red = danger;
+            if (warn > 0f)
+            {
+                warn = Mathf.Max(0f, warn - Time.unscaledDeltaTime);
+                float t = 1f - warn / warnSeconds;
+                float flash = Mathf.Abs(Mathf.Sin(t * warnFlashes * Mathf.PI));
+                red = Mathf.Max(red, flash);
+                float shake = Mathf.Sin(t * Mathf.PI * warnFlashes * 6f) * warnShake * (1f - t) * starsPill.lossyScale.x;
+                starsPill.position += Vector3.right * shake;
+                starsPill.localScale *= 1f + warnSwell * flash;
+            }
+            for (int i = 0; i < starsGraphics.Length; i++)
+                if (starsGraphics[i] != null)
+                    starsGraphics[i].color = Color.Lerp(starsColours[i], starsColours[i] * dangerColour, red);
         }
 
         void Fade(CanvasGroup group, float alpha)

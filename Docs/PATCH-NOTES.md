@@ -3,6 +3,70 @@
 Short notes on changes players will notice, newest first. The full reasoning and the settings are
 in [`DESIGN-DECISIONS.md`](DESIGN-DECISIONS.md).
 
+## 2026-12-19: Cupid speaks again, and the tutorial waits for you
+
+- **Cupid writes a line in every tutorial moment**: the story and his take on it as the boss of
+  the dating app (true love is bad for business, so-so dates keep them paying), never a rule.
+  Each letter hops into place. No talking sound.
+- **"Press anything to continue"** replaces the tapping hand: small, just under Cupid's line, a
+  little wave running through its letters while it waits. Any key, mouse button or touch goes on;
+  a press while Cupid writes shows his whole line first.
+- **Each lesson shows its own counter**: no stars or money at the start. Cupid points out the
+  stars pill as the first perfect match earns a star, and the money pill as the first partial
+  match earns money; each appears at his touch.
+- **The lesson on customers with several shapes is slower and waits for you**: the board goes
+  dark, the twin's star, then (on your press) the near miss's money, each built at the usual pace.
+- **The what-if of losing every star waits for your press** after a customer walks out.
+- **Cupid's emoji bubble is gone**; he hops, droops and shakes instead.
+
+## 2026-12-19: The tutorial, clearer at a glance
+
+- **The tutorial's last board races a red customer against a green one**: the red one, marked
+  ▼▼ (two levels down), runs out at 4 s while the green one still has a third of its bar.
+- **A bad match shows its cost**: a red broken bar beside the red ✗, and the piece of each card's
+  bar breaks off and stays lying under the gap.
+- **The colour in the tutorial's picture equation is a little card** whose window has the card's
+  colour, instead of a paint drop.
+- **Every tutorial customer has a face of their own.**
+- **The "tap to go on" hand taps the empty table**, with a ripple, instead of pointing at the result.
+- **Why.** Someone who had never played read the tutorial's screenshots alone: they couldn't tell
+  what orange meant, what a bad match cost or what the drop stood for, took the hand to mean "tap
+  the star", and thought faces came back with new symbols.
+
+## 2026-12-19: The wordless tutorial covers every rule
+
+- **The tutorial's pairs are dealt side by side in the middle**, and the next pair only once the
+  last one has gone.
+- **The star you win bursts** where it lands in the stars pill (and a star you lose bursts red as
+  it leaves), so a quarter of a star shows.
+- **A partial match acts out its cost in two steps**: the bars fill back up green, then drop to
+  orange with a thud.
+- **The last tutorial board has two customers**, one green and one orange, draining side by side:
+  the orange one runs out first. Then Cupid shows what happens with no stars left: they blink out,
+  the pill turns red, a skull. They come back.
+- **More than one shape:** the twin that makes a star then loses a shape, and the same pair only
+  makes money (≈ and an orange ✓).
+- **The first time your stars fall to two**, the stars pill flashes red and shakes.
+- **The "tap to go on" hand** is bigger, pulses, and shows right beside the result, sooner.
+- **Why.** A review against every rule found the tutorial didn't show that losing all stars
+  ends the game, that orange drains faster, or that sharing only some shapes is not a perfect
+  match.
+
+## 2026-12-18: A tutorial without words
+
+- **Cupid doesn't talk any more.** The tutorial is five tiny boards, each changing one thing:
+  two identical cards, two that share only a colour, two that share only a shape, two with
+  nothing in common, and a lone customer whose patience runs out.
+- **After each match, a picture equation** builds under the two cards: a paint drop and the
+  shapes of each, = or ≠ between them, ✓ or ✗, then what it was worth (+★, +$ or ✗). The bars act
+  out what the match did to patience, and the star or bill flies into its pill.
+- **Cupid reacts with an emoji** (heart eyes, thumbs up, hands over face, angry) and a croak, and
+  points at the two pills with his frog hand at the start.
+- **The first customer with more shapes** is shown next to a twin of themselves: all shapes
+  equal, +★. It lets go by itself.
+- **Why.** We decided the tutorial should teach with pictures only, and stay short: about 40
+  seconds from the first card to the real game.
+
 ## 2026-12-16: Pause toggle in the corner, a knock on the table
 
 - **The pause button is a toggle** in a new notch at the table's top-left corner (the artists'
