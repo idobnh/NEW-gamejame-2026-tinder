@@ -1,17 +1,18 @@
 using System.Linq;
 using Jam.View;
+using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Builds the wordless tutorial ("Cupid's ladder") into the Tutorial prefab, in place, so the instance
-/// in Game.unity keeps its links: imports the pictogram glyphs (AgentScripts/tutorial_glyphs.py) and
-/// Cupid's hand, adds Cupid's speech bubble, his pointing hand, the tapping hand and the equation
-/// (MatchPictogram) and wires TutorialView. Removes what the old, written tutorial had (the line of
-/// text and its scripts). Also makes sure the Card prefab links its patience bar and the HUD pills can
-/// fade. Safe to re-run.
+/// Builds the tutorial ("Cupid's ladder") into the Tutorial prefab, in place, so the instance in
+/// Game.unity keeps its links: imports the pictogram glyphs (AgentScripts/tutorial_glyphs.py) and
+/// Cupid's hand, adds Cupid's line, his pointing hand, the "Press anything to
+/// continue" text and the equation (MatchPictogram) and wires TutorialView. Cupid's lines themselves
+/// are left alone (edit them on the prefab). Also makes sure the Card prefab links its patience bar
+/// and the HUD pills can fade. Safe to re-run.
 /// Run: unity command script run --file AgentScripts/BuildTutorial.cs --entry BuildTutorial.All
 /// </summary>
 public static class BuildTutorial
@@ -22,10 +23,13 @@ public static class BuildTutorial
     const string HandPath = "Assets/Art/Tutorial/Cupid Hand.png";
     // Above the tutorial's dimmer (30000) and the cards on show (31000 and up).
     const int PictogramOrder = 32000;
+    const string FontPath = "Assets/Fonts/TeX Gyre Heros Bold SDF.asset";
+    const string FontMaterialPath = "Assets/Fonts/TeX Gyre Heros Bold SDF Cupid.mat";
+    static readonly Color Cream = new Color32(0xFF, 0xF6, 0xE8, 255);
 
     public static string All()
     {
-        foreach (var name in new[] { "Equals", "Not Equal", "Almost Equal", "Check", "Cross Mark", "Arrow Down", "Chevron Down", "Card Frame", "Card Window", "Broken Bar", "Tap Ring" })
+        foreach (var name in new[] { "Equals", "Not Equal", "Almost Equal", "Check", "Cross Mark", "Arrow Down", "Chevron Down", "Card Frame", "Card Window", "Broken Bar" })
             Import(Glyphs + name + ".png", 256, 256f);
         Import(HandPath, 256, 256f, point: true);
         LinkPatienceBar();
@@ -57,9 +61,6 @@ public static class BuildTutorial
         var root = PrefabUtility.LoadPrefabContents(TutorialPath);
         try
         {
-            // What the written tutorial needed: the line and the text effect on it.
-            foreach (var t in root.GetComponentsInChildren<Transform>(true).Where(t => t.name == "Line").ToArray())
-                Object.DestroyImmediate(t.gameObject);
             foreach (var t in root.GetComponentsInChildren<Transform>(true))
                 GameObjectUtility.RemoveMonoBehavioursWithMissingScript(t.gameObject);
 
@@ -70,24 +71,14 @@ public static class BuildTutorial
             canvas.sortingOrder = 10;
             var dialogue = canvas.transform.Find("Dialogue");
             var cupid = (RectTransform)dialogue.Find("Cupid");
-            // A little lower than the written tutorial had him, so his bubble clears the HUD pills.
+            // A little lower than the written tutorial had him, clear of the HUD pills.
             cupid.anchoredPosition = new Vector2(cupid.anchoredPosition.x, 130f);
 
-            // Cupid's speech bubble, up and to his right, its tail towards him, with his reaction in it.
-            var bubble = Child(dialogue, "Bubble");
-            Place(bubble, new Vector2(0.5f, 0.5f), new Vector2(cupid.anchoredPosition.x + 215f, cupid.anchoredPosition.y + 175f), new Vector2(230f, 153f));
-            var bubbleImage = Get<Image>(bubble);
-            bubbleImage.sprite = Sprite("Assets/Art/Chat/Bubble White.png");
-            bubbleImage.preserveAspect = true;
-            bubbleImage.raycastTarget = false;
-            var icon = Child(bubble, "Icon");
-            Place(icon, new Vector2(0.5f, 0.5f), new Vector2(6f, 10f), new Vector2(104f, 104f));
-            var iconImage = Get<Image>(icon);
-            iconImage.preserveAspect = true;
-            iconImage.raycastTarget = false;
-            bubble.SetAsLastSibling();
+            // His emoji speech bubble is gone: his line and how he moves carry his reaction.
+            var oldBubble = dialogue.Find("Bubble");
+            if (oldBubble != null) Object.DestroyImmediate(oldBubble.gameObject);
 
-            // His hand that points at the pills during the introduction: the frog-hand cursor, big.
+            // His hand that points at a pill on the first perfect and partial matches: the frog-hand cursor, big.
             var pointer = Child(canvas.transform, "Cupid Hand");
             var hand = Sprite(HandPath);
             Place(pointer, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(128f, 128f));
@@ -99,45 +90,58 @@ public static class BuildTutorial
             Get<CanvasGroup>(pointer).blocksRaycasts = false;
             pointer.gameObject.SetActive(false);
 
-            // The tapping hand: a click moves on. It taps the empty table low on the left, under
-            // Cupid and clear of the cards and the equation, so it isn't taken for "tap this".
-            var tap = Child(canvas.transform, "Tap Hint");
-            tap.anchorMin = tap.anchorMax = new Vector2(0.25f, 0.27f);
-            tap.pivot = new Vector2(15f / 64f, 1f - 17f / 64f);
-            tap.anchoredPosition = Vector2.zero;
-            tap.sizeDelta = new Vector2(180f, 180f);
-            var tapImage = Get<Image>(tap);
-            tapImage.sprite = hand;
-            tapImage.raycastTarget = false;
-            Get<CanvasGroup>(tap).blocksRaycasts = false;
-            // The ring that ripples out from under the fingertip, behind the hand.
-            var ring = Child(tap, "Ring");
-            ring.anchorMin = ring.anchorMax = tap.pivot;
-            ring.pivot = new Vector2(0.5f, 0.5f);
-            ring.anchoredPosition = Vector2.zero;
-            ring.sizeDelta = new Vector2(110f, 110f);
-            ring.SetAsFirstSibling();
-            var ringImage = Get<Image>(ring);
-            ringImage.sprite = Sprite(Glyphs + "Tap Ring.png");
-            ringImage.color = new Color(1f, 1f, 1f, 0.9f);
-            ringImage.raycastTarget = false;
-            tap.gameObject.SetActive(false);
+            // The tapping hand is gone: a line of text says a press moves on.
+            var oldTap = canvas.transform.Find("Tap Hint");
+            if (oldTap != null) Object.DestroyImmediate(oldTap.gameObject);
+
+            // Cupid's line, written downwards from just under him, over the dimmed board.
+            var line = Child(dialogue, "Line");
+            line.anchorMin = line.anchorMax = new Vector2(0.5f, 0.5f);
+            line.pivot = new Vector2(0.5f, 1f);
+            line.anchoredPosition = new Vector2(cupid.anchoredPosition.x, cupid.anchoredPosition.y - 185f);
+            line.sizeDelta = new Vector2(780f, 360f);
+            var lineText = Text(line);
+            lineText.alignment = TextAlignmentOptions.Top;
+            // A real size, not the -99 a fresh text starts with: TMP would replace that, and the
+            // auto-size range with it, with its defaults the first time the text wakes up.
+            lineText.fontSize = 36;
+            lineText.enableAutoSizing = true;
+            lineText.fontSizeMin = 26;
+            lineText.fontSizeMax = 36;
+            if (!line.TryGetComponent(out TextReveal _)) line.gameObject.AddComponent<TextReveal>();
+            line.SetAsLastSibling();
+
+            // "Press anything to continue": small, just under Cupid's line (TutorialView puts it under
+            // its last line), where the eye ends up after reading him.
+            var oldMore = canvas.transform.Find("Continue");
+            if (oldMore != null) Object.DestroyImmediate(oldMore.gameObject);
+            var more = Child(dialogue, "Continue");
+            more.anchorMin = more.anchorMax = new Vector2(0.5f, 0.5f);
+            more.pivot = new Vector2(0.5f, 1f);
+            more.anchoredPosition = line.anchoredPosition;
+            more.sizeDelta = new Vector2(line.sizeDelta.x, 40f);
+            var moreText = Text(more);
+            moreText.text = "Press anything to continue";
+            moreText.alignment = TextAlignmentOptions.Top;
+            moreText.enableAutoSizing = false;
+            moreText.fontSize = 24;
+            // Its letters hop in, then a small hop runs through them every couple of seconds while it waits.
+            if (!more.TryGetComponent(out TextReveal moreReveal)) moreReveal = more.gameObject.AddComponent<TextReveal>();
+            var reveal = new SerializedObject(moreReveal);
+            reveal.FindProperty("repeatSeconds").floatValue = 1.8f;
+            reveal.FindProperty("repeatStep").floatValue = 0.04f;
+            reveal.FindProperty("repeatHeight").floatValue = 0.15f;
+            reveal.ApplyModifiedPropertiesWithoutUndo();
+            more.gameObject.SetActive(false);
 
             var pictogram = BuildPictogram(root.transform);
             var burst = BuildBurst(canvas.transform);
 
             var so = new SerializedObject(view);
             so.FindProperty("pictogram").objectReferenceValue = pictogram;
-            so.FindProperty("bubble").objectReferenceValue = bubble;
-            so.FindProperty("bubbleIcon").objectReferenceValue = iconImage;
             so.FindProperty("pointer").objectReferenceValue = pointer;
-            so.FindProperty("tapHint").objectReferenceValue = tap;
-            so.FindProperty("tapRing").objectReferenceValue = ringImage;
-            so.FindProperty("perfectReaction").objectReferenceValue = Sprite("Assets/Art/Chat/Emoji/Heart Eyes.png");
-            so.FindProperty("partialReaction").objectReferenceValue = Sprite("Assets/Art/Chat/Emoji/Thumbs Up.png");
-            so.FindProperty("badReaction").objectReferenceValue = Sprite("Assets/Art/Chat/Emoji/Hands Over Face.png");
-            so.FindProperty("walkOutReaction").objectReferenceValue = Sprite("Assets/Art/Chat/Emoji/Angry.png");
-            so.FindProperty("doomReaction").objectReferenceValue = Sprite("Assets/Art/Chat/Emoji/Skull.png");
+            so.FindProperty("lineText").objectReferenceValue = lineText;
+            so.FindProperty("continueText").objectReferenceValue = moreText;
             so.FindProperty("burst").objectReferenceValue = burst;
             so.FindProperty("starIcon").objectReferenceValue = Sprite("Assets/Art/Effects/Star.png");
             so.FindProperty("moneyIcon").objectReferenceValue = Sprite("Assets/Art/Tutorial/Dollar Bill.png");
@@ -150,8 +154,6 @@ public static class BuildTutorial
             so.FindProperty("continueDelay").floatValue = 0.6f;
             so.FindProperty("dialogueInSeconds").floatValue = 0.35f;
             so.FindProperty("hopSeconds").floatValue = 0.45f;
-            so.FindProperty("tapHintAfter").floatValue = 1.2f;
-            so.FindProperty("multiShapeHoldSeconds").floatValue = 1.6f;
             so.FindProperty("refillSeconds").floatValue = 0.6f;
             so.FindProperty("refillHoldSeconds").floatValue = 0.7f;
             so.FindProperty("levelDropSeconds").floatValue = 0.45f;
@@ -276,6 +278,43 @@ public static class BuildTutorial
         }
         burst.gameObject.SetActive(false);
         return burst;
+    }
+
+    /// <summary>Cupid's text: TeX Gyre Heros Bold (Helvetica's design), cream with a plum outline and a soft shadow.</summary>
+    static TextMeshProUGUI Text(RectTransform rect)
+    {
+        var text = Get<TextMeshProUGUI>(rect);
+        text.font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
+        text.fontSharedMaterial = CupidMaterial(text.font);
+        text.color = Cream;
+        text.lineSpacing = 0;
+        text.paragraphSpacing = 0;
+        text.characterSpacing = 0;
+        text.textWrappingMode = TextWrappingModes.Normal;
+        text.raycastTarget = false;
+        return text;
+    }
+
+    static Material CupidMaterial(TMP_FontAsset font)
+    {
+        var material = AssetDatabase.LoadAssetAtPath<Material>(FontMaterialPath);
+        if (material == null)
+        {
+            material = new Material(font.material) { name = "TeX Gyre Heros Bold SDF Cupid" };
+            AssetDatabase.CreateAsset(material, FontMaterialPath);
+        }
+        material.CopyPropertiesFromMaterial(font.material);
+        material.EnableKeyword("OUTLINE_ON");
+        material.SetFloat("_OutlineWidth", 0.2f);
+        material.SetColor("_OutlineColor", new Color32(0x3A, 0x1C, 0x3A, 255));
+        material.EnableKeyword("UNDERLAY_ON");
+        material.SetColor("_UnderlayColor", new Color(0.1f, 0.03f, 0.1f, 0.6f));
+        material.SetFloat("_UnderlayOffsetX", 0.6f);
+        material.SetFloat("_UnderlayOffsetY", -0.8f);
+        material.SetFloat("_UnderlaySoftness", 0.3f);
+        material.SetFloat("_FaceDilate", 0.05f);
+        EditorUtility.SetDirty(material);
+        return material;
     }
 
     static RectTransform Child(Transform parent, string name)

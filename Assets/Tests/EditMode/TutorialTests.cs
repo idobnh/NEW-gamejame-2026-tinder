@@ -100,7 +100,7 @@ namespace Jam.Core.Tests
             Assert.That(intro.Spotlight, Is.Empty);
             Assert.That(fresh.Users, Is.Empty);
             Assert.That(fresh.IsHeld && !fresh.CanInteract, Is.True);
-            Assert.That(intro.ShowMoney || intro.ShowPatience, Is.False);
+            Assert.That(intro.ShowStars || intro.ShowMoney || intro.ShowPatience, Is.False, "no counters yet");
 
             intro.Dismiss();
 
@@ -115,7 +115,7 @@ namespace Jam.Core.Tests
         {
             Assert.That(tutorial.AwaitsMatch, Is.True);
             Assert.That(state.Users.All(user => user.Traits.Count == 1));
-            Assert.That(tutorial.ShowPatience || tutorial.ShowMoney, Is.False);
+            Assert.That(tutorial.ShowStars || tutorial.ShowPatience || tutorial.ShowMoney, Is.False);
             Assert.That(state.Reputation, Is.LessThan(state.MaxReputation), "room for the perfect match to raise it");
 
             Play(60f);
@@ -133,6 +133,8 @@ namespace Jam.Core.Tests
             var (a, b) = MatchTheOnlyPair();
 
             Assert.That(tutorial.Showing, Is.EqualTo(TutorialMoment.PerfectMatch));
+            Assert.That(tutorial.ShowStars, Is.True, "the stars come with the first perfect match");
+            Assert.That(tutorial.ShowMoney, Is.False);
             Assert.That(tutorial.Spotlight, Is.EquivalentTo(new[] { a, b }), "the pair that just left");
             Assert.That(state.Reputation, Is.GreaterThan(reputation));
             Assert.That(tutorial.ReputationBefore, Is.EqualTo(reputation), "the star flies in on continue");
@@ -151,6 +153,7 @@ namespace Jam.Core.Tests
             var (a, b) = (state.Users[0], state.Users[1]);
             Assert.That(SameColour(a, b) && !SameShape(a, b), Is.True);
             Assert.That(tutorial.ShowPatience, Is.True);
+            Assert.That(tutorial.ShowStars, Is.True, "the stars stay");
             Assert.That(tutorial.ShowMoney, Is.False, "money comes with the first partial match");
             Assert.That(a.Patience01, Is.EqualTo(config.tutorialPartialPatience).Within(1e-4f));
             Play(5f);
@@ -332,6 +335,28 @@ namespace Jam.Core.Tests
             state.SpawnUser(new[] { new Trait(Shape.Circle, TraitColor.Second), new Trait(Shape.Triangle, TraitColor.Second) });
             Play(config.tutorialArrivalDelaySeconds + 1f);
             Assert.That(tutorial.IsShowing, Is.False);
+        }
+
+        [Test]
+        public void FreePlay_TheMultiShapeLesson_HoldsTheRunUntilThePlayerMovesOn()
+        {
+            PlayToFreePlay();
+            var picky = state.SpawnUser(new[] { new Trait(Shape.Circle, TraitColor.First), new Trait(Shape.Square, TraitColor.First) });
+            Play(config.tutorialArrivalDelaySeconds + config.cupidDelaySeconds + 0.5f);
+            Assert.That(tutorial.Showing, Is.EqualTo(TutorialMoment.MultiShape));
+            var patience = picky.PatienceRemaining;
+            var elapsed = state.Elapsed;
+
+            // However long the player takes over its two steps, nothing moves on by itself.
+            Play(60f);
+            Assert.That(tutorial.Showing, Is.EqualTo(TutorialMoment.MultiShape));
+            Assert.That(state.IsHeld, Is.True);
+            Assert.That(picky.PatienceRemaining, Is.EqualTo(patience), "the run is held");
+            Assert.That(state.Elapsed, Is.EqualTo(elapsed));
+
+            tutorial.Dismiss();
+            Assert.That(tutorial.IsShowing, Is.False);
+            Assert.That(state.IsHeld, Is.False);
         }
 
         [Test]

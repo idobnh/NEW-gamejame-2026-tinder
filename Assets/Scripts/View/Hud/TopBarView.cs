@@ -70,7 +70,7 @@ namespace Jam.View
         Graphic[] starsGraphics;
         Color[] starsColours;
         float danger, warn;
-        bool moneyVisible = true, dimStars, dimMoney;
+        bool starsVisible = true, moneyVisible = true, dimStars, dimMoney;
         float lastReputation;
         float shownFraction;
         float shownMoney;
@@ -78,11 +78,14 @@ namespace Jam.View
         float? heldReputation;
         double? heldMoney;
 
-        /// <summary>The tutorial hides money until it introduces it; the pill fades in when shown.</summary>
-        public void SetMoneyVisible(bool visible, bool instant = false)
+        /// <summary>The tutorial hides the stars and the money until it introduces them; a pill fades in when shown.</summary>
+        public void SetVisible(bool stars, bool money, bool instant = false)
         {
-            moneyVisible = visible;
-            if (instant && moneyGroup != null) moneyGroup.alpha = visible ? 1f : 0f;
+            starsVisible = stars;
+            moneyVisible = money;
+            if (!instant) return;
+            if (starsGroup != null) starsGroup.alpha = stars ? 1f : 0f;
+            if (moneyGroup != null) moneyGroup.alpha = money ? 1f : 0f;
         }
 
         /// <summary>Dims the pills the tutorial's moment isn't about.</summary>
@@ -200,7 +203,7 @@ namespace Jam.View
 
             if (starsGroup == null && starsPill != null) starsGroup = starsPill.GetComponent<CanvasGroup>();
             if (moneyGroup == null && moneyPill != null) moneyGroup = moneyPill.GetComponent<CanvasGroup>();
-            Fade(starsGroup, dimStars ? dimmedAlpha : 1f);
+            Fade(starsGroup, !starsVisible ? 0f : dimStars ? dimmedAlpha : 1f);
             Fade(moneyGroup, !moneyVisible ? 0f : dimMoney ? dimmedAlpha : 1f);
         }
 

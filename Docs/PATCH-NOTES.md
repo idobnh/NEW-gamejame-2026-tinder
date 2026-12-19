@@ -3,6 +3,22 @@
 Short notes on changes players will notice, newest first. The full reasoning and the settings are
 in [`DESIGN-DECISIONS.md`](DESIGN-DECISIONS.md).
 
+## 2026-12-19: Cupid speaks again, and the tutorial waits for you
+
+- **Cupid writes a line in every tutorial moment**: the story and his take on it as the boss of
+  the dating app (true love is bad for business, so-so dates keep them paying), never a rule.
+  Each letter hops into place. No talking sound.
+- **"Press anything to continue"** replaces the tapping hand: small, just under Cupid's line, a
+  little wave running through its letters while it waits. Any key, mouse button or touch goes on;
+  a press while Cupid writes shows his whole line first.
+- **Each lesson shows its own counter**: no stars or money at the start. Cupid points out the
+  stars pill as the first perfect match earns a star, and the money pill as the first partial
+  match earns money; each appears at his touch.
+- **The lesson on customers with several shapes is slower and waits for you**: the board goes
+  dark, the twin's star, then (on your press) the near miss's money, each built at the usual pace.
+- **The what-if of losing every star waits for your press** after a customer walks out.
+- **Cupid's emoji bubble is gone**; he hops, droops and shakes instead.
+
 ## 2026-12-19: The tutorial, clearer at a glance
 
 - **The tutorial's last board races a red customer against a green one**: the red one, marked

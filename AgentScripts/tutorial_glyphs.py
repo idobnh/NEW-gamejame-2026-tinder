@@ -1,8 +1,7 @@
 """
 The wordless tutorial's pictogram glyphs (Cupid's ladder): =, ≠, ≈ (some shapes in common), ✓, ✗,
 a down arrow, a level-drop chevron, a little card (its frame, and its portrait window that takes the
-card's colour: the colour swatch), a broken patience bar (a bad match's lost seconds) and a ring (the
-ripple of a tap). Drawn as thick white strokes with the dark outline the
+card's colour: the colour swatch) and a broken patience bar (a bad match's lost seconds). Drawn as thick white strokes with the dark outline the
 artists' art uses, so they tint in Unity (the white takes the tint, the outline stays dark) and read
 as pictures, not letters. Run from the project root: python3 AgentScripts/tutorial_glyphs.py
 Writes Assets/Art/Tutorial/Glyphs/*.png (256 px, drawn at 4x and scaled down for smooth edges).
@@ -133,11 +132,6 @@ def broken_bar():
     return outlined([bar, chunk])
 
 
-def ring():
-    steps = 48
-    return strokes([[(128 + 92 * math.cos(2 * math.pi * i / steps), 128 + 92 * math.sin(2 * math.pi * i / steps)) for i in range(steps + 1)]])
-
-
 def wave(y, x0=52, x1=204, amplitude=13, steps=40):
     """A wavy stroke, one full wave, for ≈."""
     return [(x0 + (x1 - x0) * i / steps, y - amplitude * math.sin(2 * math.pi * i / steps)) for i in range(steps + 1)]
@@ -160,7 +154,6 @@ def main():
     save("Card Frame", card_frame())
     save("Card Window", card_window())
     save("Broken Bar", broken_bar())
-    save("Tap Ring", ring())
 
 
 if __name__ == "__main__":

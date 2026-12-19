@@ -15,7 +15,7 @@ namespace Jam.Core
     /// match (or walk-out) freezes the run while the view shows why it came out as it did
     /// (TutorialMoment); Dismiss moves on, and the next board is dealt once the last one's cards
     /// have gone. Then the normal shift starts, and the first customer with more than one shape gets
-    /// a short moment of their own.
+    /// a two-step lesson of their own.
     /// While a moment shows, the run is held (GameState.IsHeld).
     /// </summary>
     public sealed class Tutorial
@@ -45,7 +45,7 @@ namespace Jam.Core
         double moneySeen;
         readonly Dictionary<User, float> patienceSeen = new Dictionary<User, float>();
 
-        bool moneyIntroduced, multiShapeTaught, skipped;
+        bool starsIntroduced, moneyIntroduced, multiShapeTaught, skipped;
 
         public Tutorial(GameState state, GameConfig config)
         {
@@ -78,6 +78,9 @@ namespace Jam.Core
 
         /// <summary>Patience bars are hidden on the first board and show from the first partial board on.</summary>
         public bool ShowPatience => Current >= Board.ColourPartial;
+
+        /// <summary>The stars pill shows once the first perfect match has earned a star: each lesson reveals its own counter.</summary>
+        public bool ShowStars => starsIntroduced || Current > Board.Perfect;
 
         /// <summary>The money pill shows once the first partial match has made some.</summary>
         public bool ShowMoney => moneyIntroduced || Current == Board.FreePlay;
@@ -353,6 +356,8 @@ namespace Jam.Core
             };
             if (outcome.Result != expected)
                 return;
+            if (outcome.Result == MatchResult.Perfect)
+                starsIntroduced = true;
             if (outcome.Result == MatchResult.Partial)
                 moneyIntroduced = true;
             var moment = outcome.Result switch
