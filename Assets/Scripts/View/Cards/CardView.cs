@@ -56,9 +56,7 @@ namespace Jam.View
         [SerializeField, Min(0)] private float targetPulseSpeed = 7f;
 
         [Header("Tutorial")]
-        [Tooltip("The whole patience bar, hidden until the tutorial introduces patience.")]
-        [SerializeField] private GameObject patienceBar;
-        [Tooltip("Sorting order of a card the tutorial spotlights: above the tutorial's dimmer (Tutorial prefab).")]
+        [Tooltip("Sorting order of a card the tutorial has on show: above every other card.")]
         [SerializeField] private int spotlightSortingOrder = 31000;
 
         [Header("Patience bar")]
@@ -105,11 +103,7 @@ namespace Jam.View
         private float stagedPatience;
         private PatienceLevel stagedLevel;
         private float stagedFlash;
-        private float stagedLossFrom = -1f;
-        private float stagedLossFall;
-        private SpriteMaskInteraction lossMask;
         private Color lossColour;
-        private Color stagedLossColour;
         internal BoxCollider2D Hitbox { get; private set; }
 
         public void Bind(User user)
@@ -136,7 +130,6 @@ namespace Jam.View
             if (patienceLoss != null)
             {
                 patienceLoss.enabled = false;
-                lossMask = patienceLoss.maskInteraction;
                 lossColour = patienceLoss.color;
             }
             if (lockedTint != null) lockedTint.enabled = false;
@@ -158,18 +151,7 @@ namespace Jam.View
 
         private void Refresh()
         {
-            if (patienceStaged)
-            {
-                // Handed back as it is drawn now, so the bar doesn't jump or replay a refill.
-                shownPatience = stagedPatience;
-                refillTime = lossTime = float.PositiveInfinity;
-                SetPatience(shownPatience);
-                StagedLoss();
-            }
-            else
-                UpdatePatience(User.Patience01, Time.deltaTime);
-            var level = patienceStaged ? stagedLevel : User.PatienceLevel;
-            patienceFill.color = Color.Lerp(PatienceColour(level), Color.white, patienceStaged ? stagedFlash : 0f);
+            DrawPatience();
             UpdateWarning(User.Patience01);
             UpdateLockedTint(Time.deltaTime);
             if (displayedTraitCount == User.Traits.Count) return;
@@ -182,6 +164,23 @@ namespace Jam.View
                 traitSlots[i].color = tint;
             }
             SetTraitCount(displayedTraitCount);
+        }
+
+        /// <summary>The patience bar: as the tutorial stages it, or as the user has it.</summary>
+        private void DrawPatience()
+        {
+            if (patienceStaged)
+            {
+                // Handed back as it is drawn now, so the bar doesn't jump or replay a refill.
+                shownPatience = stagedPatience;
+                refillTime = lossTime = float.PositiveInfinity;
+                SetPatience(shownPatience);
+                if (patienceLoss != null) patienceLoss.enabled = false;
+            }
+            else
+                UpdatePatience(User.Patience01, Time.deltaTime);
+            var level = patienceStaged ? stagedLevel : User.PatienceLevel;
+            patienceFill.color = Color.Lerp(PatienceColour(level), Color.white, patienceStaged ? stagedFlash : 0f);
         }
 
         /// <summary>
@@ -219,7 +218,6 @@ namespace Jam.View
         private void UpdateLoss(float target, float deltaTime)
         {
             if (patienceLoss == null) return;
-            patienceLoss.maskInteraction = lossMask;
             if (lossTime >= lossFlashSeconds || lossFrom <= target)
             {
                 patienceLoss.enabled = false;
@@ -268,12 +266,6 @@ namespace Jam.View
         /// <summary>A knock on the table nearby: the card's picture jolts, its place on the board doesn't move.</summary>
         internal void Bump(float strength, Vector2 away) => motion.Bump(strength, away);
 
-        /// <summary>Shows or hides the patience bar (the tutorial hides it at first).</summary>
-        internal void SetPatienceVisible(bool visible)
-        {
-            if (patienceBar != null && patienceBar.activeSelf != visible) patienceBar.SetActive(visible);
-        }
-
         /// <summary>
         /// Draws the patience bar as the tutorial stages it (how full, 0 to 1, and at which level)
         /// instead of as the user has it; null hands the bar back to the user.
@@ -285,45 +277,16 @@ namespace Jam.View
             stagedPatience = Mathf.Clamp01(fraction ?? 0f);
             stagedLevel = level;
             stagedFlash = Mathf.Clamp01(flash);
-            if (!patienceStaged) stagedLossFrom = -1f;
-        }
-
-        /// <summary>
-        /// While the bar is staged: the piece between the staged patience and <paramref name="from"/>
-        /// breaks off, turns <paramref name="colour"/> and drops to rest just under the bar as
-        /// <paramref name="fall"/> goes 0 to 1 (a bad match's lost seconds, acted out by the tutorial).
-        /// It stays there, so the gap it left and the piece itself both show. A negative from shows none.
-        /// </summary>
-        internal void StagePatienceLoss(float from, float fall, Color colour)
-        {
-            stagedLossFrom = from;
-            stagedLossFall = Mathf.Clamp01(fall);
-            stagedLossColour = colour;
+            // A card on its way out no longer updates itself: drawn now.
+            if (!enabled && User != null) DrawPatience();
         }
 
         /// <summary>The bar's colour at this patience level.</summary>
         internal Color PatienceColour(PatienceLevel level) =>
             level == PatienceLevel.Low ? patienceLow : level == PatienceLevel.Mid ? patienceMid : patienceHigh;
 
-        private void StagedLoss()
-        {
-            if (patienceLoss == null) return;
-            bool show = stagedLossFrom > stagedPatience;
-            patienceLoss.enabled = show;
-            // Out of the bar's mask while it falls, so it can leave the bar.
-            patienceLoss.maskInteraction = show ? SpriteMaskInteraction.None : lossMask;
-            if (!show) return;
-            PlaceSegment(patienceLoss, stagedPatience, stagedLossFrom);
-            float height = patienceFill.drawMode == SpriteDrawMode.Simple ? 1f : patienceFullSize.y;
-            // Drops straight down with a little bounce, and rests a bar and a half down.
-            float fall = stagedLossFall;
-            float drop = fall < 0.7f ? Ease.InQuad(fall / 0.7f) : 1f - 0.12f * Mathf.Sin((fall - 0.7f) / 0.3f * Mathf.PI);
-            patienceLoss.transform.localPosition += new Vector3(0f, -drop * height * 1.6f, 0f);
-            patienceLoss.color = Color.Lerp(lossColour, stagedLossColour, Mathf.Clamp01(fall * 3f));
-        }
-
         /// <summary>
-        /// Draws the card above the tutorial's dimmer while Cupid points at it. Applied at once, so it
+        /// Draws the card above every other while the tutorial has it on show. Applied at once, so it
         /// also works on a card that is leaving (and no longer updates itself).
         /// </summary>
         internal void SetSpotlit(bool value)

@@ -112,11 +112,13 @@ namespace Jam.View
         }
 
         /// <summary>
-        /// The tutorial's boards are a pair each, dealt side by side in the middle of the table so the
-        /// player takes both in at once: the first card left of the middle, the second right of it.
+        /// The tutorial's boards are dealt in the middle of the table, so the player takes them in at
+        /// once: a pair side by side, the first card left of the middle, the second right of it; the
+        /// out-of-time board's lone customer in the middle.
         /// </summary>
         private Vector3 LadderSpot()
         {
+            if (manager.Tutorial.Current == Tutorial.Board.OutOfTime) return Vector3.zero;
             float half = config.cardSize.x * ladderSpacing * 0.5f;
             return new Vector3(cards.Count == 0 ? -half : half, 0f, 0f);
         }

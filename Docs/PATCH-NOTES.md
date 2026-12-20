@@ -3,6 +3,42 @@
 Short notes on changes players will notice, newest first. The full reasoning and the settings are
 in [`DESIGN-DECISIONS.md`](DESIGN-DECISIONS.md).
 
+## 2026-12-20: Mr. Love's tutorial, first round of fixes
+
+- **Mr. Love speaks up:** his lines are in big black capitals, as a block beside him, and he is
+  bigger too, as in the artists' pages.
+- **A star won or lost shows once:** the tutorial's own star (or bill) flies to the counter as you
+  go on; the match's usual popup no longer follows it.
+- **The patience page races the three bars:** green, orange and red drain together, so you see the
+  red run out first and the orange next.
+- **The partial-match page has more room** around its rows, signs and tiles.
+- **The lesson cards match their pictures:** the match lesson always deals two blue diamonds, and
+  the partial-match lesson a pink diamond and a pink circle, exactly as the white panels show them.
+- **The out-of-time page shows how you lose:** Mr. Love's second line is now the five empty stars
+  = FIRED!, with the lose sound.
+- **A new font for the whole game: Bebas Neue,** tall condensed capitals like the titles. Mr.
+  Love's lines are bigger, and the panels, "Press anything to continue", the lose and milestone
+  screens and the pause screen use it too; the money and time numbers keep their own font. The
+  star, bill and the five empty stars in his lines now sit at the letters' height.
+
+## 2026-12-20: Mr. Love's tutorial
+
+- **A new, shorter tutorial with the artists' new pages.** Mr. Love (the frog Cupid) welcomes you:
+  "In my app, I care about one thing only…", and on your press "MONEY & RATINGS" pops into a pill
+  as the stars and money counters appear.
+- **Four lessons, in the order they matter:** a perfect match (gain a star), a customer running out
+  of patience (lose a star), a partial match (make money), then what the patience colours mean.
+  Each freezes on a page: a big title, a white panel that draws the rule with coloured tiles, and
+  the real cards beside it. Mr. Love says the rule in one line, with the game's own star and bill
+  in it, then adds his take ("Almost love. They'll keep paying.").
+- **The out-of-time page acts it out:** its patience bar drains in step with the customer's own,
+  then "= a lost star", and a star breaks off your rating when you go on.
+- **The patience page** turns the pair's bars from green to orange as the panel's orange bar
+  lights up.
+- **No dark overlay:** the other cards simply step aside for the moment.
+- **Gone:** the bad-match and several-shapes lessons, the picture equations, the pointing hand
+  and the "what if you lose every star" scene. Six presses take about half a minute.
+
 ## 2026-12-19: Cupid speaks again, and the tutorial waits for you
 
 - **Cupid writes a line in every tutorial moment**: the story and his take on it as the boss of

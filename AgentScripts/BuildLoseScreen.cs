@@ -14,10 +14,8 @@ public static class BuildLoseScreen
 {
     const string Art = "Assets/Art/Lose/";
     const string PrefabPath = "Assets/Prefabs/UI/GameOverPanel.prefab";
-    // Helvetica's design, as in the reference (TeX Gyre Heros, GUST Font License, like Cupid's lines).
-    const string SansSource = "Assets/Fonts/TeXGyreHeros-Regular.otf";
-    const string SansName = "TeX Gyre Heros Regular SDF";
-    const string Sans = "Assets/Fonts/" + SansName + ".asset";
+    // The game's font, Bebas Neue (AgentScripts/BuildGameFont.cs makes it); the numbers keep the HUD's.
+    const string Sans = "Assets/Fonts/Bebas Neue SDF.asset";
     const string Numbers = "Assets/Fonts/Almoni Tzar Light SDF.asset";
     static readonly Color Ink = new(0.12f, 0.12f, 0.12f);
     static readonly Color Pink = new(0.949f, 0.663f, 0.878f);
@@ -28,7 +26,8 @@ public static class BuildLoseScreen
         Import(Art + "Panel.png", Vector4.zero);
         Import(Art + "Fired.png", Vector4.zero);
         Import(Art + "Button.png", new Vector4(60, 60, 60, 60));
-        var sans = SansFont();
+        var sans = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(Sans);
+        if (sans == null) return "Bebas Neue SDF is missing: run BuildGameFont.Run first";
         var numbers = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(Numbers);
 
         var root = PrefabUtility.LoadPrefabContents(PrefabPath);
@@ -93,7 +92,7 @@ public static class BuildLoseScreen
             firedImage.raycastTarget = false;
 
             var subtitle = Make("Subtitle", card, new Vector2(0f, -8f), new Vector2(1100f, 50f));
-            Text(subtitle, sans, "THE STARS ARE GONE, YOU'RE FIRED!", 34f, Ink);
+            Text(subtitle, sans, "THE STARS ARE GONE, YOU'RE FIRED!", 42f, Ink);
             var subtitleGroup = subtitle.gameObject.AddComponent<CanvasGroup>();
 
             var stats = Make("Stats", card, Vector2.zero, Vector2.zero);
@@ -131,33 +130,13 @@ public static class BuildLoseScreen
         }
     }
 
-    static TMP_FontAsset SansFont()
-    {
-        var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(Sans);
-        if (font != null) return font;
-        var source = AssetDatabase.LoadAssetAtPath<Font>(SansSource);
-        font = TMP_FontAsset.CreateFontAsset(source, 90, 9, UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA, 1024, 1024, TMPro.AtlasPopulationMode.Dynamic);
-        font.name = SansName;
-        AssetDatabase.CreateAsset(font, Sans);
-        font.atlasTextures[0].name = SansName + " Atlas";
-        AssetDatabase.AddObjectToAsset(font.atlasTextures[0], font);
-        font.material.name = SansName + " Material";
-        AssetDatabase.AddObjectToAsset(font.material, font);
-        var latin = "";
-        for (char c = (char)0x20; c <= (char)0x7E; c++) latin += c;
-        font.TryAddCharacters(latin + "\u2019");
-        EditorUtility.SetDirty(font);
-        AssetDatabase.SaveAssets();
-        return font;
-    }
-
     static (TMP_Text value, TMP_Text best) Column(RectTransform parent, string name, float x, string label,
         string value, string best, TMP_FontAsset sans, TMP_FontAsset numbers)
     {
         var column = Make(name, parent, new Vector2(x, 0f), Vector2.zero);
-        Text(Make("Label", column, new Vector2(0f, -86f), new Vector2(300f, 36f)), sans, label, 28f, Ink);
+        Text(Make("Label", column, new Vector2(0f, -86f), new Vector2(300f, 36f)), sans, label, 34f, Ink);
         var valueText = Text(Make("Value", column, new Vector2(0f, -132f), new Vector2(300f, 64f)), numbers, value, 66f, Ink);
-        var bestText = Text(Make("Best", column, new Vector2(0f, -177f), new Vector2(300f, 30f)), sans, best, 22f, Pink);
+        var bestText = Text(Make("Best", column, new Vector2(0f, -177f), new Vector2(300f, 30f)), sans, best, 28f, Pink);
         return (valueText, bestText);
     }
 
@@ -182,7 +161,7 @@ public static class BuildLoseScreen
         body.gameObject.AddComponent<ButtonFeel>();
         var text = Make("Label", body);
         Stretch(text);
-        Text(text, font, label, 24f, Color.black).raycastTarget = false;
+        Text(text, font, label, 30f, Color.black).raycastTarget = false;
         return button;
     }
 

@@ -71,9 +71,8 @@ MonoBehaviour:
   adaptiveSpawnStrength: 1
   adaptiveSpawnMinMultiplier: 0.5
   adaptiveSpawnMaxMultiplier: 3
-  tutorialPatienceSeconds: 8
+  tutorialOutOfTimeSeconds: 4
   cupidDelaySeconds: 0
-  tutorialArrivalDelaySeconds: 0.8
   tutorialAfterChatSeconds: 0.6
   allowMatchingWhilePaused: 0
   seed: 0
