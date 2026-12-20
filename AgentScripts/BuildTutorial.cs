@@ -270,9 +270,10 @@ public static class BuildTutorial
             // Big beside WELCOME; at the bottom left everywhere else, as in the references.
             var cupidIntro = Spot(dialogue, "Cupid Intro Spot", new Vector2(-409f, 145f), cupidSize * (258f / cupidSize.y), new Vector2(0.5f, 0.5f));
             var cupidSpot = Spot(dialogue, "Cupid Spot", new Vector2(-735f, -320f), cupidSize * (210f / cupidSize.y), new Vector2(0.5f, 0.5f));
-            // His lines: centred under WELCOME, written downwards; beside him, a block from his right,
+            // His lines: centred under WELCOME in two even rows (the box is narrower than the whole
+            // line, so it is balanced over two), written downwards; beside him, a block from his right,
             // its middle level with his.
-            var lineIntro = Spot(dialogue, "Line Intro Spot", new Vector2(0f, 15f), new Vector2(1300f, 150f), new Vector2(0.5f, 1f));
+            var lineIntro = Spot(dialogue, "Line Intro Spot", new Vector2(0f, 15f), new Vector2(820f, 150f), new Vector2(0.5f, 1f));
             var lineSpot = Spot(dialogue, "Line Spot", new Vector2(-575f, -320f), new Vector2(1460f, 160f), new Vector2(0f, 0.5f));
 
             // Black capitals, big, as the references set him; the lines on the prefab stay as written.
