@@ -16,6 +16,10 @@ in [`DESIGN-DECISIONS.md`](DESIGN-DECISIONS.md).
   the partial-match lesson a pink diamond and a pink circle, exactly as the white panels show them.
 - **The out-of-time page shows how you lose:** Mr. Love's second line is now the five empty stars
   = FIRED!, with the lose sound.
+- **A new font for the whole game: Bebas Neue,** tall condensed capitals like the titles. Mr.
+  Love's lines are bigger, and the panels, "Press anything to continue", the lose and milestone
+  screens and the pause screen use it too; the money and time numbers keep their own font. The
+  star, bill and the five empty stars in his lines now sit at the letters' height.
 
 ## 2026-12-20: Mr. Love's tutorial
 

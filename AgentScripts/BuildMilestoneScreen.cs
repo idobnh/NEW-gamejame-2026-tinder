@@ -16,7 +16,8 @@ public static class BuildMilestoneScreen
     const string Art = "Assets/Art/Milestone/";
     const string PrefabPath = "Assets/Prefabs/UI/MilestonePanel.prefab";
     const string HudPath = "Assets/Prefabs/UI/Hud.prefab";
-    const string Sans = "Assets/Fonts/TeX Gyre Heros Regular SDF.asset";
+    // The game's font, Bebas Neue (AgentScripts/BuildGameFont.cs makes it).
+    const string Sans = "Assets/Fonts/Bebas Neue SDF.asset";
     static readonly Vector2 CardSize = new(1600f, 671f);
 
     public static string Run()
@@ -152,7 +153,7 @@ public static class BuildMilestoneScreen
         var tmp = text.gameObject.AddComponent<TextMeshProUGUI>();
         tmp.font = font;
         tmp.text = label;
-        tmp.fontSize = 25f;
+        tmp.fontSize = 31f;
         tmp.color = Color.black;
         tmp.alignment = TextAlignmentOptions.Center;
         tmp.textWrappingMode = TextWrappingModes.NoWrap;

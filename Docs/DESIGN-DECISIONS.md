@@ -412,8 +412,8 @@ chatting pairs could stay on top of each other until their chats ended.)
 - Buttons (`ButtonFeel`): grow a little and tilt under the pointer, squash when pressed and spring
   back. Main Menu goes back to the title screen, and its click starts the next run; Play Again
   starts one at once.
-- Text in TeX Gyre Heros Regular (Helvetica's design, as in the reference), numbers in Almoni Tzar
-  Light (as in the money pill). The run breakdown the old screen had is gone; it is still written to
+- Text in Bebas Neue, the game's font (until 2026-12-20 TeX Gyre Heros Regular, Helvetica's design
+  as in the reference), numbers in Almoni Tzar Light (as in the money pill). The run breakdown the old screen had is gone; it is still written to
   the console at the end of every run.
 - Built by `AgentScripts/BuildLoseScreen.cs` (rebuilds the prefab's contents, no scene changes).
 
@@ -516,16 +516,31 @@ the introduction to the shift (measured 2026-12-20).
   panel's orange bar swells once. The press starts the shift; the pair chats and logs off as in the
   game.
 - **The look:** the page is the artists' (Drive "tutorial" folder, 2026-12-20): the title art at the
-  top centre, a white panel on the left with the rule drawn in tiles and signs, black TeX Gyre Heros
-  (Regular for the panel's words), the real cards on the right. No dimmer: every card but the ones
+  top centre, a white panel on the left with the rule drawn in tiles and signs, its words in black
+  Bebas Neue (34), the real cards on the right. No dimmer: every card but the ones
   on show is hidden for the moment. Mr. Love stands at the bottom left (210 high) with his lines as
-  a block beside him, its middle level with his: black TeX Gyre Heros Bold in **capitals** (TMP's
-  uppercase style, so the lines on the prefab stay in sentence case), 44 (down to 32 if a line is too
-  long), as the references set him; in the introduction they're centred under WELCOME in two
+  a block beside him, its middle level with his: black Bebas Neue capitals (the font has only
+  capitals; TMP's uppercase style is kept for the fallback's characters, and the lines on the prefab
+  stay in sentence case), 62 (capitals 43 high; down to 44 if a line is too long), rows a little
+  closer than the font's own (line spacing −15), as the references set him; in the introduction they're centred under WELCOME in two
   balanced rows. The script's emoji become the game's own star, bill, the down arrow glyph and a
   pink heart. Letter by letter with the Hop effect (`TextReveal`), a pause between the two lines.
   The HUD counter the moment isn't about dims. (A cream text with a plum outline, as Cupid's ladder
   had it, was tried on 2026-12-20; the user chose black, like the references and the titles.)
+- **The game's font (2026-12-20): Bebas Neue** (Dharma Type, SIL Open Font License 1.1, from
+  google/fonts), picked by the user from nine samples: tall, condensed capitals, close to the Art
+  Deco titles. It sets all the game's text: Mr. Love's lines and the MONEY & RATINGS pill (58), the
+  panels' captions (34), "Press anything to continue" (28), the lose screen (subtitle 42, labels 34,
+  bests 28, buttons 30), the milestone buttons (31) and the pause screen's Tutorial label (80), each
+  a size up from the old Helvetica-like font, so its capitals stand at least as tall. Being all
+  capitals, "same shape AND same color" reads SAME SHAPE AND SAME COLOR, kept apart by its double
+  spaces. Kept as they were: the numbers in Almoni Tzar Light (the money pill, the lose screen's
+  time and score), the Debug overlay, words drawn into the art. `Bebas Neue SDF` is static (every
+  character baked in by `AgentScripts/BuildGameFont.cs`, which also makes it TMP's default font);
+  for anything it lacks (the → in the out-of-time line) TMP falls back to TeX Gyre Heros Bold. The
+  icons in his lines are fitted to Bebas: the star, arrow and heart 1.25 × its capitals, the bill
+  1.15 ×, the five empty stars exactly as tall as the capitals, each centred on them and followed by
+  a small fixed gap (not a share of its width, which left a wide gap after the five stars).
 - **One star, one bill:** in the lessons the match's own reward popup (`CardEffects`, the +★, +$
   or −★ that flies to its counter in a run) is left out, so the gain or loss shows once: the
   tutorial's own flight (or the star breaking off) as the player presses on. In free play the
@@ -549,7 +564,7 @@ the introduction to the shift (measured 2026-12-20).
 - **Tunables:** `GameConfig` → Tutorial (the out-of-time customer's patience, the freeze delay,
   the pause between boards); everything else is `TutorialView` on the Tutorial prefab (freeze, the
   cards on show, page timing, the drain, the patience page, the flights, Mr. Love's place, moves,
-  writing speed and lines, the prompt). `AgentScripts/BuildTutorial.cs` imports the art, builds
+  writing speed and lines, the prompt). `AgentScripts/BuildTutorial.cs` (after `BuildGameFont.cs`) imports the art, builds
   `Line Icons` and the pages, places Mr. Love and his lines, and leaves the lines' words alone (safe
   to re-run); `AgentScripts/tutorial_art.py` imports the artists' PNGs and draws the bar, heart and
   arrow.

@@ -52,14 +52,20 @@ board art is capped at 2048 px and the card frame at 1024 for the Web build.
 
 | File | Covers |
 |---|---|
+| `BebasNeue-Regular.ttf` | **The game's text font since 2026-12-20.** Not from the artists: Bebas Neue by Dharma Type (Ryoichi Tsunekawa), tall condensed capitals (its lowercase letters are capitals too), from Google Fonts (github.com/google/fonts, `ofl/bebasneue`), under the SIL Open Font License 1.1 (`BebasNeue-OFL.txt`), so it may ship. Printable ASCII, ’ “ ” – — and …; no → (that one comes from Heros Bold, its fallback). `Bebas Neue SDF.asset` is a static SDF atlas (90 pt, 1024², every character above baked in, so it never changes in play), made by `AgentScripts/BuildGameFont.cs`; it is the TMP default font. Used for all the game's text: Mr. Love's lines, the intro's MONEY & RATINGS, the tutorial panels' captions and "Press anything to continue", the lose screen's words and buttons, the milestone screen's buttons, the pause screen's Tutorial label (and the unused `FloatingText` prefab). |
 | `Kartiv-Black.otf` | Hebrew, Latin letters, digits, `$` |
 | `Kartiv-Kerah.otf` | Hebrew, digits, `$`, punctuation. **No Latin letters**: English text in it shows missing glyphs. Probably the money font in the board reference (`400$`). |
-| `TeXGyreHeros-Regular.otf` | The same family, regular weight (also from CTAN, same licence). Used on the lose screen and for the tutorial's panel captions and "Press anything to continue" (`TeX Gyre Heros Regular SDF.asset`). |
-| `TeXGyreHeros-Bold.otf` | Not from the artists: TeX Gyre Heros, a free font of Helvetica's design (GUST e-foundry, from CTAN), under the GUST Font License, a LaTeX Project Public License variant (`TeXGyreHeros-LICENSE.txt`), so it may ship. Mr. Love's lines in the tutorial (`TeX Gyre Heros Bold SDF.asset`, black, since 2026-12-20; the cream outlined `Cupid` material of 2026-12-19 was deleted). |
+| `TeXGyreHeros-Regular.otf` | The same family, regular weight (also from CTAN, same licence). Was the lose screen's text and the tutorial's panel captions and prompt until Bebas Neue replaced it on 2026-12-20; kept (`TeX Gyre Heros Regular SDF.asset`), no longer used by any text. |
+| `TeXGyreHeros-Bold.otf` | Not from the artists: TeX Gyre Heros, a free font of Helvetica's design (GUST e-foundry, from CTAN), under the GUST Font License, a LaTeX Project Public License variant (`TeXGyreHeros-LICENSE.txt`), so it may ship. Was Mr. Love's lines until Bebas Neue replaced it on 2026-12-20; now Bebas Neue's fallback (`TeX Gyre Heros Bold SDF.asset`, dynamic), for any character Bebas lacks, such as the → in his out-of-time line. |
 | `Chewy-Regular.ttf` | Latin only. Not from the artists: a playful font from Google Fonts (Font Diner), Apache License 2.0 (`Chewy-LICENSE.txt`). Used for Cupid's lines until 2026-12-10; no longer used. |
 
 Kartiv Black is used for the money (`Kartiv-Black SDF.asset`, with the `Kartiv-Black SDF Money`
 material for the outline and shadow). Kerah is not used.
+
+The numbers stay in the artists' Almoni Tzar Light (the HUD's money pill and the lose screen's time
+and score), as the reference screens and the Art Deco titles have them; the Debug overlay keeps
+TMP's LiberationSans (developer-only). Words drawn into the art (the titles, "rating" on the
+match panel's star tile, "YOU'VE MADE ME RICH") are pictures, not text.
 
 Neither file names a licence or an author (the copyright line is blank). Confirm with the artists
 that the fonts may be shipped in a public build before they go into one.
@@ -197,4 +203,5 @@ Mr. Love's inline icons, packed by `BuildTutorial.cs`: `star` (`Effects/Star.png
 Not used: Asset 92 (a second blue diamond tile, the size of Asset 94 with slightly different
 pixels), Asset 105 and 106 (a second "=" and "+", likewise beside 90 and 91), and
 `assets_sheet.png` (all of them on one sheet).
-The page text the references write in Helvetica is live TMP text in TeX Gyre Heros.
+The page text the references write in Helvetica was live TMP text in TeX Gyre Heros; since
+2026-12-20 it is Bebas Neue, the game's text font.

@@ -16,15 +16,15 @@ using UnityEngine.UI;
 /// lines themselves are left alone (edit them on the prefab). Also makes sure the HUD pills can fade.
 /// Positions are in canvas units (1920 x 1080, from the middle), as in the artists' reference screens.
 /// Safe to re-run.
-/// Run: unity command script run --file AgentScripts/BuildTutorial.cs --entry BuildTutorial.All
+/// Run (after AgentScripts/BuildGameFont.cs): unity command script run --file AgentScripts/BuildTutorial.cs --entry BuildTutorial.All
 /// </summary>
 public static class BuildTutorial
 {
     const string TutorialPath = "Assets/Prefabs/Systems/Tutorial.prefab";
     const string ScenePath = "Assets/Scenes/Game.unity";
     const string Art = "Assets/Art/Tutorial/";
-    const string BoldPath = "Assets/Fonts/TeX Gyre Heros Bold SDF.asset";
-    const string RegularPath = "Assets/Fonts/TeX Gyre Heros Regular SDF.asset";
+    // The game's font, Bebas Neue: AgentScripts/BuildGameFont.cs makes it.
+    const string FontPath = "Assets/Fonts/Bebas Neue SDF.asset";
     const string IconsSheetPath = Art + "Line Icons.png";
     const string IconsAssetPath = Art + "Line Icons.asset";
     // The art's own black.
@@ -43,6 +43,8 @@ public static class BuildTutorial
 
     public static string All()
     {
+        if (AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath) == null)
+            return "Bebas Neue SDF is missing: run BuildGameFont.Run first";
         foreach (var (name, border) in ArtFiles)
             Import(Art + name + ".png", border);
         Import(Art + "Glyphs/Arrow Down.png", 0);
@@ -77,16 +79,20 @@ public static class BuildTutorial
     /// <summary>
     /// What Mr. Love's lines write in place of emoji, by &lt;sprite name="..."&gt;: the game's star
     /// (star), its bill (money), a down arrow (down), a pink heart (heart) and the HUD's five empty
-    /// stars (nostars), packed into one sheet as a TMP sprite asset. Each is as tall as the font's
-    /// capitals and sits on the line.
+    /// stars (nostars), packed into one sheet as a TMP sprite asset. TMP draws a sprite as tall as
+    /// the font's ascender (Bebas: 0.9 of its size, its capitals 0.7): each glyph's scale takes it to
+    /// a share of the capitals' height, centred on them, and it ends with a small gap, not a share of
+    /// its width (the five-star strip is wide).
     /// </summary>
     static TMP_SpriteAsset LineIcons()
     {
+        const float Ascender = 0.9f, Capitals = 0.7f;
+        // Name, file, height in capitals.
         var sources = new[]
         {
-            ("star", "Assets/Art/Effects/Star.png"), ("money", Art + "Dollar Bill.png"),
-            ("down", Art + "Glyphs/Arrow Down.png"), ("heart", Art + "Heart.png"),
-            ("nostars", "Assets/Art/Hud/Stars Empty.png"),
+            ("star", "Assets/Art/Effects/Star.png", 1.25f), ("money", Art + "Dollar Bill.png", 1.15f),
+            ("down", Art + "Glyphs/Arrow Down.png", 1.25f), ("heart", Art + "Heart.png", 1.25f),
+            ("nostars", "Assets/Art/Hud/Stars Empty.png", 1f),
         };
         var textures = sources.Select(source =>
         {
@@ -130,8 +136,11 @@ public static class BuildTutorial
             var r = rects[i];
             int x = Mathf.RoundToInt(r.x * sheet.width), y = Mathf.RoundToInt(r.y * sheet.height);
             int w = textures[i].width, h = textures[i].height;
-            var glyph = new TMP_SpriteGlyph((uint)i, new UnityEngine.TextCore.GlyphMetrics(w, h, 0, h * 0.92f, w * 1.04f),
-                new UnityEngine.TextCore.GlyphRect(x, y, w, h), 1f, 0);
+            float height = sources[i].Item3 * Capitals;
+            // Centred on the capitals: its top half its height above their middle.
+            float top = (Capitals / 2f + height / 2f) / height * h;
+            var glyph = new TMP_SpriteGlyph((uint)i, new UnityEngine.TextCore.GlyphMetrics(w, h, 0, top, w + h * 0.08f),
+                new UnityEngine.TextCore.GlyphRect(x, y, w, h), height / Ascender, 0);
             asset.spriteGlyphTable.Add(glyph);
             asset.spriteCharacterTable.Add(new TMP_SpriteCharacter(0xFFFE, glyph) { name = sources[i].Item1 });
         }
@@ -166,7 +175,7 @@ public static class BuildTutorial
             var intro = Page(canvas.transform, "Intro Page");
             var welcome = Art_(intro, "Title Welcome", new Vector2(40f, 100f));
             var pill = Art_(intro, "Panel Pill", new Vector2(0f, -205f));
-            var punchline = Text(Child(pill, "Punchline"), BoldPath, 44f, TextAlignmentOptions.Center);
+            var punchline = Text(Child(pill, "Punchline"), FontPath, 58f, TextAlignmentOptions.Center);
             Stretch(punchline.rectTransform, new Vector2(30f, 0f));
             punchline.spriteAsset = icons;
             Get<TextReveal>(punchline.rectTransform);
@@ -267,20 +276,23 @@ public static class BuildTutorial
             var lineSpot = Spot(dialogue, "Line Spot", new Vector2(-575f, -320f), new Vector2(1460f, 160f), new Vector2(0f, 0.5f));
 
             // Black capitals, big, as the references set him; the lines on the prefab stay as written.
+            // Bebas is tall and narrow: at 62 its capitals stand 43 high, its rows a little closer
+            // than the font's own spacing.
             var line = Child(dialogue, "Line");
-            var lineText = Text(line, BoldPath, 44f, TextAlignmentOptions.MidlineLeft);
+            var lineText = Text(line, FontPath, 62f, TextAlignmentOptions.MidlineLeft);
             lineText.fontStyle = FontStyles.UpperCase;
             lineText.spriteAsset = icons;
             lineText.enableAutoSizing = true;
-            lineText.fontSizeMin = 32;
-            lineText.fontSizeMax = 44;
+            lineText.fontSizeMin = 44;
+            lineText.fontSizeMax = 62;
+            lineText.lineSpacing = -15f;
             Get<TextReveal>(line);
             line.SetAsLastSibling();
 
             // "Press anything to continue": small, under his lines (TutorialView puts it there).
             var more = Child(dialogue, "Continue");
             more.sizeDelta = new Vector2(700f, 40f);
-            var moreText = Text(more, RegularPath, 24f, TextAlignmentOptions.TopLeft);
+            var moreText = Text(more, FontPath, 28f, TextAlignmentOptions.TopLeft);
             moreText.text = "Press anything to continue";
             moreText.color = new Color(Ink.r, Ink.g, Ink.b, 0.8f);
             // Its letters hop in, then a small hop runs through them every couple of seconds while it waits.
@@ -403,12 +415,12 @@ public static class BuildTutorial
         return fill;
     }
 
-    /// <summary>A caption on a panel: black TeX Gyre Heros Regular.</summary>
+    /// <summary>A caption on a panel: black Bebas Neue.</summary>
     static RectTransform Caption(RectTransform parent, string name, string text, Vector2 position)
     {
         var rect = Child(parent, name);
         Place(rect, position, new Vector2(700f, 44f));
-        var caption = Text(rect, RegularPath, 30f, TextAlignmentOptions.Center);
+        var caption = Text(rect, FontPath, 34f, TextAlignmentOptions.Center);
         caption.text = text;
         caption.textWrappingMode = TextWrappingModes.NoWrap;
         return rect;
@@ -447,7 +459,7 @@ public static class BuildTutorial
         return burst;
     }
 
-    /// <summary>Black TeX Gyre Heros, plain (the font's own material: no outline, no shadow).</summary>
+    /// <summary>Black text in the given font, plain (the font's own material: no outline, no shadow).</summary>
     static TextMeshProUGUI Text(RectTransform rect, string fontPath, float size, TextAlignmentOptions alignment)
     {
         var text = Get<TextMeshProUGUI>(rect);
