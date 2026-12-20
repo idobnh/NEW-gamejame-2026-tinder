@@ -225,14 +225,24 @@ namespace Jam.Core
             }
         }
 
-        // Boards. Each card is one trait; the pair's relation is fixed, the traits random.
+        // Boards. Each card is one trait. The lessons' pairs are the very examples their pages draw, so
+        // the cards on show look like the tiles beside them.
+
+        /// <summary>The perfect board's pair, both this: blue, one diamond (the MATCH page's two tiles).</summary>
+        public static readonly Trait PerfectExample = new Trait(Shape.Triangle, TraitColor.First);
+
+        /// <summary>The partial board's pair: pink diamond and pink circle (the PARTIAL MATCH page's "same color" row).</summary>
+        public static readonly Trait[] PartialExample =
+        {
+            new Trait(Shape.Triangle, TraitColor.Third),
+            new Trait(Shape.Circle, TraitColor.Third),
+        };
 
         void DealPerfect()
         {
             Current = Board.Perfect;
-            var trait = random.Pick(Trait.All);
-            state.SpawnUser(new[] { trait });
-            state.SpawnUser(new[] { trait });
+            state.SpawnUser(new[] { PerfectExample });
+            state.SpawnUser(new[] { PerfectExample });
         }
 
         /// <summary>
@@ -246,24 +256,13 @@ namespace Jam.Core
             state.SpawnUser(new[] { random.Pick(Trait.All) }, config.tutorialOutOfTimeSeconds);
         }
 
-        /// <summary>A pair of the same colour and different shapes, at full patience that doesn't drain.</summary>
+        /// <summary>The page's same-colour pair, in its order, at full patience that doesn't drain.</summary>
         void DealPartial()
         {
             Current = Board.Partial;
             state.PatienceDrains = false;
-            var first = random.Pick(Trait.All);
-            var second = Other(trait => trait.Color == first.Color && trait.Shape != first.Shape);
-            state.SpawnUser(new[] { first });
-            state.SpawnUser(new[] { second });
-        }
-
-        Trait Other(Predicate<Trait> fits)
-        {
-            var options = new List<Trait>();
-            foreach (var trait in Trait.All)
-                if (fits(trait))
-                    options.Add(trait);
-            return random.Pick(options);
+            foreach (var trait in PartialExample)
+                state.SpawnUser(new[] { trait });
         }
 
         void ClearBoard()

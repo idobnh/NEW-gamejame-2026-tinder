@@ -483,7 +483,9 @@ the introduction to the shift (measured 2026-12-20).
   writes his first line; on the press, the punchline pops into its pill with a hop (the
   perfect-match sound) and both HUD counters fade in, since the punchline names them. The next
   press deals the first board.
-- **Perfect match (gain a star):** two identical cards, side by side in the middle of the table
+- **Perfect match (gain a star):** two identical cards, always **blue with one diamond**, the very
+  example the MATCH page draws (`Tutorial.PerfectExample`; random cards beside the blue tiles
+  confused players), side by side in the middle of the table
   (`BoardView` → Ladder Spacing), bars still. The rating starts where a run starts (60, three
   stars), never above one perfect match below full, so the star shows as a gain. On the match time
   freezes, the cards glide to the right (tilted a little), the page builds on the left, the
@@ -499,7 +501,8 @@ the introduction to the shift (measured 2026-12-20).
   five empty stars **= FIRED!** (the lose screen's own art), with the lose sound and a shake from
   him, so the player knows a rating at zero ends the run (asked for by the user, 2026-12-20;
   `TutorialView` → Fired Row). On the press a star breaks off the counter.
-- **Partial match (make money):** two cards of one colour with different shapes, full bars. On the
+- **Partial match (make money):** a **pink diamond** and a **pink circle**, in that order, the page's
+  "same color" row (`Tutorial.PartialExample`), full bars. On the
   match the page shows both ways to a partial match (same colour, or same shape) and the outcome's
   bill; the press flies the bill into the money counter (25$) and goes straight on, in the same
   freeze with the same two cards, to the patience page. This page is roomier than the reference

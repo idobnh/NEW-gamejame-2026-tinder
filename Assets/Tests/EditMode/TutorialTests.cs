@@ -156,6 +156,9 @@ namespace Jam.Core.Tests
         {
             Assert.That(tutorial.AwaitsMatch, Is.True);
             Assert.That(state.Users.All(user => user.Traits.Count == 1));
+            Assert.That(state.Users.Select(user => user.Traits[0]),
+                Is.EqualTo(new[] { new Trait(Shape.Triangle, TraitColor.First), new Trait(Shape.Triangle, TraitColor.First) }),
+                "two blue diamonds, as the MATCH page draws them");
             Assert.That(state.Reputation, Is.LessThan(state.MaxReputation), "room for the perfect match to raise it");
 
             Play(60f);
@@ -215,6 +218,9 @@ namespace Jam.Core.Tests
             Assert.That(tutorial.AwaitsMatch, Is.True);
             var (a, b) = (state.Users[0], state.Users[1]);
             Assert.That(SameColour(a, b) && !SameShape(a, b), Is.True);
+            Assert.That(new[] { a.Traits[0], b.Traits[0] },
+                Is.EqualTo(new[] { new Trait(Shape.Triangle, TraitColor.Third), new Trait(Shape.Circle, TraitColor.Third) }),
+                "a pink diamond and a pink circle, as the page's \"same color\" row");
             Play(5f);
             Assert.That(a.Patience01, Is.EqualTo(1f), "nothing drains");
 
@@ -315,6 +321,7 @@ namespace Jam.Core.Tests
 
                 var (a, b) = (run.Users[0], run.Users[1]);
                 Assert.That(SameColour(a, b) && SameShape(a, b), Is.True, $"seed {seed}: perfect");
+                Assert.That(a.Traits[0], Is.EqualTo(Tutorial.PerfectExample), $"seed {seed}: the page's example");
                 run.TryMatch(a, b);
                 tutorialRun.Tick(0.1f);
                 tutorialRun.Dismiss();
@@ -340,6 +347,7 @@ namespace Jam.Core.Tests
                 Assert.That(tutorialRun.Current, Is.EqualTo(Tutorial.Board.Partial), $"seed {seed}");
                 (a, b) = (run.Users[0], run.Users[1]);
                 Assert.That(SameColour(a, b) && !SameShape(a, b), Is.True, $"seed {seed}: same colour, another shape");
+                Assert.That(new[] { a.Traits[0], b.Traits[0] }, Is.EqualTo(Tutorial.PartialExample), $"seed {seed}: the page's example");
                 Assert.That(run.Preview(a, b), Is.EqualTo(MatchResult.Partial), $"seed {seed}");
             }
         }
