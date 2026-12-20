@@ -3,6 +3,16 @@
 Short notes on changes players will notice, newest first. The full reasoning and the settings are
 in [`DESIGN-DECISIONS.md`](DESIGN-DECISIONS.md).
 
+## 2026-12-20: Mr. Love's tutorial, first round of fixes
+
+- **Mr. Love speaks up:** his lines are in big black capitals, as a block beside him, and he is
+  bigger too, as in the artists' pages.
+- **A star won or lost shows once:** the tutorial's own star (or bill) flies to the counter as you
+  go on; the match's usual popup no longer follows it.
+- **The patience page races the three bars:** green, orange and red drain together, so you see the
+  red run out first and the orange next.
+- **The partial-match page has more room** around its rows, signs and tiles.
+
 ## 2026-12-20: Mr. Love's tutorial
 
 - **A new, shorter tutorial with the artists' new pages.** Mr. Love (the frog Cupid) welcomes you:

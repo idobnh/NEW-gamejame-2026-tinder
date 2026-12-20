@@ -498,18 +498,31 @@ the introduction to the shift (measured 2026-12-20).
 - **Partial match (make money):** two cards of one colour with different shapes, full bars. On the
   match the page shows both ways to a partial match (same colour, or same shape) and the outcome's
   bill; the press flies the bill into the money counter (25$) and goes straight on, in the same
-  freeze with the same two cards, to the patience page.
-- **Patience (the colours):** the pair's bars drop from green to orange with a flash (the level one
-  partial match leaves, `midPatienceAfterPartialMatches`) as the panel's orange bar lights up and
-  swells (the others stay faint). The press starts the shift; the pair chats and logs off as in the
+  freeze with the same two cards, to the patience page. This page is roomier than the reference
+  (the team found it crammed, 2026-12-20): a smaller title, a wider panel, tiles at 85% further
+  apart, and the cards further right.
+- **Patience (the colours):** the panel's green, orange and red bars drain **together**, each at
+  its level's own rate (`GameConfig` → high / mid / low Patience Drain, 1 / 1.25 / 1.5), so red runs
+  out first, then orange, then green (3 s, `TutorialView` → Patience Drain Seconds); they stay empty
+  a moment, fill again and go round until the press. Meanwhile the pair's bars drop from green to
+  orange with a flash (the level one partial match leaves, `midPatienceAfterPartialMatches`) as the
+  panel's orange bar swells once. The press starts the shift; the pair chats and logs off as in the
   game.
 - **The look:** the page is the artists' (Drive "tutorial" folder, 2026-12-20): the title art at the
   top centre, a white panel on the left with the rule drawn in tiles and signs, black TeX Gyre Heros
   (Regular for the panel's words), the real cards on the right. No dimmer: every card but the ones
-  on show is hidden for the moment. Mr. Love stands small at the bottom left with his lines beside
-  him in TeX Gyre Heros Bold (the script's emoji become the game's own star, bill, the down arrow
-  glyph and a pink heart), written letter by letter with the Hop effect (`TextReveal`), a pause
-  between the two lines. The HUD counter the moment isn't about dims.
+  on show is hidden for the moment. Mr. Love stands at the bottom left (210 high) with his lines as
+  a block beside him, its middle level with his: black TeX Gyre Heros Bold in **capitals** (TMP's
+  uppercase style, so the lines on the prefab stay in sentence case), 44 (down to 32 if a line is too
+  long), as the references set him; in the introduction they're centred under WELCOME in two
+  balanced rows. The script's emoji become the game's own star, bill, the down arrow glyph and a
+  pink heart. Letter by letter with the Hop effect (`TextReveal`), a pause between the two lines.
+  The HUD counter the moment isn't about dims. (A cream text with a plum outline, as Cupid's ladder
+  had it, was tried on 2026-12-20; the user chose black, like the references and the titles.)
+- **One star, one bill:** in the lessons the match's own reward popup (`CardEffects`, the +★, +$
+  or −★ that flies to its counter in a run) is left out, so the gain or loss shows once: the
+  tutorial's own flight (or the star breaking off) as the player presses on. In free play the
+  popups are back.
 - **Moving on:** once the page and both lines are there and 0.6 s more has passed, a small "Press
   anything to continue" fades in under his lines (under the pill in the introduction), a little hop
   running through its letters every 1.8 s. Any key, mouse button or touch moves on; a press while

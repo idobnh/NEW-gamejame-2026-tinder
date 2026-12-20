@@ -47,15 +47,18 @@ namespace Jam.Core
         public float SpawnInterval => SpawnSchedule.Interval(config, Elapsed, users.Count);
 
         /// <summary>Seconds of patience this user loses per second of play.</summary>
-        public float DrainSpeed(User user)
+        public float DrainSpeed(User user) => DrainSpeed(user.PatienceLevel);
+
+        /// <summary>Seconds of patience a user at this level loses per second of play.</summary>
+        public float DrainSpeed(PatienceLevel level)
         {
-            var level = user.PatienceLevel switch
+            var rate = level switch
             {
                 PatienceLevel.Low => config.lowPatienceDrain,
                 PatienceLevel.Mid => config.midPatienceDrain,
                 _ => config.highPatienceDrain,
             };
-            return config.patienceDrainSpeed * level;
+            return config.patienceDrainSpeed * rate;
         }
 
         public bool IsPaused { get; private set; }

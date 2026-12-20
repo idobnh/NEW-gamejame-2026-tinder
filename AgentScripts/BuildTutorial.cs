@@ -162,7 +162,7 @@ public static class BuildTutorial
             // Pages, under Mr. Love so he stands in front of a panel's corner.
             var intro = Page(canvas.transform, "Intro Page");
             var welcome = Art_(intro, "Title Welcome", new Vector2(40f, 100f));
-            var pill = Art_(intro, "Panel Pill", new Vector2(0f, -175f));
+            var pill = Art_(intro, "Panel Pill", new Vector2(0f, -205f));
             var punchline = Text(Child(pill, "Punchline"), BoldPath, 44f, TextAlignmentOptions.Center);
             Stretch(punchline.rectTransform, new Vector2(30f, 0f));
             punchline.spriteAsset = icons;
@@ -192,41 +192,40 @@ public static class BuildTutorial
             var outOfTime = Page(canvas.transform, "Out Of Time Page");
             var outTitle = Art_(outOfTime, "Title Out Of Time", new Vector2(0f, 240f));
             var small = Art_(outOfTime, "Panel Small", new Vector2(-125f, -26f));
-            var track = Bar(small, "Bar", new Vector2(-70f, -18f), Track);
-            var fill = Bar(track.rectTransform, "Fill", Vector2.zero, bars[0]);
-            fill.type = Image.Type.Filled;
-            fill.fillMethod = Image.FillMethod.Horizontal;
-            fill.fillOrigin = (int)Image.OriginHorizontal.Left;
-            fill.fillAmount = 1f;
+            var fill = DrainingBar(small, "Bar", new Vector2(-70f, -18f), bars[0]);
             SetPage(so, "outOfTimePage", outOfTime, outTitle, small,
                 Caption(small, "Caption", "patience", new Vector2(0f, 38f)),
-                track.rectTransform);
+                (RectTransform)fill.transform.parent);
             so.FindProperty("drainFill").objectReferenceValue = fill;
             SetArray(so.FindProperty("drainOutcome"),
                 Art_(small, "Sign Equals", new Vector2(84f, -18f)),
                 Art_(small, "Tile Star Lost", new Vector2(155f, -18f)));
 
             // PARTIAL MATCH: same color (pink ◆ + pink ● = money), or, same shape (blue ▮ + yellow ▮ = money).
+            // Roomier than the reference: a smaller title, a wider panel, and smaller tiles further apart.
             var partial = Page(canvas.transform, "Partial Page");
-            var partialTitle = Art_(partial, "Title Partial Match", new Vector2(0f, 295f));
-            var tall = Art_(partial, "Panel Tall", new Vector2(-255f, -2f));
-            var money = Art_(tall, "Tile Money", new Vector2(186f, 95f), "Money A");
-            var or = Art_(tall, "Or Divider", new Vector2(0f, 2f));
+            var partialTitle = Art_(partial, "Title Partial Match", new Vector2(0f, 318f), scale: 0.85f);
+            var tall = Art_(partial, "Panel Tall", new Vector2(-300f, 5f));
+            tall.sizeDelta = new Vector2(940f, 430f);
+            const float tile = 0.85f, top = 92f, bottom = -92f;
+            float[] x = { -258f, -133f, -8f, 117f, 250f };
+            var money = Art_(tall, "Tile Money", new Vector2(x[4], top), "Money A", tile);
+            var or = Art_(tall, "Or Divider", new Vector2(0f, 0f));
             var orText = Caption(or, "Or", "or", Vector2.zero);
             SetPage(so, "partialPage", partial, partialTitle, tall,
-                Caption(tall, "Same Color", "same color", new Vector2(0f, 187f)),
-                Art_(tall, "Tile Pink Diamond", new Vector2(-198f, 95f)),
-                Art_(tall, "Sign Plus", new Vector2(-100f, 95f), "Plus A"),
-                Art_(tall, "Tile Pink Circle", new Vector2(-1f, 95f)),
-                Art_(tall, "Sign Equals", new Vector2(85f, 95f), "Equals A"),
+                Caption(tall, "Same Color", "same color", new Vector2(0f, 172f)),
+                Art_(tall, "Tile Pink Diamond", new Vector2(x[0], top), null, tile),
+                Art_(tall, "Sign Plus", new Vector2(x[1], top), "Plus A", tile),
+                Art_(tall, "Tile Pink Circle", new Vector2(x[2], top), null, tile),
+                Art_(tall, "Sign Equals", new Vector2(x[3], top), "Equals A", tile),
                 money,
                 or,
-                Art_(tall, "Tile Blue Bar", new Vector2(-198f, -92f)),
-                Art_(tall, "Sign Plus", new Vector2(-100f, -92f), "Plus B"),
-                Art_(tall, "Tile Yellow Bar", new Vector2(-1f, -92f)),
-                Art_(tall, "Sign Equals", new Vector2(85f, -92f), "Equals B"),
-                Art_(tall, "Tile Money", new Vector2(186f, -92f), "Money B"),
-                Caption(tall, "Same Shape", "same shape", new Vector2(0f, -179f)));
+                Art_(tall, "Tile Blue Bar", new Vector2(x[0], bottom), null, tile),
+                Art_(tall, "Sign Plus", new Vector2(x[1], bottom), "Plus B", tile),
+                Art_(tall, "Tile Yellow Bar", new Vector2(x[2], bottom), null, tile),
+                Art_(tall, "Sign Equals", new Vector2(x[3], bottom), "Equals B", tile),
+                Art_(tall, "Tile Money", new Vector2(x[4], bottom), "Money B", tile),
+                Caption(tall, "Same Shape", "same shape", new Vector2(0f, -172f)));
             // "or" sits in the divider's gap, on the panel's white.
             orText.sizeDelta = new Vector2(60f, 40f);
             so.FindProperty("moneyFrom").objectReferenceValue = money;
@@ -235,15 +234,16 @@ public static class BuildTutorial
             var patience = Page(canvas.transform, "Patience Page");
             var patienceTitle = Art_(patience, "Title Patience", new Vector2(0f, 225f));
             var medium = Art_(patience, "Panel Medium", new Vector2(-160f, -38f));
+            // Each a grey track with its colour's fill: the fills drain together, each at its level's rate.
             var rows = new[]
             {
-                Bar(medium, "Green", new Vector2(0f, 33f), bars[0]),
-                Bar(medium, "Orange", new Vector2(0f, -25f), bars[1]),
-                Bar(medium, "Red", new Vector2(0f, -84f), bars[2]),
+                DrainingBar(medium, "Green", new Vector2(0f, 33f), bars[0]),
+                DrainingBar(medium, "Orange", new Vector2(0f, -25f), bars[1]),
+                DrainingBar(medium, "Red", new Vector2(0f, -84f), bars[2]),
             };
             SetPage(so, "patiencePage", patience, patienceTitle, medium,
                 Caption(medium, "Caption", "patience", new Vector2(0f, 92f)),
-                rows[0].rectTransform, rows[1].rectTransform, rows[2].rectTransform);
+                (RectTransform)rows[0].transform.parent, (RectTransform)rows[1].transform.parent, (RectTransform)rows[2].transform.parent);
             SetArray(so.FindProperty("patienceRows"), rows);
 
             // Mr. Love and his lines, over the pages.
@@ -255,18 +255,21 @@ public static class BuildTutorial
             dialogue.SetAsLastSibling();
             var cupid = (RectTransform)dialogue.Find("Cupid");
             var cupidSize = cupid.GetComponent<Image>().sprite.rect.size;
-            // Big beside WELCOME; small at the bottom left everywhere else.
+            // Big beside WELCOME; at the bottom left everywhere else, as in the references.
             var cupidIntro = Spot(dialogue, "Cupid Intro Spot", new Vector2(-409f, 145f), cupidSize * (258f / cupidSize.y), new Vector2(0.5f, 0.5f));
-            var cupidSpot = Spot(dialogue, "Cupid Spot", new Vector2(-740f, -318f), cupidSize * (166f / cupidSize.y), new Vector2(0.5f, 0.5f));
-            // His line: centred under WELCOME, written downwards; beside him, from his right.
-            var lineIntro = Spot(dialogue, "Line Intro Spot", new Vector2(0f, 20f), new Vector2(1250f, 140f), new Vector2(0.5f, 1f));
-            var lineSpot = Spot(dialogue, "Line Spot", new Vector2(-605f, -318f), new Vector2(1180f, 150f), new Vector2(0f, 0.5f));
+            var cupidSpot = Spot(dialogue, "Cupid Spot", new Vector2(-735f, -320f), cupidSize * (210f / cupidSize.y), new Vector2(0.5f, 0.5f));
+            // His lines: centred under WELCOME, written downwards; beside him, a block from his right,
+            // its middle level with his.
+            var lineIntro = Spot(dialogue, "Line Intro Spot", new Vector2(0f, 15f), new Vector2(1300f, 150f), new Vector2(0.5f, 1f));
+            var lineSpot = Spot(dialogue, "Line Spot", new Vector2(-575f, -320f), new Vector2(1460f, 160f), new Vector2(0f, 0.5f));
 
+            // Black capitals, big, as the references set him; the lines on the prefab stay as written.
             var line = Child(dialogue, "Line");
             var lineText = Text(line, BoldPath, 44f, TextAlignmentOptions.MidlineLeft);
+            lineText.fontStyle = FontStyles.UpperCase;
             lineText.spriteAsset = icons;
             lineText.enableAutoSizing = true;
-            lineText.fontSizeMin = 28;
+            lineText.fontSizeMin = 32;
             lineText.fontSizeMax = 44;
             Get<TextReveal>(line);
             line.SetAsLastSibling();
@@ -274,7 +277,7 @@ public static class BuildTutorial
             // "Press anything to continue": small, under his lines (TutorialView puts it there).
             var more = Child(dialogue, "Continue");
             more.sizeDelta = new Vector2(700f, 40f);
-            var moreText = Text(more, RegularPath, 26f, TextAlignmentOptions.TopLeft);
+            var moreText = Text(more, RegularPath, 24f, TextAlignmentOptions.TopLeft);
             moreText.text = "Press anything to continue";
             moreText.color = new Color(Ink.r, Ink.g, Ink.b, 0.8f);
             // Its letters hop in, then a small hop runs through them every couple of seconds while it waits.
@@ -308,11 +311,13 @@ public static class BuildTutorial
             so.FindProperty("moneyIcon").objectReferenceValue = Sprite(Art + "Dollar Bill.png");
             so.FindProperty("flash").objectReferenceValue = canvas.transform.Find("Freeze Flash").GetComponent<Image>();
             // The cards on show: right of the panels, about as big as in the references.
-            so.FindProperty("showAt").vector2Value = new Vector2(0.76f, 0.47f);
+            so.FindProperty("showAt").vector2Value = new Vector2(0.785f, 0.47f);
             so.FindProperty("showHeight").floatValue = 0.29f;
             so.FindProperty("showGap").floatValue = 0.05f;
             so.FindProperty("showWidth").floatValue = 0.36f;
             so.FindProperty("showTilt").floatValue = 6f;
+            // The prompt close under his block of lines.
+            so.FindProperty("continueGap").floatValue = 14f;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             // The drag hint: almost at once on the first board, after a while on the partial one.
@@ -362,15 +367,15 @@ public static class BuildTutorial
             array.GetArrayElementAtIndex(i).objectReferenceValue = items[i];
     }
 
-    /// <summary>A piece of the artists' art at its own size (half its pixels), its middle here.</summary>
-    static RectTransform Art_(RectTransform parent, string art, Vector2 position, string name = null)
+    /// <summary>A piece of the artists' art at its own size (half its pixels) times scale, its middle here.</summary>
+    static RectTransform Art_(RectTransform parent, string art, Vector2 position, string name = null, float scale = 1f)
     {
         var rect = Child(parent, name ?? art);
         var image = Get<Image>(rect);
         image.sprite = ArtSprite(art);
         image.type = image.sprite.border != Vector4.zero ? Image.Type.Sliced : Image.Type.Simple;
         image.raycastTarget = false;
-        Place(rect, position, image.sprite.rect.size * 0.5f);
+        Place(rect, position, image.sprite.rect.size * (0.5f * scale));
         return rect;
     }
 
@@ -381,6 +386,18 @@ public static class BuildTutorial
         var image = rect.GetComponent<Image>();
         image.color = colour;
         return image;
+    }
+
+    /// <summary>A patience bar that can drain: a grey track and, in it, the colour's fill (returned), full.</summary>
+    static Image DrainingBar(RectTransform parent, string name, Vector2 position, Color colour)
+    {
+        var track = Bar(parent, name, position, Track);
+        var fill = Bar(track.rectTransform, "Fill", Vector2.zero, colour);
+        fill.type = Image.Type.Filled;
+        fill.fillMethod = Image.FillMethod.Horizontal;
+        fill.fillOrigin = (int)Image.OriginHorizontal.Left;
+        fill.fillAmount = 1f;
+        return fill;
     }
 
     /// <summary>A caption on a panel: black TeX Gyre Heros Regular.</summary>

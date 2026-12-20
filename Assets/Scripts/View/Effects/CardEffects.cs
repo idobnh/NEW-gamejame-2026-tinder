@@ -128,6 +128,8 @@ namespace Jam.View
         private void OnMatched(MatchOutcome outcome, CardView a, CardView b)
         {
             TrackRun();
+            // In a tutorial lesson the tutorial flies the star or bill in itself, as the player goes on.
+            bool reward = !InTutorialLesson;
             switch (outcome.Result)
             {
                 case MatchResult.Perfect:
@@ -135,13 +137,13 @@ namespace Jam.View
                     pairedExits.Add(a);
                     pairedExits.Add(b);
                     var middle = (a.transform.position + b.transform.position) * 0.5f;
-                    SlideAndVanish(a, middle, star: true);
+                    SlideAndVanish(a, middle, star: reward);
                     SlideAndVanish(b, middle, star: false);
                     break;
                 case MatchResult.Partial:
                     Bounce(a);
                     Bounce(b);
-                    Pop(moneyGainPrefab, (a.transform.position + b.transform.position) * 0.5f + popupOffset);
+                    if (reward) Pop(moneyGainPrefab, (a.transform.position + b.transform.position) * 0.5f + popupOffset);
                     if (a.IsLocked) chats.Add(new Chat(a, b));
                     break;
                 case MatchResult.Bad:
@@ -180,7 +182,21 @@ namespace Jam.View
                 heldChurns.Add(card);
                 return;
             }
-            Churn(card);
+            Churn(card, starLost: true);
+        }
+
+        /// <summary>
+        /// A tutorial lesson's board (perfect, out of time, partial): the tutorial shows the star or bill
+        /// itself, so the match's own popup would be a second one.
+        /// </summary>
+        private static bool InTutorialLesson
+        {
+            get
+            {
+                var tutorial = GameManager.Instance != null ? GameManager.Instance.Tutorial : null;
+                return tutorial != null && tutorial.Current is Tutorial.Board.Perfect or Tutorial.Board.OutOfTime
+                    or Tutorial.Board.Partial;
+            }
         }
 
         /// <summary>The walk-outs the tutorial held leave once it no longer holds (or is about to hold) the run.</summary>
@@ -189,15 +205,16 @@ namespace Jam.View
             if (heldChurns.Count == 0) return;
             var tutorial = GameManager.Instance != null ? GameManager.Instance.Tutorial : null;
             if (tutorial != null && tutorial.IsShowingOrQueued) return;
+            // The tutorial broke the star off the counter already.
             foreach (var card in heldChurns)
-                if (card != null) Churn(card);
+                if (card != null) Churn(card, starLost: false);
             heldChurns.Clear();
         }
 
-        /// <summary>A −star pops up and the card greys out and shrinks away.</summary>
-        private void Churn(CardView card)
+        /// <summary>A −star pops up (unless the tutorial showed it) and the card greys out and shrinks away.</summary>
+        private void Churn(CardView card, bool starLost)
         {
-            Pop(starLossPrefab, card.transform.position + popupOffset);
+            if (starLost) Pop(starLossPrefab, card.transform.position + popupOffset);
             var tint = new CardTint(card);
             tweener.Add(card, Tweener.Channel.Colour, greySeconds, t => tint.Apply(1f, churnGrey, Ease.OutQuad(t)));
             var startScale = card.transform.localScale;

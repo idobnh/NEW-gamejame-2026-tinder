@@ -28,8 +28,8 @@ namespace Jam.View
     /// a lost star pop in; the drain loops until the press, when a star breaks off the counter.</item>
     /// <item>Partial match: PARTIAL MATCH; the bill flies into the money counter on the press, and the
     /// same freeze goes on to the patience page.</item>
-    /// <item>Patience: PATIENCE; the pair's bars drop from green to orange as the orange bar of the
-    /// panel's three lights up.</item>
+    /// <item>Patience: PATIENCE; the panel's green, orange and red bars drain together, red fastest, and
+    /// the pair's bars drop from green to orange as the orange one swells.</item>
     /// </list>
     /// Mr. Love's lines are on this component (the prefab), with the game's star, bill, down arrow and
     /// heart written in by sprite tags. In play, the first time the stars are nearly gone, the stars
@@ -136,18 +136,20 @@ namespace Jam.View
         [Tooltip("\"=\" and the lost star: they pop in the first time the bar is empty.")]
         [SerializeField] private RectTransform[] drainOutcome;
         [SerializeField, Min(0.01f)] private float drainSeconds = 1.5f;
-        [Tooltip("Seconds the bar stays empty, then takes to fill again, each time round.")]
+        [Tooltip("Seconds the bar (on the patience page, the bars) stays empty, then takes to fill again, each time round.")]
         [SerializeField, Min(0)] private float drainHoldSeconds = 1f;
         [SerializeField, Min(0.01f)] private float drainRefillSeconds = 0.4f;
 
         [Header("Patience")]
-        [Tooltip("The panel's three bars, green, orange and red: the orange one lights up as the cards' bars turn orange.")]
+        [Tooltip("The fills of the panel's three bars, green, orange and red: they drain together, each at its " +
+                 "level's rate (GameConfig), so red runs out first and green last, and fill again, until the press.")]
         [SerializeField] private Image[] patienceRows;
+        [Tooltip("Seconds the green bar takes to run out; orange and red take less, by their drain rates.")]
+        [SerializeField, Min(0.1f)] private float patienceDrainSeconds = 3f;
         [Tooltip("Seconds after the page is built that the cards' bars drop to orange, and how long the drop's flash takes.")]
         [SerializeField, Min(0)] private float levelDropAfter = 0.5f;
         [SerializeField, Min(0.01f)] private float levelDropSeconds = 0.45f;
-        [Tooltip("How see-through the bars that aren't lit become, and how much the lit one grows.")]
-        [SerializeField, Range(0, 1)] private float unlitAlpha = 0.3f;
+        [Tooltip("How much the panel's orange bar swells, once, as the cards' bars turn orange.")]
         [SerializeField] private float litScale = 1.15f;
 
         [Header("Star and bill")]
@@ -177,7 +179,7 @@ namespace Jam.View
         [SerializeField, Min(0)] private float continueDelay = 0.6f;
         [Tooltip("\"Press anything to continue\": fades in once a press moves on, this far under the lines (or the punchline).")]
         [SerializeField] private TMP_Text continueText;
-        [SerializeField] private float continueGap = 22f;
+        [SerializeField] private float continueGap = 14f;
         [SerializeField, Min(0.01f)] private float continueFadeSeconds = 0.4f;
 
         [Header("Mr. Love")]
@@ -261,6 +263,7 @@ namespace Jam.View
         private float drainFrom, drainOutcomeAt;
         // Patience: when the cards' bars drop to orange.
         private float levelDropAt = float.PositiveInfinity;
+        private float patienceFrom = float.PositiveInfinity;
         private float reactFrom;
         private float? heldReputation;
         private double? heldMoney;
@@ -454,6 +457,7 @@ namespace Jam.View
             punchlineAt = float.PositiveInfinity;
             levelDropAt = float.PositiveInfinity;
             drainOutcomeAt = float.PositiveInfinity;
+            patienceFrom = float.PositiveInfinity;
 
             foreach (var each in Pages)
                 if (each?.root != null) each.root.gameObject.SetActive(false);
@@ -465,7 +469,7 @@ namespace Jam.View
                 foreach (var piece in page.pieces) Pop(piece, -1f);
             }
             foreach (var piece in Extras) Pop(piece, -1f);
-            SetLit(-1);
+            SetPatienceBars(float.NegativeInfinity);
 
             float built = pageDelay + Mathf.Max(0, PieceCount - 1) * pieceStep + popSeconds;
             readyAt = momentFrom + built;
@@ -478,6 +482,8 @@ namespace Jam.View
                     readyAt = drainOutcomeAt + pieceStep + popSeconds;
                     break;
                 case TutorialMoment.Patience:
+                    // The bars start draining as soon as the last one has popped in.
+                    patienceFrom = momentFrom + pageDelay + (PieceCount - 1) * pieceStep + popSeconds * 0.5f;
                     levelDropAt = readyAt + levelDropAfter;
                     readyAt = levelDropAt + levelDropSeconds;
                     break;
@@ -556,7 +562,7 @@ namespace Jam.View
                     DrainOutcome(t);
                     break;
                 case TutorialMoment.Patience:
-                    LightTheOrangeBar(t);
+                    SetPatienceBars(t);
                     break;
             }
             PlayOutcomeSound(m);
@@ -660,29 +666,40 @@ namespace Jam.View
             if (lastPhaseTime < drainOutcomeAt && t >= drainOutcomeAt) reactFrom = t;
         }
 
-        /// <summary>Patience: as the cards' bars drop to orange, the panel's orange bar lights up and the others fade.</summary>
-        private void LightTheOrangeBar(float t)
-        {
-            if (t < levelDropAt) return;
-            float k = Mathf.Clamp01((t - levelDropAt) / levelDropSeconds);
-            SetLit(1, Ease.OutBack(k));
-        }
-
-        /// <summary>Lights one of the patience bars (green 0, orange 1, red 2) at k of the way; -1 lights them all as they are.</summary>
-        private void SetLit(int lit, float k = 1f)
+        /// <summary>
+        /// Patience, t seconds in: the panel's three bars drain together, each at its level's own rate,
+        /// so red runs out first, then orange, then green; they stay empty a moment and fill again. As the
+        /// cards' bars turn orange, the orange bar swells once.
+        /// </summary>
+        private void SetPatienceBars(float t)
         {
             if (patienceRows == null) return;
+            var state = manager != null ? manager.State : null;
+            float green = state != null ? Mathf.Max(state.DrainSpeed(PatienceLevel.High), 1e-4f) : 1f;
             for (int i = 0; i < patienceRows.Length; i++)
             {
-                var row = patienceRows[i];
-                if (row == null) continue;
-                bool isLit = lit < 0 || i == lit;
-                var colour = row.color;
-                colour.a = isLit ? 1f : Mathf.Lerp(1f, unlitAlpha, Mathf.Clamp01(k));
-                row.color = colour;
-                var home = pieceScales.TryGetValue(row.rectTransform, out var scale) ? scale : Vector3.one;
-                if (lit >= 0 && i == lit) row.rectTransform.localScale = home * Mathf.LerpUnclamped(1f, litScale, k);
+                if (patienceRows[i] == null) continue;
+                var level = i == 0 ? PatienceLevel.High : i == 1 ? PatienceLevel.Mid : PatienceLevel.Low;
+                float rate = state != null ? state.DrainSpeed(level) / green : 1f + 0.25f * i;
+                patienceRows[i].fillAmount = PatienceFraction(t, rate);
             }
+
+            if (patienceRows.Length < 2 || patienceRows[1] == null || t < levelDropAt) return;
+            var track = (RectTransform)patienceRows[1].rectTransform.parent;
+            var home = pieceScales.TryGetValue(track, out var scale) ? scale : Vector3.one;
+            float k = Mathf.Clamp01((t - levelDropAt) / levelDropSeconds);
+            track.localScale = home * (1f + (litScale - 1f) * Mathf.Sin(Mathf.PI * k));
+        }
+
+        /// <summary>How full a patience-page bar is, t seconds in, draining rate times as fast as the green one.</summary>
+        private float PatienceFraction(float t, float rate)
+        {
+            float d = t - patienceFrom;
+            if (d < 0f) return 1f;
+            d %= patienceDrainSeconds + drainHoldSeconds + drainRefillSeconds;
+            if (d < patienceDrainSeconds) return Mathf.Max(0f, 1f - d * rate / patienceDrainSeconds);
+            d -= patienceDrainSeconds + drainHoldSeconds;
+            return d < 0f ? 0f : Ease.OutQuad(d / drainRefillSeconds);
         }
 
         /// <summary>
