@@ -494,7 +494,11 @@ the introduction to the shift (measured 2026-12-20).
   them as they were (their churn exit, the grey shrink and the −star, waits until the tutorial is
   done: `CardEffects`). The panel's green bar drains in 1.5 s, in step with the card's own bar,
   then "=" and the red lost-star tile pop in; it holds, refills and drains again until the press
-  (`TutorialView` → Out of time). On the press a star breaks off the counter.
+  (`TutorialView` → Out of time). As Mr. Love starts his second line ("No stars left = out of
+  business."), once the lost star is in, a second row pops in under a "rating" caption: the HUD's
+  five empty stars **= FIRED!** (the lose screen's own art), with the lose sound and a shake from
+  him, so the player knows a rating at zero ends the run (asked for by the user, 2026-12-20;
+  `TutorialView` → Fired Row). On the press a star breaks off the counter.
 - **Partial match (make money):** two cards of one colour with different shapes, full bars. On the
   match the page shows both ways to a partial match (same colour, or same shape) and the outcome's
   bill; the press flies the bill into the money counter (25$) and goes straight on, in the same

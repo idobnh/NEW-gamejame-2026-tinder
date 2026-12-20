@@ -126,12 +126,12 @@ and `ref 2 icon.png` for the card, the second added by hand from the team; set u
 | play screen/Asset 23 | Patience bar | `Cards/Patience Bar.png`, and its outline alone in `Patience Bar Outline.png` |
 | play screen/Asset 26–28 | Diamond, rectangle and circle, black | `Cards/Traits/Diamond, Rectangle, Circle.png`, made white to take the card's colour |
 | play screen/Asset 9 | Pill | `Hud/Pill.png` |
-| play screen/Asset 5, 6 | Star, white and gold | `Hud/Stars Empty.png`, `Hud/Stars Gold.png` (five in a row) |
+| play screen/Asset 5, 6 | Star, white and gold | `Hud/Stars Empty.png`, `Hud/Stars Gold.png` (five in a row; the empty row is also on the tutorial's out-of-time page, "no stars = FIRED!") |
 | play screen/Asset 58–60 | −star, +money, +star | `Effects/Star Loss.png`, `Money Gain.png`, `Star Gain.png` |
 | play screen/Asset 67–71 | Five new characters | `Portraits/Curly, Giraffe, Beanie, Covered Ears, Glasses.png` |
 | fonts/מספרים.otf | Almoni Tzar AAA Light, the numbers font | `Fonts/Almoni Tzar Light.otf` |
 | הפסד/Asset 76 | The lose screen's white card | `Lose/Panel.png` (scaled to 2048 wide) |
-| הפסד/Asset 79 | "FIRED!" | `Lose/Fired.png` (trimmed) |
+| הפסד/Asset 79 | "FIRED!" | `Lose/Fired.png` (trimmed; also on the tutorial's out-of-time page) |
 | הפסד/screenshot | The lose screen reference | `Reference/Lose Screen.png` |
 | win/Asset 43 | The milestone screen's white card | `Milestone/Panel.png` (scaled to 2048 wide) |
 | win/Asset 42 | "AWESOME" | `Milestone/Awesome.png` (trimmed, 2048 wide) |

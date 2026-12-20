@@ -12,6 +12,8 @@ in [`DESIGN-DECISIONS.md`](DESIGN-DECISIONS.md).
 - **The patience page races the three bars:** green, orange and red drain together, so you see the
   red run out first and the orange next.
 - **The partial-match page has more room** around its rows, signs and tiles.
+- **The out-of-time page shows how you lose:** after the lost star, a second row pops in: no stars
+  = FIRED!, as Mr. Love says "No stars left = out of business."
 
 ## 2026-12-20: Mr. Love's tutorial
 

@@ -188,18 +188,25 @@ public static class BuildTutorial
             Place(starFrom, new Vector2(-58f, 4f), new Vector2(40f, 40f));
             so.FindProperty("starFrom").objectReferenceValue = starFrom;
 
-            // OUT OF TIME: patience, a bar that drains, = a lost star.
+            // OUT OF TIME: patience, a bar that drains, = a lost star; then rating, no stars = FIRED!.
             var outOfTime = Page(canvas.transform, "Out Of Time Page");
             var outTitle = Art_(outOfTime, "Title Out Of Time", new Vector2(0f, 240f));
-            var small = Art_(outOfTime, "Panel Small", new Vector2(-125f, -26f));
-            var fill = DrainingBar(small, "Bar", new Vector2(-70f, -18f), bars[0]);
+            var small = Art_(outOfTime, "Panel Small", new Vector2(-125f, -10f));
+            small.sizeDelta = new Vector2(560f, 300f);
+            var fill = DrainingBar(small, "Bar", new Vector2(-70f, 50f), bars[0]);
             SetPage(so, "outOfTimePage", outOfTime, outTitle, small,
-                Caption(small, "Caption", "patience", new Vector2(0f, 38f)),
+                Caption(small, "Caption", "patience", new Vector2(0f, 106f)),
                 (RectTransform)fill.transform.parent);
             so.FindProperty("drainFill").objectReferenceValue = fill;
             SetArray(so.FindProperty("drainOutcome"),
-                Art_(small, "Sign Equals", new Vector2(84f, -18f)),
-                Art_(small, "Tile Star Lost", new Vector2(155f, -18f)));
+                Art_(small, "Sign Equals", new Vector2(84f, 50f)),
+                Art_(small, "Tile Star Lost", new Vector2(155f, 50f)));
+            // The lose screen's own FIRED! and the HUD's empty stars, so the row reads as the game's end.
+            SetArray(so.FindProperty("firedRow"),
+                Caption(small, "Rating Caption", "rating", new Vector2(0f, -22f)),
+                Picture(small, "No Stars", "Assets/Art/Hud/Stars Empty.png", new Vector2(-70f, -82f), 42f),
+                Art_(small, "Sign Equals", new Vector2(84f, -82f), "Equals Fired"),
+                Picture(small, "Fired", "Assets/Art/Lose/Fired.png", new Vector2(182f, -82f), 52f));
 
             // PARTIAL MATCH: same color (pink ◆ + pink ● = money), or, same shape (blue ▮ + yellow ▮ = money).
             // Roomier than the reference: a smaller title, a wider panel, and smaller tiles further apart.
@@ -386,6 +393,18 @@ public static class BuildTutorial
         var image = rect.GetComponent<Image>();
         image.color = colour;
         return image;
+    }
+
+    /// <summary>A sprite from elsewhere in the project, this tall (its own proportions), its middle here.</summary>
+    static RectTransform Picture(RectTransform parent, string name, string path, Vector2 position, float height)
+    {
+        var rect = Child(parent, name);
+        var image = Get<Image>(rect);
+        image.sprite = Sprite(path);
+        image.raycastTarget = false;
+        var size = image.sprite.rect.size;
+        Place(rect, position, new Vector2(size.x * height / size.y, height));
+        return rect;
     }
 
     /// <summary>A patience bar that can drain: a grey track and, in it, the colour's fill (returned), full.</summary>
