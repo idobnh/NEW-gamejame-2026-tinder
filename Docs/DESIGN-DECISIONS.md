@@ -464,13 +464,13 @@ the introduction to the shift (measured 2026-12-20).
 
 - **The script** (each moment has a first line, then after a short pause a second; both are
   fields on the Tutorial prefab, `TutorialView` → Lines, edit them there; the icons are TMP sprite
-  tags into `Art/Tutorial/Line Icons`: `star`, `money`, `down`, `heart`):
+  tags into `Art/Tutorial/Line Icons`: `star`, `money`, `down`, `heart`, `nostars`):
 
   | Moment | Page | Mr. Love |
   |---|---|---|
   | Introduction | WELCOME, Mr. Love big beside it | "Hi! I'm Mr. Love ♥ In my app, I care about one thing only…" (press) the punchline pops into a white pill: "$ MONEY & RATINGS ★" |
   | Perfect match | MATCH; panel "same shape AND same color": tile + tile = ★ rating | "Same color + same shape = True Love ★" / "Great for our ratings!" |
-  | Out of time | OUT OF TIME; panel "patience": a draining bar = lost star | "Out of patience → they leave ★↓" / "No stars left = out of business." |
+  | Out of time | OUT OF TIME; panel "patience": a draining bar = lost star | "Out of patience → they leave ★↓" / "☆☆☆☆☆ = FIRED!" (the empty stars as an icon, FIRED! in red) |
   | Partial match | PARTIAL MATCH; panel: "same color" pink◆ + pink● = $, "or", blue▮ + yellow▮ = $ "same shape" | "Same color OR same shape = $" / "Almost love. They'll keep paying." |
   | Patience | PATIENCE; panel "patience": green, orange, red bars, the orange one lit | "Every partial match makes them less patient." / "Keep an eye on the red ones!" |
 
@@ -496,11 +496,11 @@ the introduction to the shift (measured 2026-12-20).
   them as they were (their churn exit, the grey shrink and the −star, waits until the tutorial is
   done: `CardEffects`). The panel's green bar drains in 1.5 s, in step with the card's own bar,
   then "=" and the red lost-star tile pop in; it holds, refills and drains again until the press
-  (`TutorialView` → Out of time). As Mr. Love starts his second line ("No stars left = out of
-  business."), once the lost star is in, a second row pops in under a "rating" caption: the HUD's
-  five empty stars **= FIRED!** (the lose screen's own art), with the lose sound and a shake from
-  him, so the player knows a rating at zero ends the run (asked for by the user, 2026-12-20;
-  `TutorialView` → Fired Row). On the press a star breaks off the counter.
+  (`TutorialView` → Out of time). Mr. Love's second line says what a rating at zero means: the
+  HUD's five empty stars (inline, `nostars`) **= FIRED!**, the word in the game's red (#FF0046); as
+  it is written the lose sound plays and he shakes (asked for by the user, 2026-12-20; a second row
+  on the panel, empty stars = the lose screen's FIRED! art, was tried first and moved into his
+  line at their request). On the press a star breaks off the counter.
 - **Partial match (make money):** a **pink diamond** and a **pink circle**, in that order, the page's
   "same color" row (`Tutorial.PartialExample`), full bars. On the
   match the page shows both ways to a partial match (same colour, or same shape) and the outcome's

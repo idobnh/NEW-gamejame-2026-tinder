@@ -14,8 +14,8 @@ in [`DESIGN-DECISIONS.md`](DESIGN-DECISIONS.md).
 - **The partial-match page has more room** around its rows, signs and tiles.
 - **The lesson cards match their pictures:** the match lesson always deals two blue diamonds, and
   the partial-match lesson a pink diamond and a pink circle, exactly as the white panels show them.
-- **The out-of-time page shows how you lose:** after the lost star, a second row pops in: no stars
-  = FIRED!, as Mr. Love says "No stars left = out of business."
+- **The out-of-time page shows how you lose:** Mr. Love's second line is now the five empty stars
+  = FIRED!, with the lose sound.
 
 ## 2026-12-20: Mr. Love's tutorial
 

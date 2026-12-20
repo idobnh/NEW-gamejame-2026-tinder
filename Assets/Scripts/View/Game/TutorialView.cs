@@ -25,15 +25,15 @@ namespace Jam.View
     /// and money counters fade in; a press.</item>
     /// <item>Perfect match: MATCH; the star flies into the stars counter on the press.</item>
     /// <item>Out of time: OUT OF TIME; the panel's bar drains in step with the card's own, then "=" and
-    /// a lost star pop in; as Mr. Love says the stars running out is the end, a second row pops in:
-    /// no stars = FIRED!. The drain loops until the press, when a star breaks off the counter.</item>
+    /// a lost star pop in; Mr. Love's second line is the five empty stars = FIRED!, with the lose sound.
+    /// The drain loops until the press, when a star breaks off the counter.</item>
     /// <item>Partial match: PARTIAL MATCH; the bill flies into the money counter on the press, and the
     /// same freeze goes on to the patience page.</item>
     /// <item>Patience: PATIENCE; the panel's green, orange and red bars drain together, red fastest, and
     /// the pair's bars drop from green to orange as the orange one swells.</item>
     /// </list>
-    /// Mr. Love's lines are on this component (the prefab), with the game's star, bill, down arrow and
-    /// heart written in by sprite tags. In play, the first time the stars are nearly gone, the stars
+    /// Mr. Love's lines are on this component (the prefab), with the game's star, bill, empty stars,
+    /// down arrow and heart written in by sprite tags. In play, the first time the stars are nearly gone, the stars
     /// pill flashes red and shakes. On the Tutorial prefab, placed in Game.unity;
     /// AgentScripts/BuildTutorial.cs builds its pages.
     /// </summary>
@@ -136,9 +136,6 @@ namespace Jam.View
         [SerializeField] private Image drainFill;
         [Tooltip("\"=\" and the lost star: they pop in the first time the bar is empty.")]
         [SerializeField] private RectTransform[] drainOutcome;
-        [Tooltip("The panel's second row, \"rating\": no stars = FIRED!. It pops in as Mr. Love starts his " +
-                 "second line (no stars left, out of business), once the lost star is in.")]
-        [SerializeField] private RectTransform[] firedRow;
         [SerializeField, Min(0.01f)] private float drainSeconds = 1.5f;
         [Tooltip("Seconds the bar (on the patience page, the bars) stays empty, then takes to fill again, each time round.")]
         [SerializeField, Min(0)] private float drainHoldSeconds = 1f;
@@ -221,7 +218,7 @@ namespace Jam.View
         [Tooltip("Breaks a line that doesn't fit into rows of about the same length, instead of leaving a word alone on the last.")]
         [SerializeField] private bool balanceLines = true;
 
-        [Header("Lines (sprite tags: star, money, down, heart)")]
+        [Header("Lines (sprite tags: star, money, down, heart, nostars)")]
         [Tooltip("The first is written on the empty board; the second (may be empty) after the press, as the punchline pops in.")]
         [SerializeField] private Lines introLines = new(
             "Hi! I'm Mr. Love <sprite name=\"heart\"> In my app, I care about one thing only\u2026", "");
@@ -230,7 +227,8 @@ namespace Jam.View
         [SerializeField] private Lines perfectLines = new(
             "Same color + same shape = True Love <sprite name=\"star\">", "Great for our ratings!");
         [SerializeField] private Lines outOfTimeLines = new(
-            "Out of patience \u2192 they leave <sprite name=\"star\"><sprite name=\"down\">", "No stars left = out of business.");
+            "Out of patience \u2192 they leave <sprite name=\"star\"><sprite name=\"down\">",
+            "<sprite name=\"nostars\"> = <color=#FF0046>FIRED!</color>");
         [SerializeField] private Lines partialLines = new(
             "Same color OR same shape = <sprite name=\"money\">", "Almost love. They'll keep paying.");
         [SerializeField] private Lines patienceLines = new(
@@ -265,7 +263,8 @@ namespace Jam.View
         private float punchlineAt = float.PositiveInfinity;
         // Out of time: when the bar starts its first round, and when it first ran out.
         private float drainFrom, drainOutcomeAt;
-        private float firedAt = float.PositiveInfinity;
+        // Out of time: his lines are written (the second ends "= FIRED!"), the lose sound has played.
+        private bool fired;
         // Patience: when the cards' bars drop to orange.
         private float levelDropAt = float.PositiveInfinity;
         private float patienceFrom = float.PositiveInfinity;
@@ -316,10 +315,8 @@ namespace Jam.View
             get
             {
                 if (punchlinePill != null) yield return punchlinePill;
-                if (drainOutcome != null)
-                    foreach (var piece in drainOutcome) yield return piece;
-                if (firedRow != null)
-                    foreach (var piece in firedRow) yield return piece;
+                if (drainOutcome == null) yield break;
+                foreach (var piece in drainOutcome) yield return piece;
             }
         }
 
@@ -464,7 +461,7 @@ namespace Jam.View
             punchlineAt = float.PositiveInfinity;
             levelDropAt = float.PositiveInfinity;
             drainOutcomeAt = float.PositiveInfinity;
-            firedAt = float.PositiveInfinity;
+            fired = false;
             patienceFrom = float.PositiveInfinity;
 
             foreach (var each in Pages)
@@ -487,8 +484,7 @@ namespace Jam.View
                     // The bar's first round starts as soon as it has popped in.
                     drainFrom = momentFrom + pageDelay + (PieceCount - 1) * pieceStep + popSeconds * 0.5f;
                     drainOutcomeAt = drainFrom + drainRefillSeconds + drainSeconds;
-                    // Ready once the fired row is in (it sets the time when it pops).
-                    readyAt = firedRow != null && firedRow.Length > 0 ? float.PositiveInfinity : drainOutcomeAt + pieceStep + popSeconds;
+                    readyAt = drainOutcomeAt + pieceStep + popSeconds;
                     break;
                 case TutorialMoment.Patience:
                     // The bars start draining as soon as the last one has popped in.
@@ -677,22 +673,15 @@ namespace Jam.View
         }
 
         /// <summary>
-        /// And with no stars left: once the lost star is in and Mr. Love starts his second line, the
-        /// panel's second row pops in, the empty stars = FIRED!, and he shakes again.
+        /// As his lines finish on their last word, "FIRED!" (no stars left = fired), the lose sound plays
+        /// and he shakes, so it lands like the end of a run.
         /// </summary>
         private void ShowFired(float t)
         {
-            if (firedRow == null || firedRow.Length == 0) return;
-            float lostStarIn = drainOutcomeAt + (drainOutcome?.Length ?? 0) * pieceStep + popSeconds;
-            if (float.IsPositiveInfinity(firedAt) && t >= lostStarIn && written >= secondFrom && t >= writeFrom)
-            {
-                firedAt = t;
-                readyAt = firedAt + (firedRow.Length - 1) * pieceStep + popSeconds;
-                reactFrom = t;
-                GameAudio.Play(SoundEvent.GameOver);
-            }
-            for (int i = 0; i < firedRow.Length; i++)
-                Pop(firedRow[i], (t - firedAt - i * pieceStep) / popSeconds);
+            if (fired || t < writeFrom || letters == 0 || !IsLineWritten) return;
+            fired = true;
+            reactFrom = t;
+            GameAudio.Play(SoundEvent.GameOver);
         }
 
         /// <summary>

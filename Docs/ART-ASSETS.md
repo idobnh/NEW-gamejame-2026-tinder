@@ -126,12 +126,12 @@ and `ref 2 icon.png` for the card, the second added by hand from the team; set u
 | play screen/Asset 23 | Patience bar | `Cards/Patience Bar.png`, and its outline alone in `Patience Bar Outline.png` |
 | play screen/Asset 26–28 | Diamond, rectangle and circle, black | `Cards/Traits/Diamond, Rectangle, Circle.png`, made white to take the card's colour |
 | play screen/Asset 9 | Pill | `Hud/Pill.png` |
-| play screen/Asset 5, 6 | Star, white and gold | `Hud/Stars Empty.png`, `Hud/Stars Gold.png` (five in a row; the empty row is also on the tutorial's out-of-time page, "no stars = FIRED!") |
+| play screen/Asset 5, 6 | Star, white and gold | `Hud/Stars Empty.png`, `Hud/Stars Gold.png` (five in a row; the empty row is also packed into the tutorial's `Line Icons` as `nostars`, for Mr. Love's "☆☆☆☆☆ = FIRED!") |
 | play screen/Asset 58–60 | −star, +money, +star | `Effects/Star Loss.png`, `Money Gain.png`, `Star Gain.png` |
 | play screen/Asset 67–71 | Five new characters | `Portraits/Curly, Giraffe, Beanie, Covered Ears, Glasses.png` |
 | fonts/מספרים.otf | Almoni Tzar AAA Light, the numbers font | `Fonts/Almoni Tzar Light.otf` |
 | הפסד/Asset 76 | The lose screen's white card | `Lose/Panel.png` (scaled to 2048 wide) |
-| הפסד/Asset 79 | "FIRED!" | `Lose/Fired.png` (trimmed; also on the tutorial's out-of-time page) |
+| הפסד/Asset 79 | "FIRED!" | `Lose/Fired.png` (trimmed) |
 | הפסד/screenshot | The lose screen reference | `Reference/Lose Screen.png` |
 | win/Asset 43 | The milestone screen's white card | `Milestone/Panel.png` (scaled to 2048 wide) |
 | win/Asset 42 | "AWESOME" | `Milestone/Awesome.png` (trimmed, 2048 wide) |
@@ -192,7 +192,7 @@ Drawn to match (`tutorial_art.py`): `Bar.png`, a white rounded bar with the dark
 pages' patience bars, tinted green, orange and red); `Heart.png`, a pink heart with the dark
 outline (Mr. Love's 💘 in his first line). `Line Icons.png` / `.asset` is the TMP sprite asset of
 Mr. Love's inline icons, packed by `BuildTutorial.cs`: `star` (`Effects/Star.png`), `money`
-(`Dollar Bill.png`), `down` (`Glyphs/Arrow Down.png`) and `heart`.
+(`Dollar Bill.png`), `down` (`Glyphs/Arrow Down.png`), `heart` and `nostars` (`Hud/Stars Empty.png`).
 
 Not used: Asset 92 (a second blue diamond tile, the size of Asset 94 with slightly different
 pixels), Asset 105 and 106 (a second "=" and "+", likewise beside 90 and 91), and
