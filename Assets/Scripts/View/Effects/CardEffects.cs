@@ -10,7 +10,8 @@ namespace Jam.View
     /// (GameConfig.partialMatchChatSeconds) the two cards, side by side (CardSeparation), chat: speech
     /// bubbles appear one under another in the gap between them, like a message thread. Bad: both
     /// shake and a small cross pops up between them. Churn: a −star pops up and the card greys out
-    /// and shrinks away. Moves the card root only; the card's own motion (CardMotion) works on its
+    /// and shrinks away (on the tutorial's out-of-time board, only once the tutorial has shown the
+    /// customer who walked out as they were). Moves the card root only; the card's own motion (CardMotion) works on its
     /// visual child, so the two don't fight.
     /// </summary>
     public sealed class CardEffects : MonoBehaviour
@@ -70,6 +71,8 @@ namespace Jam.View
         private readonly Tweener tweener = new();
         private readonly HashSet<CardView> pairedExits = new();
         private readonly List<Chat> chats = new();
+        // Walk-outs the tutorial is showing: their exit waits until it's done.
+        private readonly List<CardView> heldChurns = new();
         private GameState state;
         private TopBarView rewardHud;
 
@@ -103,6 +106,7 @@ namespace Jam.View
             // While the tutorial freezes time, effects hold where they are and the tutorial may move
             // the cards; their tweens pick up again when time does.
             if (Time.deltaTime > 0f) tweener.Update(Time.deltaTime);
+            ReleaseChurns();
             UpdateChats();
         }
 
@@ -113,6 +117,7 @@ namespace Jam.View
             state = board.State;
             tweener.Clear();
             pairedExits.Clear();
+            heldChurns.Clear();
             foreach (var popup in GetComponentsInChildren<Popup>()) Destroy(popup.gameObject);
             foreach (var chat in chats)
                 foreach (var bubble in chat.Bubbles)
@@ -167,7 +172,31 @@ namespace Jam.View
                 return;
             }
 
-            // Churned.
+            // Churned. On the tutorial's out-of-time board it shows the card as it was, its bar running
+            // out again, and the exit follows when the tutorial is done.
+            var tutorial = GameManager.Instance != null ? GameManager.Instance.Tutorial : null;
+            if (tutorial != null && tutorial.Current == Tutorial.Board.OutOfTime)
+            {
+                heldChurns.Add(card);
+                return;
+            }
+            Churn(card);
+        }
+
+        /// <summary>The walk-outs the tutorial held leave once it no longer holds (or is about to hold) the run.</summary>
+        private void ReleaseChurns()
+        {
+            if (heldChurns.Count == 0) return;
+            var tutorial = GameManager.Instance != null ? GameManager.Instance.Tutorial : null;
+            if (tutorial != null && tutorial.IsShowingOrQueued) return;
+            foreach (var card in heldChurns)
+                if (card != null) Churn(card);
+            heldChurns.Clear();
+        }
+
+        /// <summary>A −star pops up and the card greys out and shrinks away.</summary>
+        private void Churn(CardView card)
+        {
             Pop(starLossPrefab, card.transform.position + popupOffset);
             var tint = new CardTint(card);
             tweener.Add(card, Tweener.Channel.Colour, greySeconds, t => tint.Apply(1f, churnGrey, Ease.OutQuad(t)));

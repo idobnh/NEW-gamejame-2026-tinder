@@ -54,8 +54,8 @@ board art is capped at 2048 px and the card frame at 1024 for the Web build.
 |---|---|
 | `Kartiv-Black.otf` | Hebrew, Latin letters, digits, `$` |
 | `Kartiv-Kerah.otf` | Hebrew, digits, `$`, punctuation. **No Latin letters**: English text in it shows missing glyphs. Probably the money font in the board reference (`400$`). |
-| `TeXGyreHeros-Regular.otf` | The same family, regular weight (also from CTAN, same licence). Used on the lose screen (`TeX Gyre Heros Regular SDF.asset`). |
-| `TeXGyreHeros-Bold.otf` | Not from the artists: TeX Gyre Heros, a free font of Helvetica's design (GUST e-foundry, from CTAN), under the GUST Font License, a LaTeX Project Public License variant (`TeXGyreHeros-LICENSE.txt`), so it may ship. Was used for Cupid's lines in the tutorial (`TeX Gyre Heros Bold SDF.asset`); unused since the tutorial lost its words on 2026-12-18 (the outline material was deleted). |
+| `TeXGyreHeros-Regular.otf` | The same family, regular weight (also from CTAN, same licence). Used on the lose screen and for the tutorial's panel captions and "Press anything to continue" (`TeX Gyre Heros Regular SDF.asset`). |
+| `TeXGyreHeros-Bold.otf` | Not from the artists: TeX Gyre Heros, a free font of Helvetica's design (GUST e-foundry, from CTAN), under the GUST Font License, a LaTeX Project Public License variant (`TeXGyreHeros-LICENSE.txt`), so it may ship. Mr. Love's lines in the tutorial (`TeX Gyre Heros Bold SDF.asset`, black, since 2026-12-20; the cream outlined `Cupid` material of 2026-12-19 was deleted). |
 | `Chewy-Regular.ttf` | Latin only. Not from the artists: a playful font from Google Fonts (Font Diner), Apache License 2.0 (`Chewy-LICENSE.txt`). Used for Cupid's lines until 2026-12-10; no longer used. |
 
 Kartiv Black is used for the money (`Kartiv-Black SDF.asset`, with the `Kartiv-Black SDF Money`
@@ -82,12 +82,11 @@ Copied unchanged from `Assets/Incoming/` (which stays as the artists sent it, no
 | "דולרים" Asset 26 | Dollar bill | `Assets/Art/Effects/Money.png` | `Money Gain` prefab (partial match) |
 | "עידו 1" Asset 47 | White speech bubble, tail bottom-left | `Assets/Art/Chat/Bubble White.png` | `Chat Bubble Left` prefab |
 | "עידו 1" Asset 46 | Green speech bubble, tail bottom-right | `Assets/Art/Chat/Bubble Green.png` | `Chat Bubble Right` prefab |
-| "עידו 1" Asset 45 | Cupid: a frog in a pink suit with a bow, and flying dollar bills | `Assets/Art/Tutorial/Cupid.png` | Tutorial prefab → Cupid; StartScreen prefab → Cupid (flying across) |
+| "עידו 1" Asset 45 | Cupid: a frog in a pink suit with a bow, and flying dollar bills | `Assets/Art/Tutorial/Cupid.png` | Tutorial prefab → Mr. Love (big in the introduction, small at the bottom left in the lessons); StartScreen prefab → Cupid (flying across) |
 | (drawn to match, 2026-12-16) | 64×64 | White soft round spot, tinted by the code, for the dent and the dust (`AgentScripts/tap_puff_art.py`; replaced the 2026-12-15 ring and stroke) | `Assets/Art/Effects/Tap Puff.png` | Board → `TapBurst` (the knock on the empty board) |
 | "עכבר" מצביע, פתוח, תופס (2026-12-15) | 64×64 each | Cupid's frog hand: pointing, open, grabbing | `Assets/Art/Cursor/Pointer.png`, `Open Hand.png`, `Grab.png` (imported as Cursor) | Board → `GameCursor` |
-| play screen/Asset 62 (was "דולרים" Asset 27@3x) | The new plain dollar bill, scaled to 149 px tall | `Assets/Art/Tutorial/Dollar Bill.png` | Tutorial prefab: the bill that bursts over the money pill as it fills (Cupid's bubble, where it also showed, was removed 2026-12-19). (Was packed into `Line Icons`, the TMP icons for his written lines, deleted 2026-12-18.) |
-| (made from the frog-hand cursor, 2026-12-18) | Cupid's pointing hand, the cursor's `Pointer.png` scaled ×4 (nearest) to 256 px, as the cursor texture can't be a sprite | `Assets/Art/Tutorial/Cupid Hand.png` | Tutorial prefab → Cupid Hand (points at the stars pill on board 1, the money pill on board 2; the Tap Hint that also used it was removed 2026-12-19) |
-| (drawn to match, 2026-12-18; Almost Equal, Card Frame, Card Window and Broken Bar added and Paint Drop removed 2026-12-19; Tap Ring added and removed the same day) | 256 px white glyphs with the dark outline: Equals, Not Equal, Almost Equal (≈), Check, Cross Mark, Arrow Down, Chevron Down, Card Frame and Card Window (the little card of the colour row; one canvas, so they line up), Broken Bar (a bad match's lost seconds; `AgentScripts/tutorial_glyphs.py`) | `Assets/Art/Tutorial/Glyphs/` | Tutorial prefab → Pictogram (the match equations) |
+| play screen/Asset 62 (was "דולרים" Asset 27@3x) | The new plain dollar bill, scaled to 149 px tall | `Assets/Art/Tutorial/Dollar Bill.png` | Tutorial prefab: the bill that flies into the money pill and bursts there; packed into `Line Icons` (2026-12-20) as Mr. Love's `money` icon (it was there once before, 2026-12-10 to 2026-12-18) |
+| (drawn to match, 2026-12-18; the others removed 2026-12-20) | 256 px white down arrow with the dark outline (`AgentScripts/tutorial_art.py`) | `Assets/Art/Tutorial/Glyphs/Arrow Down.png` | `Line Icons` → `down` (Mr. Love's "they leave ★↓"). Removed 2026-12-20 with the picture equations: Cupid Hand (the frog hand that pointed at the pills) and the glyphs Equals, Not Equal, Almost Equal, Check, Cross Mark, Chevron Down, Card Frame, Card Window and Broken Bar |
 | "אימוגים קו עבה" Asset 41–51 (2026-12-15, replacing "אימוגים" Asset 29–38, 40) | The same 11 emoji with a thicker outline: 41 heart eyes, 42 tongue out, 43 thumbs up, 44 hands over face, 45 angry, 46 blank stare, 47 rainbow, 48 flower, 49 unimpressed, 50 poop, 51 skull | `Assets/Art/Chat/Emoji/` (same file names, so the prefabs keep them) | Both chat bubbles pick one at random (the list is on each prefab) |
 
 The effect prefabs are in `Assets/Prefabs/Effects/`; the "+" and "−" signs are Kartiv Black with
@@ -160,3 +159,42 @@ Not used yet:
 - **SOUNDS/FX:** card click, empty click, new user, about to leave, user left, and perfect,
   imperfect and bad match.
 
+## Tutorial drop (2026-12-20, Drive "tutorial" folder)
+
+Mr. Love's tutorial pages: 24 PNGs and 5 reference screenshots (the screenshots are not in the
+project). `AgentScripts/tutorial_art.py <folder>` imports them: each is trimmed to what it draws
+and scaled to 47% (the pages were drawn at about 2× a 1080p screen; imported at 200 pixels per
+unit), into `Assets/Art/Tutorial/`. `AgentScripts/BuildTutorial.cs` sets their import (sprite,
+mipmaps, panel borders so the corners stay crisp when a panel is stretched) and builds the pages.
+
+| Artists' file | What it is | In the project | Used by |
+|---|---|---|---|
+| Asset 101 | "WELCOME" | `Title Welcome.png` | Introduction page |
+| Asset 110 | "MATCH" | `Title Match.png` | Perfect match page |
+| Asset 98 | "OUT OF TIME" | `Title Out Of Time.png` | Out of time page |
+| Asset 99 | "PARTIAL MATCH" | `Title Partial Match.png` | Partial match page |
+| Asset 97 | "PATIENCE" | `Title Patience.png` | Patience page |
+| Asset 111 | White panel, wide (one row) | `Panel Wide.png` | Perfect match page |
+| Asset 96 | White panel, tall (two rows and the "or") | `Panel Tall.png` | Partial match page |
+| Asset 95 | White panel, small | `Panel Small.png` | Out of time page |
+| Asset 94 (2) | White panel, medium | `Panel Medium.png` | Patience page |
+| Asset 100 | White pill | `Panel Pill.png` | Introduction: the "MONEY & RATINGS" punchline |
+| Asset 94 | Tile: blue, diamond | `Tile Blue Diamond.png` | Perfect match page (twice) |
+| Asset 109, 108 | Tile: pink, diamond; pink, circle | `Tile Pink Diamond.png`, `Tile Pink Circle.png` | Partial match page, "same color" row |
+| Asset 103, 102 | Tile: blue, bar; yellow, bar | `Tile Blue Bar.png`, `Tile Yellow Bar.png` | Partial match page, "same shape" row |
+| Asset 107 | Tile: a dollar bill | `Tile Money.png` | Partial match page (twice); the first one flies to the money pill |
+| Asset 88 | Tile: red, a star with a speed line (a lost star) | `Tile Star Lost.png` | Out of time page |
+| Asset 89 | "★ rating" | `Star Rating.png` | Perfect match page; its star flies to the stars pill |
+| Asset 90, 91 | "=" and "+" | `Sign Equals.png`, `Sign Plus.png` | Every page's equations |
+| Asset 104 | The thin divider line | `Or Divider.png` | Partial match page, either side of "or" |
+
+Drawn to match (`tutorial_art.py`): `Bar.png`, a white rounded bar with the dark outline (the
+pages' patience bars, tinted green, orange and red); `Heart.png`, a pink heart with the dark
+outline (Mr. Love's 💘 in his first line). `Line Icons.png` / `.asset` is the TMP sprite asset of
+Mr. Love's inline icons, packed by `BuildTutorial.cs`: `star` (`Effects/Star.png`), `money`
+(`Dollar Bill.png`), `down` (`Glyphs/Arrow Down.png`) and `heart`.
+
+Not used: Asset 92 (a second blue diamond tile, the size of Asset 94 with slightly different
+pixels), Asset 105 and 106 (a second "=" and "+", likewise beside 90 and 91), and
+`assets_sheet.png` (all of them on one sheet).
+The page text the references write in Helvetica is live TMP text in TeX Gyre Heros.

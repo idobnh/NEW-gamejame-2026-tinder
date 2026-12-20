@@ -3,6 +3,24 @@
 Short notes on changes players will notice, newest first. The full reasoning and the settings are
 in [`DESIGN-DECISIONS.md`](DESIGN-DECISIONS.md).
 
+## 2026-12-20: Mr. Love's tutorial
+
+- **A new, shorter tutorial with the artists' new pages.** Mr. Love (the frog Cupid) welcomes you:
+  "In my app, I care about one thing only…", and on your press "MONEY & RATINGS" pops into a pill
+  as the stars and money counters appear.
+- **Four lessons, in the order they matter:** a perfect match (gain a star), a customer running out
+  of patience (lose a star), a partial match (make money), then what the patience colours mean.
+  Each freezes on a page: a big title, a white panel that draws the rule with coloured tiles, and
+  the real cards beside it. Mr. Love says the rule in one line, with the game's own star and bill
+  in it, then adds his take ("Almost love. They'll keep paying.").
+- **The out-of-time page acts it out:** its patience bar drains in step with the customer's own,
+  then "= a lost star", and a star breaks off your rating when you go on.
+- **The patience page** turns the pair's bars from green to orange as the panel's orange bar
+  lights up.
+- **No dark overlay:** the other cards simply step aside for the moment.
+- **Gone:** the bad-match and several-shapes lessons, the picture equations, the pointing hand
+  and the "what if you lose every star" scene. Six presses take about half a minute.
+
 ## 2026-12-19: Cupid speaks again, and the tutorial waits for you
 
 - **Cupid writes a line in every tutorial moment**: the story and his take on it as the boss of

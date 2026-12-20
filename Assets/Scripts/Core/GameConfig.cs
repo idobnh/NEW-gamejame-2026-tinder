@@ -132,22 +132,13 @@ namespace Jam.Core
         [HideInInspector, Min(1)] public float adaptiveSpawnMaxMultiplier = 3f;
 
         [Header("Tutorial")]
-        [Tooltip("Patience of the two customers on the tutorial's last board (one green, one orange), in seconds when full.")]
-        [Min(1)] public float tutorialPatienceSeconds = 6f;
-
-        [Tooltip("How full their bars are when they arrive (0–1). The orange one runs out first, after this times " +
-                 "tutorialPatienceSeconds divided by midPatienceDrain.")]
-        [Range(0.05f, 1)] public float tutorialWalkOutPatience = 1f;
-
-        [Tooltip("How full the bars of the tutorial's two partial-match boards start (0–1), so the match's refill shows.")]
-        [Range(0.05f, 1)] public float tutorialPartialPatience = 0.5f;
+        [Tooltip("Patience of the customer on the tutorial's out-of-time board, in seconds: they arrive alone, " +
+                 "with nobody to match them with, and walk out when it runs out.")]
+        [Min(1)] public float tutorialOutOfTimeSeconds = 4f;
 
         [Tooltip("Seconds between a tutorial match (or walk-out) and the freeze that shows why. 0 freezes the moment itself.")]
         [Min(0)] public float cupidDelaySeconds = 0f;
-        [Tooltip("Seconds the first customer with more than one shape is on the board before their moment, " +
-                 "so their card has popped in.")]
-        [Min(0)] public float tutorialArrivalDelaySeconds = 0.8f;
-        [Tooltip("Seconds between one tutorial board's cards leaving (or, after the first partial match, its chat ending) and the next board.")]
+        [Tooltip("Seconds between one tutorial board's cards leaving and the next board.")]
         [FormerlySerializedAs("tutorialAfterChatSeconds")]
         [Min(0)] public float tutorialNextBoardSeconds = 0.6f;
 

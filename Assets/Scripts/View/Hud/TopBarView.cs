@@ -66,7 +66,7 @@ namespace Jam.View
         [Tooltip("Opacity of a pill the tutorial's moment isn't about.")]
         [SerializeField, Range(0, 1)] float dimmedAlpha = 0.3f;
         [SerializeField, Min(0.01f)] float fadeSeconds = 0.3f;
-        [Tooltip("The stars pill's colour when the stars are about to run out: the tutorial's game-over preview, and its warning in play.")]
+        [Tooltip("The stars pill's colour as it flashes when the stars are about to run out (the warning in play).")]
         [SerializeField] Color dangerColour = new Color(1f, 0.32f, 0.32f);
         [Tooltip("The warning: seconds it lasts, how many times the pill flashes red, and how far it shakes (canvas units).")]
         [SerializeField, Min(0.01f)] float warnSeconds = 1.6f;
@@ -78,7 +78,7 @@ namespace Jam.View
         Camera view;
         Graphic[] starsGraphics;
         Color[] starsColours;
-        float danger, warn;
+        float warn;
         bool starsVisible = true, moneyVisible = true, dimStars, dimMoney;
         float lastReputation;
         float shownFraction;
@@ -141,9 +141,6 @@ namespace Jam.View
 
         /// <summary>How many stars the pill shows when reputation is full.</summary>
         internal int StarCount => starCount;
-
-        /// <summary>Tints the stars pill red, 0 to 1: the tutorial's game-over preview.</summary>
-        internal void SetDanger(float amount) => danger = Mathf.Clamp01(amount);
 
         /// <summary>The stars are nearly gone: the pill flashes red and shakes a few times. Doesn't stop play.</summary>
         internal void Warn() => warn = warnSeconds;
@@ -243,7 +240,7 @@ namespace Jam.View
             Fade(moneyGroup, !moneyVisible ? 0f : dimMoney ? dimmedAlpha : 1f);
         }
 
-        /// <summary>The red of the game-over preview and of the warning, and the warning's shake.</summary>
+        /// <summary>The warning's red flashes and shake.</summary>
         void Warning()
         {
             if (starsPill == null) return;
@@ -253,7 +250,7 @@ namespace Jam.View
                 starsColours = new Color[starsGraphics.Length];
                 for (int i = 0; i < starsGraphics.Length; i++) starsColours[i] = starsGraphics[i].color;
             }
-            float red = danger;
+            float red = 0f;
             if (warn > 0f)
             {
                 warn = Mathf.Max(0f, warn - Time.unscaledDeltaTime);
