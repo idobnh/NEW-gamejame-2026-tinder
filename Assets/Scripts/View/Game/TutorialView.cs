@@ -203,6 +203,8 @@ namespace Jam.View
         [Header("Mr. Love's lines")]
         [Tooltip("Written letter by letter (TextReveal on it hops each new letter in).")]
         [SerializeField] private TMP_Text lineText;
+        [Tooltip("Font with lowercase letters for the updated perfect match, partial match and patience dialogue.")]
+        [SerializeField] private TMP_FontAsset sentenceCaseFont;
         [Tooltip("Where his lines are written: in the introduction (centred under WELCOME), and beside him in every other moment.")]
         [SerializeField] private RectTransform lineIntroSpot;
         [SerializeField] private RectTransform lineSpot;
@@ -225,14 +227,14 @@ namespace Jam.View
         [Tooltip("In the white pill, after the introduction's first press.")]
         [SerializeField] private string punchline = "<sprite name=\"money\"> MONEY & RATINGS <sprite name=\"star\">";
         [SerializeField] private Lines perfectLines = new(
-            "Same color + same shape = True Love <sprite name=\"star\">", "Great for our ratings!");
+            "A good rating! Now that's a happy ending", "");
         [SerializeField] private Lines outOfTimeLines = new(
-            "Out of patience \u2192 they leave <sprite name=\"star\"><sprite name=\"down\">",
+            "They lost patience. We lost stars.",
             "<sprite name=\"nostars\"> = <color=#FF0046>FIRED!</color>");
         [SerializeField] private Lines partialLines = new(
-            "Same color OR same shape = <sprite name=\"money\">", "Almost love. They'll keep paying.");
+            "I see potential in these two! Financial potential I mean...", "");
         [SerializeField] private Lines patienceLines = new(
-            "Every partial match makes them less patient.", "Keep an eye on the red ones!");
+            "Every <color=#FF0046>PARTIAL MATCH</color> makes them less patient.", "Keep an eye on the red ones!");
 
         private readonly List<ShownCard> shown = new();
         private readonly List<GameObject> hiddenPopups = new();
@@ -246,6 +248,8 @@ namespace Jam.View
         private int letters, secondFrom, writeTo;
         private float written, pauseLeft, lineDoneAt;
         private bool autoSizeLine;
+        private FontStyles originalLineStyle;
+        private TMP_FontAsset originalLineFont;
         private bool warned;
         private float burstTime = float.PositiveInfinity;
         private Image burstImage;
@@ -284,7 +288,12 @@ namespace Jam.View
 
         private void Awake()
         {
-            if (lineText != null) autoSizeLine = lineText.enableAutoSizing;
+            if (lineText != null)
+            {
+                autoSizeLine = lineText.enableAutoSizing;
+                originalLineStyle = lineText.fontStyle;
+                originalLineFont = lineText.font;
+            }
             if (dialogue != null) dialogue.gameObject.SetActive(false);
             if (burst != null)
             {
@@ -1091,6 +1100,10 @@ namespace Jam.View
             if (lineText != null)
             {
                 var lines = LinesOf(moment);
+                bool sentenceCase = moment is TutorialMoment.PerfectMatch or TutorialMoment.PartialMatch or TutorialMoment.Patience;
+                lineText.fontStyle = sentenceCase || moment == TutorialMoment.OutOfTime
+                    ? originalLineStyle & ~FontStyles.UpperCase : originalLineStyle;
+                lineText.font = sentenceCase && sentenceCaseFont != null ? sentenceCaseFont : originalLineFont;
                 string first = lines?.first ?? string.Empty, second = lines?.second ?? string.Empty;
                 PlaceLine(first + "\n" + second);
                 if (balanceLines)

@@ -34,10 +34,10 @@ public static class BuildTutorial
     // The art, as tutorial_art.py writes it, and the 9-slice border of each white panel (pixels).
     static readonly (string name, int border)[] ArtFiles =
     {
-        ("Title Welcome", 0), ("Title Match", 0), ("Title Out Of Time", 0), ("Title Partial Match", 0), ("Title Patience", 0),
+        ("Title Welcome", 0), ("Title Match", 0), ("Title Perfect Match", 0), ("Title Out Of Time", 0), ("Title Partial Match", 0), ("Title Patience", 0),
         ("Panel Wide", 64), ("Panel Tall", 90), ("Panel Small", 40), ("Panel Medium", 60), ("Panel Pill", 40),
         ("Tile Yellow Bar", 0), ("Tile Blue Bar", 0), ("Tile Pink Circle", 0), ("Tile Pink Diamond", 0), ("Tile Blue Diamond", 0),
-        ("Tile Money", 0), ("Tile Star Lost", 0), ("Star Rating", 0), ("Sign Equals", 0), ("Sign Plus", 0), ("Or Divider", 0),
+        ("Tile Money", 0), ("Tile Star Lost", 0), ("Tile Star Gain", 0), ("Star Rating", 0), ("Sign Equals", 0), ("Sign Plus", 0), ("Or Divider", 0),
         ("Bar", 0), ("Heart", 0),
     };
 
@@ -173,7 +173,7 @@ public static class BuildTutorial
 
             // Pages, under Mr. Love so he stands in front of a panel's corner.
             var intro = Page(canvas.transform, "Intro Page");
-            var welcome = Art_(intro, "Title Welcome", new Vector2(40f, 100f));
+            var welcome = Art_(intro, "Title Welcome", new Vector2(0f, 100f));
             var pill = Art_(intro, "Panel Pill", new Vector2(0f, -205f));
             var punchline = Text(Child(pill, "Punchline"), FontPath, 58f, TextAlignmentOptions.Center);
             Stretch(punchline.rectTransform, new Vector2(30f, 0f));
@@ -185,9 +185,15 @@ public static class BuildTutorial
 
             // MATCH: same shape AND same color, a tile and the same tile make "★ rating".
             var perfect = Page(canvas.transform, "Perfect Page");
-            var matchTitle = Art_(perfect, "Title Match", new Vector2(0f, 220f));
+            var matchTitle = Art_(perfect, "Title Perfect Match", new Vector2(0f, 220f), "Title Match");
+            float matchTitleHeight = ArtSprite("Title Match").rect.height * 0.5f;
+            var matchTitleSprite = ArtSprite("Title Perfect Match");
+            matchTitle.sizeDelta = new Vector2(matchTitleHeight * matchTitleSprite.rect.width / matchTitleSprite.rect.height, matchTitleHeight);
             var wide = Art_(perfect, "Panel Wide", new Vector2(-255f, -38f));
-            var rating = Art_(wide, "Star Rating", new Vector2(176f, -31f));
+            var rating = Art_(wide, "Tile Star Gain", new Vector2(176f, -31f), "Star Rating");
+            float outcomeHeight = ArtSprite("Tile Blue Diamond").rect.height * 0.5f;
+            var outcomeSprite = ArtSprite("Tile Star Gain");
+            rating.sizeDelta = new Vector2(outcomeHeight * outcomeSprite.rect.width / outcomeSprite.rect.height, outcomeHeight);
             SetPage(so, "perfectPage", perfect, matchTitle, wide,
                 Caption(wide, "Caption", "same shape  AND  same color", new Vector2(0f, 57f)),
                 Art_(wide, "Tile Blue Diamond", new Vector2(-260f, -31f), "Tile A"),
@@ -195,9 +201,9 @@ public static class BuildTutorial
                 Art_(wide, "Tile Blue Diamond", new Vector2(-67f, -31f), "Tile B"),
                 Art_(wide, "Sign Equals", new Vector2(21f, -31f)),
                 rating);
-            // The star of "★ rating", where the star that flies into the counter sets off.
+            // The outcome tile's star, where the star that flies into the counter sets off.
             var starFrom = Child(rating, "Star");
-            Place(starFrom, new Vector2(-58f, 4f), new Vector2(40f, 40f));
+            Place(starFrom, Vector2.zero, new Vector2(40f, 40f));
             so.FindProperty("starFrom").objectReferenceValue = starFrom;
 
             // OUT OF TIME: patience, a bar that drains, = a lost star.

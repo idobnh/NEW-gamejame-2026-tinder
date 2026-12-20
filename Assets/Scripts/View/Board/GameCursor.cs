@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Jam.View
@@ -25,9 +26,13 @@ namespace Jam.View
         [Tooltip("While a card is dragged.")]
         [SerializeField] Look grab;
 
+        [Tooltip("Size of all three cursor states relative to their original artwork.")]
+        [SerializeField, Range(1f, 3f)] float sizeMultiplier = 1.5f;
+
         CardHover hover;
         CardDragger dragger;
         Texture2D shown;
+        readonly Dictionary<Texture2D, Look> scaledLooks = new Dictionary<Texture2D, Look>();
 
         void Awake()
         {
@@ -41,6 +46,9 @@ namespace Jam.View
         {
             Cursor.SetCursor(null, Vector2.zero, CursorMode.Auto);
             shown = null;
+            foreach (var look in scaledLooks.Values)
+                Destroy(look.texture);
+            scaledLooks.Clear();
         }
 
         void LateUpdate()
@@ -52,7 +60,41 @@ namespace Jam.View
         {
             if (look.texture == shown) return;
             shown = look.texture;
-            Cursor.SetCursor(look.texture, look.hotspot, CursorMode.Auto);
+            if (look.texture != null && sizeMultiplier > 1f)
+            {
+                if (!scaledLooks.TryGetValue(look.texture, out var scaled))
+                {
+                    scaled = Enlarge(look);
+                    scaledLooks.Add(look.texture, scaled);
+                }
+                look = scaled;
+            }
+            // Hardware cursors can be resized by the OS, hiding the requested size increase.
+            Cursor.SetCursor(look.texture, look.hotspot, CursorMode.ForceSoftware);
+        }
+
+        Look Enlarge(Look look)
+        {
+            var source = look.texture;
+            int width = Mathf.RoundToInt(source.width * sizeMultiplier);
+            int height = Mathf.RoundToInt(source.height * sizeMultiplier);
+            var pixels = source.GetPixels32();
+            var enlarged = new Color32[width * height];
+            for (int y = 0; y < height; y++)
+                for (int x = 0; x < width; x++)
+                    enlarged[y * width + x] = pixels[(y * source.height / height) * source.width + x * source.width / width];
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
+            {
+                name = source.name + " Enlarged Cursor",
+                filterMode = FilterMode.Point,
+            };
+            texture.SetPixels32(enlarged);
+            texture.Apply();
+            return new Look
+            {
+                texture = texture,
+                hotspot = new Vector2(look.hotspot.x * width / source.width, look.hotspot.y * height / source.height),
+            };
         }
     }
 }

@@ -19,6 +19,7 @@ public static class BuildCursor
         {
             var cursor = root.GetComponent<GameCursor>() ?? root.AddComponent<GameCursor>();
             var so = new SerializedObject(cursor);
+            so.FindProperty("sizeMultiplier").floatValue = 1.5f;
             Set(so, "pointer", "Pointer", new Vector2(15, 17));
             Set(so, "open", "Open Hand", new Vector2(34, 35));
             Set(so, "grab", "Grab", new Vector2(32, 31));

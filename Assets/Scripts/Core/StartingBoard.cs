@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Jam.Core
 {
-    /// <summary>The users a run starts with: always at least one perfect pair and two partial pairs.</summary>
+    /// <summary>The users a run starts with: the first two form a partial match.</summary>
     public static class StartingBoard
     {
         const int MinPartialPairs = 2;
@@ -13,19 +13,33 @@ namespace Jam.Core
         public static IReadOnlyList<IReadOnlyList<Trait>> Roll(GameConfig config, Random random)
         {
             var board = new List<Trait>[config.startingUsers];
-            var perfectPair = random.RollTraits(config.startingTraitsPerUser);
-            board[0] = perfectPair;
-            board[1] = new List<Trait>(perfectPair);
+            board[0] = random.RollTraits(config.startingTraitsPerUser);
+            board[1] = PartialPartner(board[0], random);
+            int requiredPairs = Math.Min(MinPartialPairs, board.Length * (board.Length - 1) / 2);
 
             for (var attempt = 0; attempt < MaxRerolls; attempt++)
             {
                 for (var i = 2; i < board.Length; i++)
                     board[i] = random.RollTraits(config.startingTraitsPerUser);
-                if (CountPartialPairs(board) >= MinPartialPairs)
+                if (CountPartialPairs(board) >= requiredPairs)
                     break;
             }
 
             return board;
+        }
+
+        static List<Trait> PartialPartner(List<Trait> first, Random random)
+        {
+            var partner = new List<Trait>(first.Count);
+            // One-symbol cards can share either colour or shape. For larger sets,
+            // changing the colour keeps their symbols shared without copying the whole set.
+            bool changeColour = first.Count > 1 || random.Next(2) == 0;
+            int offset = random.Next(1, 3);
+            foreach (var trait in first)
+                partner.Add(changeColour
+                    ? new Trait(trait.Shape, (TraitColor)(((int)trait.Color + offset) % 3))
+                    : new Trait((Shape)(((int)trait.Shape + offset) % 3), trait.Color));
+            return partner;
         }
 
         static int CountPartialPairs(List<Trait>[] board)
